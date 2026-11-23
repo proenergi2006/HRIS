@@ -77,7 +77,7 @@ class CandidateController extends Controller
 
         $candidate->load([
             'jobRequisition.company', 'interviews.interviewer', 'offers.position', 'documents', 'convertedEmployee',
-            'educations', 'experiences', 'skills', 'certifications',
+            'educations', 'experiences', 'skills', 'certifications', 'familyMembers',
             'preEmployment', 'preEmploymentTasks.item',
         ]);
 
@@ -177,15 +177,8 @@ class CandidateController extends Controller
     {
         abort_unless($candidate->isAccepted(), 422, 'Kandidat harus berstatus "Diterima" dulu sebelum dikonversi.');
 
-        // Gate Pre-Employment — item checklist wajib harus selesai dulu.
-        $candidate->load('preEmploymentTasks.item');
-        if (! $candidate->preEmploymentComplete()) {
-            $missing = $candidate->preEmploymentMissing();
-
-            return back()->with('error', 'Pre-Employment belum lengkap. Item wajib yang belum: '
-                . ($missing->isEmpty() ? '(checklist belum dibuat — buka detail kandidat dulu)' : $missing->implode(', ')));
-        }
-
+        // Tidak ada gate checklist Pre-Employment lagi: dokumen & data lanjutan (KTP, rekening, BPJS, dst.)
+        // dilengkapi karyawan sendiri lewat link "form lanjutan" setelah konversi.
         $data = $request->validate([
             'company_id'      => 'required|exists:companies,id',
             'department_id'   => 'nullable|exists:departments,id',
@@ -231,6 +224,9 @@ class CandidateController extends Controller
             'emergency_contact_name'     => $pe->emergency_contact_name,
             'emergency_contact_relation' => $pe->emergency_contact_relation,
             'emergency_contact_phone'    => $pe->emergency_contact_phone,
+            'emergency_contact2_name'     => $pe->emergency_contact2_name,
+            'emergency_contact2_relation' => $pe->emergency_contact2_relation,
+            'emergency_contact2_phone'    => $pe->emergency_contact2_phone,
         ], fn ($v) => $v !== null && $v !== '') : []));
 
         $candidate->update([
@@ -241,6 +237,7 @@ class CandidateController extends Controller
         // Pindahkan CV terstruktur + data pre-employment kandidat -> record karyawan.
         $this->carryOverProfile($candidate, $employee);
         $this->carryOverPreEmployment($pe, $employee);
+        $this->carryOverFamily($candidate, $employee);
 
         // Perjanjian kerja awal — dibuat otomatis dari pilihan konversi.
         $months  = (int) ($data['probation_months'] ?? 3);
@@ -275,7 +272,11 @@ class CandidateController extends Controller
         OnboardingController::materialize($employee);
         $this->autoCompleteOnboarding($employee, (bool) $account);
 
-        $msg = $candidate->name . ' berhasil dikonversi jadi karyawan (NIP ' . $employee->nip . '). Lanjutkan checklist onboarding.';
+        // Link form lanjutan (lengkapi data + upload dokumen) — langsung dibuat, tinggal dikirim HR.
+        \App\Models\EmployeeFollowupForm::issueFor($employee, auth()->id());
+
+        $msg = $candidate->name . ' berhasil dikonversi jadi karyawan (NIP ' . $employee->nip . '). '
+            . 'Kirim link form lanjutan ke karyawan (ada di halaman ini), lalu lanjutkan checklist onboarding.';
         if ($account) {
             $msg .= ' Akun login dibuat — email: ' . $account['email'] . ', password sementara: ' . $account['password'];
         } elseif ($accountNote) {
@@ -360,6 +361,23 @@ class CandidateController extends Controller
                 'name'        => $s->name,
                 'proficiency' => $s->proficiency,
                 'notes'       => $s->notes,
+            ]);
+        }
+    }
+
+    /** Data keluarga dari form lamaran (Ayah, Ibu, saudara, pasangan, anak) -> keluarga karyawan. */
+    private function carryOverFamily(Candidate $candidate, Employee $employee): void
+    {
+        foreach ($candidate->familyMembers()->get() as $fm) {
+            $employee->familyMembers()->create([
+                'relation'    => $fm->relation,
+                'sequence'    => $fm->sequence,
+                'name'        => $fm->name,
+                'birth_place' => $fm->birth_place,
+                'birth_date'  => $fm->birth_date,
+                'gender'      => $fm->gender,
+                'education'   => $fm->education,
+                'occupation'  => $fm->occupation,
             ]);
         }
     }

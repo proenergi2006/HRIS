@@ -42,7 +42,10 @@ class CandidatePreEmploymentController extends Controller
             'emergency_contact_name'     => 'nullable|string|max:120',
             'emergency_contact_relation' => 'nullable|string|max:60',
             'emergency_contact_phone'    => 'nullable|string|max:30',
-            'notes'                      => 'nullable|string|max:1000',
+            'emergency_contact2_name'     => 'nullable|string|max:120',
+            'emergency_contact2_relation' => 'nullable|string|max:60',
+            'emergency_contact2_phone'    => 'nullable|string|max:30',
+            'notes'                    => 'nullable|string|max:1000',
         ]);
 
         $candidate->preEmployment()->updateOrCreate([], $data);

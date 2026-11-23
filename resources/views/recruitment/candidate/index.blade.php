@@ -45,7 +45,7 @@
     @else
       <div class="table-responsive">
         <table class="table table-sm mb-0">
-          <thead class="thead-light"><tr><th>Nama</th><th>Requisition</th><th>Sumber</th><th class="text-right">Ekspektasi</th><th class="text-center">Assessment</th><th>Tahap</th><th>Status</th><th></th></tr></thead>
+          <thead class="thead-light"><tr><th>Nama</th><th>Requisition</th><th>Sumber</th><th class="text-right">Take Home Pay</th><th class="text-center">Assessment</th><th>Tahap</th><th>Status</th><th></th></tr></thead>
           <tbody>
           @foreach($candidates as $c)
             <tr>

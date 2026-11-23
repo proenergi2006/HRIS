@@ -47,7 +47,7 @@
                  value="{{ old('source', $candidate->source) }}">
         </div>
         <div class="form-group col-md-3">
-          <label>Ekspektasi Gaji</label>
+          <label>Take Home Pay (Gaji Bersih) yang Diharapkan</label>
           <input type="text" data-rupiah name="expected_salary" class="form-control @error('expected_salary') is-invalid @enderror"
                  value="{{ old('expected_salary', $candidate->expected_salary) }}" placeholder="Rp">
           @error('expected_salary')<div class="invalid-feedback">{{ $message }}</div>@enderror

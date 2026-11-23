@@ -45,8 +45,8 @@
   .wrap { max-width:880px; margin:-72px auto 48px; padding:0 16px; position:relative; z-index:2; }
   .stepper { background:#fff; border-radius:var(--r); box-shadow:0 10px 40px rgba(11,36,71,.14); padding:18px 22px 20px; margin-bottom:18px; }
   .steps { display:flex; justify-content:space-between; position:relative; }
-  .steps::before { content:''; position:absolute; top:18px; left:8%; right:8%; height:3px; background:var(--line); border-radius:3px; }
-  .steps .fill { position:absolute; top:18px; left:8%; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:3px; width:0; transition:width .4s ease; }
+  .steps::before { content:''; position:absolute; top:18px; left:25%; right:25%; height:3px; background:var(--line); border-radius:3px; }
+  .steps .fill { position:absolute; top:18px; left:25%; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:3px; width:0; transition:width .4s ease; }
   .step { flex:1; text-align:center; position:relative; z-index:1; cursor:default; }
   .step .dot { width:38px; height:38px; margin:0 auto 7px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     background:#fff; border:3px solid var(--line); color:var(--muted); font-weight:700; font-size:.88rem; transition:all .25s; }
@@ -106,6 +106,19 @@
   .drop.has { border-style:solid; border-color:var(--ok); background:#ecfdf3; }
   .drop.has b { color:var(--ok); word-break:break-all; }
 
+  /* ── Latar belakang keluarga ── */
+  .fam-group { font-size:.78rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--navy2); margin:6px 0 2px; }
+  .fam-note { font-size:.78rem; color:var(--muted); margin-bottom:10px; }
+  .fam-row { border:1.5px solid var(--line); border-radius:12px; background:var(--soft); padding:12px 14px 14px; margin-bottom:10px; }
+  .fam-row[hidden] { display:none; }
+  .fam-title { font-size:.8rem; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .fam-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  .fam-grid .c6 { grid-column:span 6; } .fam-grid .c3 { grid-column:span 3; } .fam-grid .c2 { grid-column:span 2; }
+  .fam-grid label { font-size:.72rem; margin-bottom:3px; }
+  .fam-grid input, .fam-grid select { padding:9px 10px; font-size:.86rem; }
+  .fam-group + .fam-note + .fam-row, .fam-note + .fam-row { margin-top:0; }
+  .btn-add[data-more] { margin:2px 0 18px; padding:9px; font-size:.82rem; }
+  .btn-add[hidden] { display:none; }
   .check { display:flex; gap:12px; align-items:flex-start; font-size:.88rem; background:var(--soft); border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; }
   .check input { width:20px; height:20px; flex:none; margin-top:1px; accent-color:var(--navy2); padding:0; }
   .secure { display:flex; gap:10px; align-items:center; font-size:.78rem; color:var(--muted); margin-top:14px; }
@@ -146,6 +159,7 @@
     .steps::before, .steps .fill { top:15px; }
     .hero { padding-bottom:104px; }
     .nav .btn { min-width:0; flex:1; }
+    .fam-grid .c3, .fam-grid .c2 { grid-column:span 6; }
   }
 </style>
 </head>
@@ -158,8 +172,8 @@
   <p class="lead">Tertarik bergabung? Lengkapi formulir ini dan tim HRD kami akan menghubungi Anda untuk proses selanjutnya.</p>
   <div class="chips">
     <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>± 10 menit</span>
-    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Data KTP & rekening terenkripsi</span>
-    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>4 langkah mudah</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Data KTP terenkripsi</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>2 langkah mudah</span>
   </div>
   <button type="button" class="help" id="guideOpen">Lihat tata cara pengisian</button>
 </header>
@@ -174,12 +188,11 @@
     <div class="dlg-body">
       <ol class="how">
         <li><div><b>Data Diri</b><span>Pilih lowongan atau tulis posisi yang dilamar, lalu isi data pribadi dan alamat sesuai KTP.</span></div></li>
-        <li><div><b>Pendidikan &amp; Karir</b><span>Isi riwayat pendidikan, pengalaman kerja, dan keahlian. Klik "+ Tambah" untuk menambah baris.</span></div></li>
-        <li><div><b>Kontak &amp; Rekening</b><span>Isi kontak darurat. Rekening dan BPJS bersifat opsional.</span></div></li>
-        <li><div><b>Dokumen</b><span>Unggah CV, KTP, dan ijazah, lalu centang pernyataan dan klik <b style="display:inline">Kirim Lamaran</b>.</span></div></li>
+        <li><div><b>Keluarga &amp; Riwayat</b><span>Isi latar belakang keluarga, pendidikan, pengalaman kerja, dan <b style="display:inline">2 kontak darurat</b> (wajib). Lalu centang pernyataan dan klik <b style="display:inline">Kirim Lamaran</b>.</span></div></li>
       </ol>
       <div class="prep">
-        <b>Siapkan sebelum mulai:</b> No. KTP (16 digit), CV, foto/scan KTP, dan ijazah terakhir (PDF/JPG/PNG, maks 5 MB per file).<br>
+        <b>Siapkan sebelum mulai:</b> No. KTP (16 digit) serta data keluarga Anda (nama, tempat &amp; tanggal lahir, pendidikan, pekerjaan).<br>
+        Tidak perlu mengunggah dokumen — KTP dan dokumen pendukung diminta nanti setelah Anda dinyatakan diterima.<br>
         Kolom bertanda <b style="color:var(--danger)">*</b> wajib diisi. Gunakan email dan nomor WhatsApp yang aktif agar kami mudah menghubungi Anda.
       </div>
     </div>
@@ -192,13 +205,11 @@
     <div class="steps" id="steps">
       <div class="fill" id="fill"></div>
       <div class="step" data-s="1"><div class="dot"><span>1</span></div><div class="lbl">Data Diri</div></div>
-      <div class="step" data-s="2"><div class="dot"><span>2</span></div><div class="lbl">Pendidikan & Karir</div></div>
-      <div class="step" data-s="3"><div class="dot"><span>3</span></div><div class="lbl">Kontak & Rekening</div></div>
-      <div class="step" data-s="4"><div class="dot"><span>4</span></div><div class="lbl">Dokumen</div></div>
+      <div class="step" data-s="2"><div class="dot"><span>2</span></div><div class="lbl">Keluarga & Riwayat</div></div>
     </div>
   </div>
 
-  <form method="POST" action="{{ route('lamaran.store') }}" enctype="multipart/form-data" id="applyForm" novalidate>
+  <form method="POST" action="{{ route('lamaran.store') }}" id="applyForm" novalidate>
     @csrf
     <div class="hp"><label>Website</label><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 
@@ -249,7 +260,7 @@
             @error('job_requisition_id')<div class="err">{{ $message }}</div>@enderror
           </div>
           @php $f('applied_position', 'Posisi yang Dilamar', ['hint' => '(isi jika tidak ada di daftar)', 'class' => 'full']); @endphp
-          @php $f('expected_salary', 'Ekspektasi Gaji (Rp)', ['inputmode' => 'numeric', 'ph' => 'mis. 7000000']); @endphp
+          @php $f('expected_salary', 'Take Home Pay (Gaji Bersih) yang Diharapkan (Rp)', ['inputmode' => 'numeric', 'ph' => 'mis. 7000000', 'class' => 'full']); @endphp
         </div>
       </div>
 
@@ -310,6 +321,56 @@
 
     {{-- ══ LANGKAH 2 ══ --}}
     <section class="panel" data-p="2">
+      @php
+        $famGroups = [
+          'Keluarga Asal (Termasuk Diri Anda)' => ['sub' => 'Isi Ayah, Ibu, lalu seluruh anak dalam keluarga Anda berurutan dari yang pertama — termasuk diri Anda sendiri.',
+                                                    'codes' => ['father', 'mother', 'sibling_1', 'sibling_2', 'sibling_3', 'sibling_4', 'sibling_5']],
+          'Keluarga Sendiri' => ['sub' => 'Isi jika Anda sudah menikah / memiliki anak. Kosongkan jika tidak ada.',
+                                  'codes' => ['spouse', 'child_1', 'child_2', 'child_3']],
+        ];
+      @endphp
+      <div class="card">
+        <h2>{!! $icon('user') !!} Latar Belakang Keluarga</h2>
+        <p class="sub">Isi sesuai format HR. Baris yang tidak relevan boleh dikosongkan.</p>
+        @foreach($famGroups as $gTitle => $g)
+          <div class="fam-group">{{ $gTitle }}</div>
+          <p class="fam-note">{{ $g['sub'] }}</p>
+          @foreach($g['codes'] as $code)
+            @php
+              [$rel, $seq, $lbl] = $familyRows[$code];
+              $filled = collect(['name','birth_place','birth_date','gender','education','occupation'])->contains(fn ($k) => old("family.$code.$k") !== null && old("family.$code.$k") !== '');
+              $optional = in_array($code, ['sibling_3','sibling_4','sibling_5','child_2','child_3']);
+              $grp = str_starts_with($code, 'sibling') ? 'sib' : (str_starts_with($code, 'child') ? 'chd' : '');
+            @endphp
+            <div class="fam-row" data-grp="{{ $grp }}" @if($optional && ! $filled) data-opt hidden @endif>
+              <div class="fam-title">{{ $lbl }}</div>
+              <div class="fam-grid">
+                <div class="c6"><label>Nama</label><input name="family[{{ $code }}][name]" value="{{ old("family.$code.name") }}"></div>
+                <div class="c2"><label>Tempat Lahir</label><input name="family[{{ $code }}][birth_place]" value="{{ old("family.$code.birth_place") }}"></div>
+                <div class="c2"><label>Tanggal Lahir</label><input type="date" name="family[{{ $code }}][birth_date]" value="{{ old("family.$code.birth_date") }}"></div>
+                <div class="c2"><label>Jenis Kelamin</label>
+                  <select name="family[{{ $code }}][gender]"><option value="">--</option>
+                    <option value="L" {{ old("family.$code.gender") === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                    <option value="P" {{ old("family.$code.gender") === 'P' ? 'selected' : '' }}>Perempuan</option>
+                  </select>
+                </div>
+                <div class="c3"><label>Pendidikan</label>
+                  <select name="family[{{ $code }}][education]"><option value="">-- Pilih --</option>
+                    @foreach($eduLevels as $el)<option {{ old("family.$code.education") === $el->name ? 'selected' : '' }}>{{ $el->name }}</option>@endforeach
+                  </select>
+                </div>
+                <div class="c3"><label>Pekerjaan</label><input name="family[{{ $code }}][occupation]" value="{{ old("family.$code.occupation") }}"></div>
+              </div>
+            </div>
+          @endforeach
+          @if($gTitle === 'Keluarga Asal (Termasuk Diri Anda)')
+            <button type="button" class="btn btn-add" data-more="sib">+ Tambah Anak Ke-N</button>
+          @else
+            <button type="button" class="btn btn-add" data-more="chd">+ Tambah Anak</button>
+          @endif
+        @endforeach
+      </div>
+
       <div class="card">
         <h2>{!! $icon('cap') !!} Pendidikan</h2>
         <p class="sub">Mulai dari pendidikan terakhir.</p>
@@ -327,63 +388,22 @@
         <p class="sub">Tuliskan keahlian utama Anda, pisahkan dengan koma.</p>
         <textarea id="skills" name="skills" rows="2" placeholder="mis. Microsoft Excel, Negosiasi, Bahasa Inggris">{{ old('skills') }}</textarea>
       </div>
-      <div class="nav"><button type="button" class="btn btn-back" data-prev>← Kembali</button><button type="button" class="btn btn-next" data-next>Lanjut →</button></div>
-    </section>
-
-    {{-- ══ LANGKAH 3 ══ --}}
-    <section class="panel" data-p="3">
       <div class="card">
         <h2>{!! $icon('phone') !!} Kontak Darurat</h2>
-        <p class="sub">Orang yang dapat kami hubungi dalam keadaan darurat.</p>
-        <div class="grid">
+        <p class="sub">Wajib mengisi <strong>2 orang</strong> yang dapat kami hubungi dalam keadaan darurat (bukan Anda sendiri).</p>
+        <div class="fam-group">Kontak Darurat 1</div>
+        <div class="grid" style="margin-bottom:16px">
           @php $f('emergency_contact_name', 'Nama', ['required' => true]); @endphp
           @php $f('emergency_contact_relation', 'Hubungan', ['required' => true, 'ph' => 'mis. Ayah, Istri']); @endphp
-          @php $f('emergency_contact_phone', 'No. HP', ['required' => true, 'inputmode' => 'tel']); @endphp
+          @php $f('emergency_contact_phone', 'No. HP', ['required' => true, 'inputmode' => 'tel', 'class' => 'full']); @endphp
         </div>
-      </div>
-      <div class="card">
-        <h2>{!! $icon('bank') !!} Rekening & BPJS</h2>
-        <p class="sub">Opsional — bisa dilengkapi nanti saat proses penerimaan.</p>
+        <div class="fam-group">Kontak Darurat 2</div>
         <div class="grid">
-          <div>
-            <label for="bank_id">Bank</label>
-            <select id="bank_id" name="bank_id"><option value="">-- Pilih --</option>
-              @foreach($banks as $b)<option value="{{ $b->id }}" {{ old('bank_id') == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>@endforeach
-            </select>
-          </div>
-          @php $f('bank_account_number', 'No. Rekening', ['inputmode' => 'numeric']); @endphp
-          @php $f('bank_account_holder', 'Nama Pemilik Rekening', ['class' => 'full']); @endphp
-          @php $f('bpjs_health_number', 'No. BPJS Kesehatan'); @endphp
-          @php $f('bpjs_employment_number', 'No. BPJS Ketenagakerjaan'); @endphp
+          @php $f('emergency_contact2_name', 'Nama', ['required' => true]); @endphp
+          @php $f('emergency_contact2_relation', 'Hubungan', ['required' => true, 'ph' => 'mis. Kakak, Teman']); @endphp
+          @php $f('emergency_contact2_phone', 'No. HP', ['required' => true, 'inputmode' => 'tel', 'class' => 'full']); @endphp
         </div>
       </div>
-      <div class="nav"><button type="button" class="btn btn-back" data-prev>← Kembali</button><button type="button" class="btn btn-next" data-next>Lanjut →</button></div>
-    </section>
-
-    {{-- ══ LANGKAH 4 ══ --}}
-    <section class="panel" data-p="4">
-      <div class="card">
-        <h2>{!! $icon('file') !!} Dokumen Pendukung</h2>
-        <p class="sub">PDF, JPG, atau PNG — maksimal 5 MB per file. Klik atau seret file ke kotak.</p>
-        <div class="grid">
-          @foreach([
-            ['doc_cv', 'CV / Resume', '.pdf,.doc,.docx', 'PDF / DOC'],
-            ['doc_ktp', 'KTP', '.pdf,.jpg,.jpeg,.png', 'PDF / JPG / PNG'],
-            ['doc_ijazah', 'Ijazah Terakhir', '.pdf,.jpg,.jpeg,.png', 'PDF / JPG / PNG'],
-          ] as [$n, $t, $acc, $hint])
-            <div>
-              <label>{{ $t }}</label>
-              <div class="drop" data-drop>
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
-                <b data-name>Pilih file</b><span data-hint>{{ $hint }}</span>
-                <input type="file" name="{{ $n }}" accept="{{ $acc }}">
-              </div>
-              @error($n)<div class="err">{{ $message }}</div>@enderror
-            </div>
-          @endforeach
-        </div>
-      </div>
-
       <div class="card">
         <label class="check">
           <input type="checkbox" name="declaration" value="1" {{ old('declaration') ? 'checked' : '' }}>
@@ -392,7 +412,7 @@
         @error('declaration')<div class="err">{{ $message }}</div>@enderror
         <div class="secure">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          Data Anda hanya digunakan untuk proses rekrutmen. No. KTP, NPWP, dan rekening disimpan terenkripsi.
+          Data Anda hanya digunakan untuk proses rekrutmen. No. KTP dan NPWP disimpan terenkripsi. Dokumen (KTP, dll.) baru diminta setelah Anda dinyatakan diterima.
         </div>
       </div>
       <div class="nav"><button type="button" class="btn btn-back" data-prev>← Kembali</button><button type="submit" class="btn btn-submit" id="submitBtn">Kirim Lamaran ✓</button></div>
@@ -417,7 +437,7 @@
       s.classList.toggle('active', i === n);
       s.classList.toggle('done', i < n);
     });
-    fill.style.width = ((n - 1) / (total - 1) * 84) + '%';
+    fill.style.width = ((n - 1) / (total - 1) * 50) + '%';
     window.scrollTo({ top: document.querySelector('.stepper').offsetTop - 12, behavior: 'smooth' });
   }
 
@@ -445,20 +465,17 @@
 
   // Kirim: cek langkah 1 & 3 dulu, tampilkan status loading.
   form.addEventListener('submit', function (e) {
-    for (var n = 1; n <= 3; n++) { if (!validStep(n)) { e.preventDefault(); show(n); return; } }
+    for (var n = 1; n <= total; n++) { if (!validStep(n)) { e.preventDefault(); show(n); return; } }
     var b = document.getElementById('submitBtn'); b.disabled = true; b.textContent = 'Mengirim…';
   });
 
-  // Upload: tampilkan nama file + drag & drop
-  [].forEach.call(document.querySelectorAll('[data-drop]'), function (d) {
-    var input = d.querySelector('input'), name = d.querySelector('[data-name]');
-    input.addEventListener('change', function () {
-      var f = input.files[0];
-      d.classList.toggle('has', !!f);
-      name.textContent = f ? f.name : 'Pilih file';
-    });
-    ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function () { d.classList.add('over'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function () { d.classList.remove('over'); }); });
+  // Baris keluarga opsional (anak ke-3 dst.) — muncul satu per satu lewat tombol "+ Tambah".
+  [].forEach.call(document.querySelectorAll('[data-more]'), function (btn) {
+    var grp = btn.dataset.more;
+    function pending() { return document.querySelectorAll('.fam-row[data-grp="' + grp + '"][data-opt][hidden]'); }
+    function sync() { btn.hidden = pending().length === 0; }
+    btn.onclick = function () { var p = pending(); if (p.length) { p[0].hidden = false; } sync(); };
+    sync();
   });
 
   // Baris dinamis pendidikan & pengalaman
@@ -490,7 +507,7 @@
       '<div><label>Jabatan</label><input name="experiences[' + i + '][job_title]" value="' + esc(v.job_title) + '"></div>' +
       '<div><label>Mulai</label><input type="date" name="experiences[' + i + '][start_date]" value="' + esc(v.start_date) + '"></div>' +
       '<div><label>Selesai <small>(kosong = masih bekerja)</small></label><input type="date" name="experiences[' + i + '][end_date]" value="' + esc(v.end_date) + '"></div>' +
-      '<div class="full"><label>Gaji Terakhir (Rp)</label><input name="experiences[' + i + '][last_salary]" inputmode="numeric" value="' + esc(v.last_salary) + '"></div>' +
+      '<div class="full"><label>Take Home Pay (Gaji Bersih) Terakhir (Rp)</label><input name="experiences[' + i + '][last_salary]" inputmode="numeric" value="' + esc(v.last_salary) + '"></div>' +
       '<div class="full"><label>Deskripsi Pekerjaan</label><textarea rows="2" name="experiences[' + i + '][job_description]">' + esc(v.job_description) + '</textarea></div></div>';
     d.querySelector('.btn-rm').onclick = function () { d.remove(); };
     document.getElementById('expList').appendChild(d);

@@ -42,7 +42,7 @@
           @if($candidate->referred_by_employee_id)
             <dt class="col-sm-4 text-muted">Dirujuk Oleh</dt><dd class="col-sm-8">{{ $candidate->referredBy?->name ?? '-' }} (Employee Referral)</dd>
           @endif
-          <dt class="col-sm-4 text-muted">Ekspektasi Gaji</dt>
+          <dt class="col-sm-4 text-muted">Take Home Pay (Gaji Bersih) yang Diharapkan</dt>
           <dd class="col-sm-8">{{ $candidate->expected_salary ? 'Rp ' . number_format($candidate->expected_salary, 0, ',', '.') : '—' }}</dd>
           <dt class="col-sm-4 text-muted">Hasil Assessment</dt>
           <dd class="col-sm-8">
@@ -123,15 +123,12 @@
 
         @if($candidate->isAccepted())
           <hr>
-          <div class="font-weight-bold small mb-2">Konversi jadi Karyawan (Pre-Employment → Employee)</div>
-          @php $peMissing = $candidate->preEmploymentMissing(); @endphp
-          @if($peMissing->isNotEmpty())
-            <div class="alert alert-warning py-2 px-3 small">
-              <i class="gd-alert mr-1"></i><strong>Pre-Employment belum lengkap.</strong>
-              Item wajib belum selesai: {{ $peMissing->implode(', ') }}.
-              Lengkapi di panel <strong>Pre-Employment</strong> di bawah.
-            </div>
-          @endif
+          <div class="font-weight-bold small mb-2">Konversi jadi Karyawan (Candidate → Employee Data)</div>
+          <div class="alert alert-info py-2 px-3 small">
+            <i class="gd-info mr-1"></i>Data kandidat (pribadi, keluarga, kontak darurat, pendidikan, pengalaman) ikut dipindahkan ke Employee Data.
+            Setelah dikonversi, <strong>link form lanjutan</strong> dibuat otomatis untuk dikirim ke karyawan
+            (melengkapi data &amp; upload KTP serta dokumen pendukung).
+          </div>
           <form method="POST" action="{{ route('recruitment.candidates.convert', $candidate) }}">
             @csrf
             <div class="form-row">
@@ -200,7 +197,7 @@
                 </div>
               </div>
               <div class="form-group col-md-5">
-                <button type="submit" class="btn btn-sm btn-success btn-block" @disabled($peMissing->isNotEmpty())
+                <button type="submit" class="btn btn-sm btn-success btn-block"
                         onclick="return confirm('Konversi kandidat ini jadi karyawan? NIP & perjanjian kerja dibuat otomatis.')">
                   <i class="gd-check mr-1"></i> Konversi jadi Karyawan (Joined)
                 </button>
@@ -388,7 +385,7 @@
             </div>
           </div>
 
-          <div class="font-weight-bold small text-muted mb-2 mt-2">KONTAK DARURAT</div>
+          <div class="font-weight-bold small text-muted mb-2 mt-2">KONTAK DARURAT 1</div>
           <div class="form-row">
             <div class="form-group col-md-4">
               <label class="small">Nama</label>
@@ -401,6 +398,21 @@
             <div class="form-group col-md-4">
               <label class="small">Telepon</label>
               <input name="emergency_contact_phone" class="form-control form-control-sm" value="{{ $pe?->emergency_contact_phone }}" @disabled($lockProfile)>
+            </div>
+          </div>
+          <div class="font-weight-bold small text-muted mb-2 mt-2">KONTAK DARURAT 2</div>
+          <div class="form-row">
+            <div class="form-group col-md-4">
+              <label class="small">Nama</label>
+              <input name="emergency_contact2_name" class="form-control form-control-sm" value="{{ $pe?->emergency_contact2_name }}" @disabled($lockProfile)>
+            </div>
+            <div class="form-group col-md-4">
+              <label class="small">Hubungan</label>
+              <input name="emergency_contact2_relation" class="form-control form-control-sm" value="{{ $pe?->emergency_contact2_relation }}" @disabled($lockProfile)>
+            </div>
+            <div class="form-group col-md-4">
+              <label class="small">Telepon</label>
+              <input name="emergency_contact2_phone" class="form-control form-control-sm" value="{{ $pe?->emergency_contact2_phone }}" @disabled($lockProfile)>
             </div>
           </div>
 
@@ -459,7 +471,7 @@
               <div class="small text-muted">
                 {{ optional($xp->start_date)->format('m/Y') ?? '?' }} – {{ optional($xp->end_date)->format('m/Y') ?? 'sekarang' }}
                 @if($xp->company_city) · {{ $xp->company_city }}@endif
-                @if($xp->last_salary) · gaji akhir Rp {{ number_format($xp->last_salary, 0, ',', '.') }}@endif
+                @if($xp->last_salary) · THP (gaji bersih) terakhir Rp {{ number_format($xp->last_salary, 0, ',', '.') }}@endif
               </div>
               @if($xp->job_description)<div class="small font-italic">{{ $xp->job_description }}</div>@endif
             </div>
@@ -481,7 +493,7 @@
           <div class="form-group col-md-2 mb-2"><input type="date" name="start_date" class="form-control form-control-sm" title="Mulai"></div>
           <div class="form-group col-md-2 mb-2"><input type="date" name="end_date" class="form-control form-control-sm" title="Selesai"></div>
           <div class="form-group col-md-1 mb-2"><button class="btn btn-sm btn-outline-primary btn-block">+</button></div>
-          <div class="form-group col-md-4 mb-2"><input type="number" name="last_salary" class="form-control form-control-sm" placeholder="Gaji akhir"></div>
+          <div class="form-group col-md-4 mb-2"><input type="number" name="last_salary" class="form-control form-control-sm" placeholder="THP (gaji bersih) terakhir"></div>
           <div class="form-group col-md-8 mb-2"><input name="job_description" class="form-control form-control-sm" placeholder="Deskripsi singkat"></div>
         </form>
         @endunless
@@ -649,6 +661,30 @@
         @endunless
       </div>
     </div>
+
+    {{-- Data Keluarga (dari formulir lamaran) --}}
+    @if($candidate->familyMembers->isNotEmpty())
+    <div class="card mb-4">
+      <div class="card-header font-weight-bold">Latar Belakang Keluarga</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="thead-light"><tr><th>Hubungan</th><th>Nama</th><th>Tempat, Tgl Lahir</th><th>JK</th><th>Pendidikan</th><th>Pekerjaan</th></tr></thead>
+          <tbody>
+            @foreach($candidate->familyMembers as $fm)
+              <tr>
+                <td class="text-muted">{{ $fm->label() }}</td>
+                <td class="font-weight-bold">{{ $fm->name }}</td>
+                <td>{{ trim(($fm->birth_place ?? '') . ($fm->birth_place && $fm->birth_date ? ', ' : '') . ($fm->birth_date?->format('d/m/Y') ?? '')) ?: '—' }}</td>
+                <td>{{ $fm->gender === 'L' ? 'Laki-laki' : ($fm->gender === 'P' ? 'Perempuan' : '—') }}</td>
+                <td>{{ $fm->education ?: '—' }}</td>
+                <td>{{ $fm->occupation ?: '—' }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+    @endif
 
     {{-- Documents (Pre-Employment) --}}
     <div class="card mb-4">

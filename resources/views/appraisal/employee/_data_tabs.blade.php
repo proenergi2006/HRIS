@@ -27,7 +27,8 @@
     {{-- ═══ KELUARGA ═══ --}}
     <div class="tab-pane fade show active" id="tab-family" role="tabpanel">
         <div class="alert alert-info py-2 px-3 mb-3" style="font-size:.85rem">
-            <i class="gd-info mr-1"></i> Maksimal <strong>1 istri/suami</strong> dan <strong>3 anak</strong> per karyawan. Dipakai sebagai pilihan "Nama Pasien" di medical reimbursement.
+            <i class="gd-info mr-1"></i> Maksimal <strong>1 istri/suami</strong> dan <strong>3 anak</strong> per karyawan. Hanya istri/suami &amp; anak yang dipakai sebagai pilihan "Nama Pasien" di medical reimbursement.
+            Ayah, ibu, dan saudara kandung (dari formulir lamaran) hanya sebagai latar belakang keluarga.
         </div>
         <div class="table-responsive mb-3">
             <table class="table table-sm table-bordered mb-0">
@@ -36,7 +37,11 @@
                 @forelse($employee->familyMembers as $fm)
                     @php $f = 'fam-form-' . $fm->id; @endphp
                     <tr>
-                        <td><input type="text" name="name" form="{{ $f }}" value="{{ $fm->name }}" class="form-control form-control-sm" required maxlength="100"></td>
+                        <td>
+                            <input type="text" name="name" form="{{ $f }}" value="{{ $fm->name }}" class="form-control form-control-sm" required maxlength="100">
+                            @php $extra = collect([$fm->birth_place, $fm->gender === 'L' ? 'Laki-laki' : ($fm->gender === 'P' ? 'Perempuan' : null), $fm->education, $fm->occupation])->filter()->implode(' · '); @endphp
+                            @if($extra)<div class="small text-muted mt-1">{{ $extra }}@if($fm->sequence && in_array($fm->relation, ['sibling', 'child'])) · anak ke-{{ $fm->sequence }}@endif</div>@endif
+                        </td>
                         <td>
                             <select name="relation" form="{{ $f }}" class="form-control form-control-sm" required>
                                 @foreach(EmployeeFamilyMember::$relationLabels as $val => $label)<option value="{{ $val }}" @selected($fm->relation === $val)>{{ $label }}</option>@endforeach

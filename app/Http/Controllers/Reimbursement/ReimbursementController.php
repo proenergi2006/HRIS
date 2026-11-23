@@ -160,7 +160,8 @@ class ReimbursementController extends Controller
 
         $options = [['name' => $employee->name, 'label' => $employee->name . ' (Diri Sendiri)']];
 
-        foreach ($employee->familyMembers as $fm) {
+        // Hanya tanggungan (pasangan & anak) — ayah/ibu/saudara dari form lamaran bukan penerima manfaat.
+        foreach ($employee->familyMembers->whereIn('relation', ['spouse', 'child']) as $fm) {
             $relLabel = \App\Models\EmployeeFamilyMember::$relationLabels[$fm->relation] ?? $fm->relation;
             $options[] = ['name' => $fm->name, 'label' => $fm->name . ' (' . $relLabel . ')'];
         }

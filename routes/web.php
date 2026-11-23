@@ -90,6 +90,8 @@ use App\Http\Controllers\Manpower\ManpowerPlanController;
 use App\Http\Controllers\Recruitment\JobRequisitionController;
 use App\Http\Controllers\Recruitment\CandidateController;
 use App\Http\Controllers\Recruitment\PublicApplicationController;
+use App\Http\Controllers\Recruitment\PublicFollowupController;
+use App\Http\Controllers\Recruitment\EmployeeFollowupController;
 use App\Http\Controllers\Recruitment\CandidateImportController;
 use App\Http\Controllers\Recruitment\CandidateInterviewController;
 use App\Http\Controllers\Recruitment\ReferralController;
@@ -140,6 +142,11 @@ Route::get('/whistleblower/success/{ticket}', [PublicWhistleblowerController::cl
 Route::get('/lamaran',         [PublicApplicationController::class, 'show'])->name('lamaran.form');
 Route::post('/lamaran',        [PublicApplicationController::class, 'store'])->name('lamaran.store')->middleware('throttle:10,60');
 Route::get('/lamaran/sukses',  [PublicApplicationController::class, 'success'])->name('lamaran.success');
+
+// ── Form lanjutan karyawan baru (link ber-token dari HR, no auth) ──────
+Route::get('/lengkapi-data/{token}',         [PublicFollowupController::class, 'show'])->name('lengkapi.form');
+Route::post('/lengkapi-data/{token}',        [PublicFollowupController::class, 'store'])->name('lengkapi.store')->middleware('throttle:10,60');
+Route::get('/lengkapi-data/{token}/selesai', [PublicFollowupController::class, 'success'])->name('lengkapi.success');
 
 Route::get('/locale/{locale}',[LocaleController::class, 'switch'])->name('locale.switch');
 
@@ -816,6 +823,7 @@ Route::middleware(['auth', 'permission:recruitment.view'])->prefix('recruitment'
     Route::get('onboarding',                         [OnboardingController::class, 'index'])->name('onboarding.index');
     Route::post('onboarding/{employee}/start',       [OnboardingController::class, 'start'])->name('onboarding.start');
     Route::get('onboarding/{employee}',              [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::post('onboarding/{employee}/followup',    [EmployeeFollowupController::class, 'generate'])->name('onboarding.followup');
     Route::post('onboarding/{employee}/tasks/{task}/toggle', [OnboardingController::class, 'toggleTask'])->name('onboarding.tasks.toggle');
 
     // Biaya rekrutmen (input metrik cost-per-hire)

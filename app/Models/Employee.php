@@ -255,6 +255,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeFamilyMember::class);
     }
 
+    public function followupForm(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(EmployeeFollowupForm::class);
+    }
+
     public function onboardingTasks(): HasMany
     {
         return $this->hasMany(EmployeeOnboardingTask::class);

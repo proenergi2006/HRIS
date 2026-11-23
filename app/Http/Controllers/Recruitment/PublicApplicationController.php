@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Recruitment;
 use App\Http\Controllers\Controller;
 use App\Models\Candidate;
 use App\Models\JobRequisition;
-use App\Models\Master\Bank;
 use App\Models\Master\BloodType;
 use App\Models\Master\EducationLevel;
 use App\Models\Master\MaritalStatus;
@@ -14,13 +13,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Formulir Lamaran Kerja ProEnergi — publik (tanpa login). Data masuk sebagai Candidate
- * (status "applied") + CV terstruktur + data pre-employment, jadi nanti ikut terbawa
- * ke master karyawan lewat alur konversi kandidat yang sudah ada.
+ * Formulir Lamaran Kerja ProEnergi — publik (tanpa login), tahap awal rekrutmen.
+ * Hanya Page 1 (data diri) + Page 2 (keluarga, pendidikan, pengalaman, kontak darurat).
+ * Tidak ada upload dokumen & rekening/BPJS — itu diminta lewat "form lanjutan" setelah
+ * kandidat diterima dan dikonversi jadi karyawan.
  */
 class PublicApplicationController extends Controller
 {
     public const SOURCE = 'Formulir Lamaran Online';
+
+    /**
+     * Baris Latar Belakang Keluarga persis format HR: kode => [relation, sequence, label].
+     * "Anak Ke-N" pertama = saudara kandung termasuk pelamar; blok kedua = anak pelamar sendiri.
+     */
+    public static function familyRows(): array
+    {
+        $rows = [
+            'father' => ['father', 1, 'Ayah'],
+            'mother' => ['mother', 1, 'Ibu'],
+        ];
+        foreach (range(1, 5) as $i) {
+            $rows["sibling_$i"] = ['sibling', $i, "Anak Ke-$i"];
+        }
+        $rows['spouse'] = ['spouse', 1, 'Pasangan'];
+        foreach (range(1, 3) as $i) {
+            $rows["child_$i"] = ['child', $i, "Anak Ke-$i"];
+        }
+
+        return $rows;
+    }
 
     public function show()
     {
@@ -29,8 +50,8 @@ class PublicApplicationController extends Controller
             'maritalStatuses' => MaritalStatus::where('is_active', true)->orderBy('sort_order')->get(),
             'religions'       => Religion::where('is_active', true)->orderBy('sort_order')->get(),
             'bloodTypes'      => BloodType::where('is_active', true)->orderBy('sort_order')->get(),
-            'banks'           => Bank::where('is_active', true)->orderBy('name')->get(),
             'eduLevels'       => EducationLevel::where('is_active', true)->orderBy('sort_order')->get(),
+            'familyRows'      => self::familyRows(),
         ]);
     }
 
@@ -41,13 +62,15 @@ class PublicApplicationController extends Controller
             return redirect()->route('lamaran.success');
         }
 
-        foreach (['expected_salary', 'ktp_number', 'npwp_number', 'bank_account_number'] as $f) {
+        foreach (['expected_salary', 'ktp_number', 'npwp_number'] as $f) {
             if ($request->filled($f)) {
                 $request->merge([$f => preg_replace('/\D/', '', (string) $request->input($f))]);
             }
         }
 
-        $data = $request->validate([
+        $familyKeys = array_keys(self::familyRows());
+
+        $rules = [
             'job_requisition_id'         => 'nullable|exists:job_requisitions,id',
             'applied_position'           => 'required_without:job_requisition_id|nullable|string|max:150',
             'name'                       => 'required|string|max:150',
@@ -68,15 +91,15 @@ class PublicApplicationController extends Controller
             'domicile_address'           => 'nullable|string|max:255',
             'domicile_city'              => 'nullable|string|max:100',
 
-            'bank_id'                    => 'nullable|exists:banks,id',
-            'bank_account_number'        => 'nullable|string|max:40',
-            'bank_account_holder'        => 'nullable|string|max:150',
-            'bpjs_health_number'         => 'nullable|string|max:50',
-            'bpjs_employment_number'     => 'nullable|string|max:50',
+            // 2 kontak darurat wajib sejak tahap awal (interview), bukan setelah diterima.
+            'emergency_contact_name'      => 'required|string|max:120',
+            'emergency_contact_relation'  => 'required|string|max:60',
+            'emergency_contact_phone'     => 'required|string|max:30',
+            'emergency_contact2_name'     => 'required|string|max:120',
+            'emergency_contact2_relation' => 'required|string|max:60',
+            'emergency_contact2_phone'    => 'required|string|max:30',
 
-            'emergency_contact_name'     => 'required|string|max:120',
-            'emergency_contact_relation' => 'required|string|max:60',
-            'emergency_contact_phone'    => 'required|string|max:30',
+            'family'                     => 'nullable|array',
 
             'educations'                     => 'nullable|array|max:10',
             'educations.*.education_level'   => 'nullable|string|max:50',
@@ -94,19 +117,31 @@ class PublicApplicationController extends Controller
             'experiences.*.job_description'  => 'nullable|string|max:2000',
 
             'skills'                         => 'nullable|string|max:1000',
+            'declaration'                    => 'accepted',
+        ];
 
-            'doc_cv'                     => 'nullable|file|mimes:pdf,doc,docx|max:5120',
-            'doc_ktp'                    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-            'doc_ijazah'                 => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        foreach ($familyKeys as $k) {
+            $rules["family.$k.name"]        = 'nullable|string|max:150';
+            $rules["family.$k.birth_place"] = 'nullable|string|max:100';
+            $rules["family.$k.birth_date"]  = 'nullable|date';
+            $rules["family.$k.gender"]      = 'nullable|in:L,P';
+            $rules["family.$k.education"]   = 'nullable|string|max:50';
+            $rules["family.$k.occupation"]  = 'nullable|string|max:100';
+        }
 
-            'declaration'                => 'accepted',
-        ], [
-            'declaration.accepted'          => 'Anda harus menyatakan bahwa data yang diisi benar.',
+        $data = $request->validate($rules, [
+            'declaration.accepted'              => 'Anda harus menyatakan bahwa data yang diisi benar.',
             'applied_position.required_without' => 'Pilih lowongan atau isi posisi yang dilamar.',
-            'ktp_number.digits'             => 'No. KTP harus 16 digit.',
+            'ktp_number.digits'                 => 'No. KTP harus 16 digit.',
+            'emergency_contact_name.required'      => 'Kontak darurat 1 wajib diisi.',
+            'emergency_contact_relation.required'  => 'Hubungan kontak darurat 1 wajib diisi.',
+            'emergency_contact_phone.required'     => 'No. HP kontak darurat 1 wajib diisi.',
+            'emergency_contact2_name.required'     => 'Kontak darurat 2 wajib diisi.',
+            'emergency_contact2_relation.required' => 'Hubungan kontak darurat 2 wajib diisi.',
+            'emergency_contact2_phone.required'    => 'No. HP kontak darurat 2 wajib diisi.',
         ]);
 
-        $candidate = DB::transaction(function () use ($request, $data) {
+        $candidate = DB::transaction(function () use ($data) {
             $candidate = Candidate::create([
                 'job_requisition_id' => $data['job_requisition_id'] ?? null,
                 'applied_position'   => $data['applied_position'] ?? null,
@@ -121,10 +156,27 @@ class PublicApplicationController extends Controller
             $candidate->preEmployment()->create(collect($data)->only([
                 'gender', 'birth_place', 'birth_date', 'marital_status_id', 'religion_id', 'blood_type_id',
                 'ktp_number', 'npwp_number', 'ktp_address', 'ktp_city', 'domicile_address', 'domicile_city',
-                'bank_id', 'bank_account_number', 'bank_account_holder',
-                'bpjs_health_number', 'bpjs_employment_number',
                 'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
+                'emergency_contact2_name', 'emergency_contact2_relation', 'emergency_contact2_phone',
             ])->all());
+
+            // Data keluarga — baris tanpa nama dilewati.
+            foreach (self::familyRows() as $code => [$relation, $seq]) {
+                $row = $data['family'][$code] ?? [];
+                if (trim((string) ($row['name'] ?? '')) === '') {
+                    continue;
+                }
+                $candidate->familyMembers()->create([
+                    'relation'    => $relation,
+                    'sequence'    => $seq,
+                    'name'        => trim($row['name']),
+                    'birth_place' => $row['birth_place'] ?? null,
+                    'birth_date'  => $row['birth_date'] ?? null,
+                    'gender'      => $row['gender'] ?? null,
+                    'education'   => $row['education'] ?? null,
+                    'occupation'  => $row['occupation'] ?? null,
+                ]);
+            }
 
             foreach ($data['educations'] ?? [] as $e) {
                 if (! empty($e['institution']) || ! empty($e['education_level'])) {
@@ -145,19 +197,6 @@ class PublicApplicationController extends Controller
                 $name = trim($name);
                 if ($name !== '') {
                     $candidate->skills()->create(['name' => mb_substr($name, 0, 150)]);
-                }
-            }
-
-            foreach (['doc_cv' => ['cv', 'CV / Resume'], 'doc_ktp' => ['ktp', 'KTP'], 'doc_ijazah' => ['ijazah', 'Ijazah']] as $field => [$type, $title]) {
-                if ($request->hasFile($field)) {
-                    $file = $request->file($field);
-                    $candidate->documents()->create([
-                        'doc_type'      => $type,
-                        'title'         => $title,
-                        'file_path'     => $file->store('candidate-documents/' . $candidate->id, 'local'),
-                        'original_name' => $file->getClientOriginalName(),
-                        'notes'         => 'Diunggah pelamar lewat formulir online.',
-                    ]);
                 }
             }
 

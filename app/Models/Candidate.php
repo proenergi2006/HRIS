@@ -92,6 +92,7 @@ class Candidate extends Model
     public function educations(): HasMany { return $this->hasMany(CandidateEducation::class); }
     public function experiences(): HasMany { return $this->hasMany(CandidateExperience::class)->orderByDesc('start_date'); }
     public function skills(): HasMany { return $this->hasMany(CandidateSkill::class); }
+    public function familyMembers(): HasMany { return $this->hasMany(CandidateFamilyMember::class)->orderBy('id'); }
     public function certifications(): HasMany { return $this->hasMany(CandidateCertification::class); }
     public function preEmployment(): HasOne { return $this->hasOne(CandidatePreEmployment::class); }
     public function preEmploymentTasks(): HasMany { return $this->hasMany(CandidatePreEmploymentTask::class); }

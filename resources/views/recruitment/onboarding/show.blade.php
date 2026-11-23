@@ -10,6 +10,60 @@
 @php $done = $tasks->where('is_done', true)->count(); $tot = $tasks->count(); @endphp
 <p class="text-muted">{{ $done }}/{{ $tot }} selesai. Item <span class="badge badge-info">Induction</span> dikonfirmasi sendiri oleh karyawan lewat menu <em>Onboarding Saya</em>.</p>
 
+{{-- Form lanjutan: link ber-token untuk karyawan melengkapi data & upload dokumen --}}
+@php
+  $fu = $employee->followupForm;
+  $waNum = preg_replace('/\D/', '', (string) $employee->phone);
+  if ($waNum !== '' && str_starts_with($waNum, '0')) { $waNum = '62' . substr($waNum, 1); }
+@endphp
+<div class="card mb-3 border-left-0" style="border-left:4px solid #f2a900 !important">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start flex-wrap" style="gap:.5rem">
+      <div>
+        <div class="font-weight-bold">Form Lanjutan Karyawan</div>
+        <div class="small text-muted">Kirim link ini ke karyawan untuk melengkapi data (KTP, rekening, BPJS, alamat) dan upload dokumen pendukung.</div>
+      </div>
+      <form method="POST" action="{{ route('recruitment.onboarding.followup', $employee) }}">
+        @csrf
+        <button class="btn btn-sm btn-outline-secondary" onclick="return confirm('{{ $fu ? 'Buat link baru? Link lama tidak akan berlaku lagi.' : 'Buat link form lanjutan?' }}')">
+          <i class="gd-reload mr-1"></i>{{ $fu ? 'Buat Ulang Link' : 'Buat Link' }}
+        </button>
+      </form>
+    </div>
+
+    @if($fu)
+      <div class="mt-3">
+        @if($fu->isSubmitted())
+          <span class="badge badge-success">Sudah diisi karyawan</span>
+          <span class="small text-muted ml-1">{{ $fu->submitted_at->format('d/m/Y H:i') }} —
+            <a href="{{ route('appraisal.employees.documents.index', $employee) }}">lihat dokumen</a> ·
+            <a href="{{ route('appraisal.employees.edit', $employee) }}">lihat data karyawan</a></span>
+        @elseif($fu->isExpired())
+          <span class="badge badge-danger">Kedaluwarsa</span>
+          <span class="small text-muted ml-1">sejak {{ $fu->expires_at->format('d/m/Y') }} — buat ulang link.</span>
+        @else
+          <span class="badge badge-warning">Menunggu diisi</span>
+          <span class="small text-muted ml-1">berlaku sampai {{ $fu->expires_at->format('d/m/Y') }}</span>
+          <div class="input-group input-group-sm mt-2">
+            <input type="text" id="fuUrl" class="form-control" readonly value="{{ $fu->url() }}">
+            <div class="input-group-append">
+              <button type="button" class="btn btn-outline-primary" onclick="var i=document.getElementById('fuUrl');i.select();navigator.clipboard ? navigator.clipboard.writeText(i.value) : document.execCommand('copy');this.textContent='Tersalin ✓'">Salin</button>
+              @if($waNum)
+                <a class="btn btn-success" target="_blank" rel="noopener"
+                   href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('Halo ' . $employee->name . ', selamat bergabung di ProEnergi! Mohon lengkapi data dan upload dokumen Anda melalui link berikut (berlaku sampai ' . $fu->expires_at->format('d/m/Y') . '): ' . $fu->url()) }}">
+                  <i class="gd-share mr-1"></i>Kirim via WhatsApp
+                </a>
+              @endif
+            </div>
+          </div>
+        @endif
+      </div>
+    @else
+      <div class="mt-3 small text-muted">Belum ada link. Klik <strong>Buat Link</strong>.</div>
+    @endif
+  </div>
+</div>
+
 @foreach(\App\Models\OnboardingChecklistItem::$categoryLabels as $catKey => $catLabel)
   @php $catTasks = $tasks->filter(fn($t) => $t->item->category === $catKey); @endphp
   @continue($catTasks->isEmpty())
