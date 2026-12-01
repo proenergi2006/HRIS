@@ -94,6 +94,32 @@
       </div>
     </div>
   </div>
+  <div class="col-md-6">
+    <div class="card mt-3">
+      <div class="card-header font-weight-bold">Tarik Langsung dari Mesin (Fingerspot Cloud)</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('hr.attendance.pull') }}">
+          @csrf
+          <div class="form-group">
+            <label class="font-weight-bold">Cloud ID <span class="text-danger">*</span></label>
+            <input type="text" name="cloud_id" class="form-control" value="{{ old('cloud_id', config('services.fingerspot.cloud_id')) }}" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group col">
+              <label class="font-weight-bold">Dari <span class="text-danger">*</span></label>
+              <input type="date" name="start_date" class="form-control" value="{{ old('start_date', now()->subDay()->toDateString()) }}" required>
+            </div>
+            <div class="form-group col">
+              <label class="font-weight-bold">Sampai <span class="text-danger">*</span></label>
+              <input type="date" name="end_date" class="form-control" value="{{ old('end_date', now()->toDateString()) }}" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary">Tarik &amp; Preview</button>
+          <small class="form-text text-muted">Pin mesin dicocokkan ke <em>Finger ID</em> karyawan. Maksimal 2 hari per tarikan, data tersedia 60 hari ke belakang. Hasil hanya preview, belum disimpan.</small>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>

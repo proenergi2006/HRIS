@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'fingerspot' => [
+        'base_url' => env('FINGERSPOT_BASE_URL', 'https://developer.fingerspot.io'),
+        'token'    => env('FINGERSPOT_API_TOKEN'),
+        'cloud_id' => env('FINGERSPOT_CLOUD_ID'),
+        'webhook_secret' => env('FINGERSPOT_WEBHOOK_SECRET'),
+    ],
+
 ];

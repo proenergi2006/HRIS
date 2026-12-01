@@ -421,6 +421,8 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::post('/bulk',           [AttendanceController::class, 'bulkStore'])->name('bulk');
         Route::get('/import',          [AttendanceController::class, 'importForm'])->name('import.form');
         Route::post('/import',         [AttendanceController::class, 'import'])->name('import');
+        Route::post('/pull-mesin',     [\App\Http\Controllers\HR\AttendanceDeviceSyncController::class, 'pull'])->name('pull');
+        Route::post('/pull-mesin/simpan', [\App\Http\Controllers\HR\AttendanceDeviceSyncController::class, 'save'])->name('pull.save');
     });
 
     // Lembur

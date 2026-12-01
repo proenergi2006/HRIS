@@ -103,7 +103,7 @@
                 data-date="{{ $key }}" data-label="{{ $date->translatedFormat('l, d F Y') }}"
                 data-rec-status="{{ $rec?->status }}" data-in="{{ $rec?->check_in ? substr($rec->check_in, 0, 5) : '' }}"
                 data-out="{{ $rec?->check_out ? substr($rec->check_out, 0, 5) : '' }}"
-                data-late="{{ $rec?->late_minutes }}" data-ot="{{ $rec?->overtime_minutes }}" data-notes="{{ $rec?->notes }}"
+                data-late="{{ $rec?->late_minutes }}" data-ot="{{ $rec?->overtime_minutes }}" data-notes="{{ $rec?->notes }}" data-photo="{{ $rec?->photo_url }}" data-photo-out="{{ $rec?->check_out_photo_url }}" data-source="{{ $rec?->source }}"
                 style="background:{{ $bg }};color:{{ $fg }}">
           <div class="att-day">{{ $day }}</div>
           @if($status)
@@ -148,6 +148,16 @@
         <div class="form-row">
           <div class="form-group col-6"><label>Terlambat (menit)</label><input type="number" min="0" name="late_minutes" id="att-late" class="form-control"></div>
           <div class="form-group col-6"><label>Lembur (menit)</label><input type="number" min="0" name="overtime_minutes" id="att-ot" class="form-control"></div>
+        </div>
+        <div class="form-row" id="att-photo-wrap" style="display:none">
+          <div class="form-group col-6" id="att-photo-in-box">
+            <label>Foto masuk</label>
+            <a id="att-photo-link" href="#" target="_blank" rel="noopener"><img id="att-photo" src="" alt="Foto scan masuk" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #dbe4f3"></a>
+          </div>
+          <div class="form-group col-6" id="att-photo-out-box">
+            <label>Foto pulang</label>
+            <a id="att-photo-out-link" href="#" target="_blank" rel="noopener"><img id="att-photo-out" src="" alt="Foto scan pulang" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #dbe4f3"></a>
+          </div>
         </div>
         <div class="form-group mb-0"><label>Catatan</label><input type="text" name="notes" id="att-notes" maxlength="500" class="form-control"></div>
       </div>
@@ -204,6 +214,14 @@
       document.getElementById('att-late').value = d.late || '';
       document.getElementById('att-ot').value = d.ot || '';
       document.getElementById('att-notes').value = d.notes || '';
+      var showPhoto = function (box, img, link, url) {
+        document.getElementById(box).style.display = url ? '' : 'none';
+        if (url) { document.getElementById(img).src = url; document.getElementById(link).href = url; }
+        else { document.getElementById(img).removeAttribute('src'); }
+      };
+      showPhoto('att-photo-in-box', 'att-photo', 'att-photo-link', d.photo);
+      showPhoto('att-photo-out-box', 'att-photo-out', 'att-photo-out-link', d.photoOut);
+      document.getElementById('att-photo-wrap').style.display = (d.photo || d.photoOut) ? '' : 'none';
       $('#att-modal').modal('show');
     });
   });
