@@ -17,6 +17,7 @@ class ApprovalWorkflow extends Model
     public static array $transactionTypes = [
         'leave_request'              => 'Pengajuan Cuti',
         'overtime_request'           => 'Pengajuan Lembur',
+        'attendance_permit'          => 'Pengajuan Izin Datang / Pulang',
         'perdin_request'             => 'Perjalanan Dinas',
         'reimbursement_request'      => 'Reimbursement',
         'appraisal'                  => 'Penilaian Kinerja',

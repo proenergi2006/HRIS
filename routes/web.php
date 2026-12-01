@@ -68,6 +68,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\HR\AttendanceController;
 use App\Http\Controllers\HR\OvertimeController;
 use App\Http\Controllers\HR\OvertimeRequestController;
+use App\Http\Controllers\HR\AttendancePermitController;
 use App\Http\Controllers\HR\LeaveController;
 use App\Http\Controllers\HR\CompensationController;
 use App\Http\Controllers\HR\PayrollController;
@@ -215,6 +216,16 @@ Route::middleware('auth')->group(function () {
     // Pengajuan Lembur — self-service (Attendance & Leave, Bab 3.2: overtime butuh
     // Dynamic Approval Workflow — mengisi gap transaction type 'overtime_request'
     // yang sudah ada di ApprovalWorkflowSeeder sejak awal tapi belum ada modelnya).
+    // Pengajuan Izin Datang Siang — jam izin yang disetujui jadi batas keterlambatan scan mesin.
+    Route::prefix('hr/izin-datang')->name('hr.attendance-permits.')->group(function () {
+        Route::get('/',                          [AttendancePermitController::class, 'index'])->name('index');
+        Route::get('/create',                    [AttendancePermitController::class, 'create'])->name('create');
+        Route::post('/',                         [AttendancePermitController::class, 'store'])->name('store');
+        Route::get('/{attendancePermit}',        [AttendancePermitController::class, 'show'])->name('show');
+        Route::post('/{attendancePermit}/submit',[AttendancePermitController::class, 'submit'])->name('submit');
+        Route::delete('/{attendancePermit}',     [AttendancePermitController::class, 'destroy'])->name('destroy');
+    });
+
     Route::prefix('hr/overtime-requests')->name('hr.overtime-requests.')->group(function () {
         Route::get('/',            [OvertimeRequestController::class, 'index'])->name('index');
         Route::get('/create',      [OvertimeRequestController::class, 'create'])->name('create');
@@ -423,6 +434,10 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::post('/import',         [AttendanceController::class, 'import'])->name('import');
         Route::post('/pull-mesin',     [\App\Http\Controllers\HR\AttendanceDeviceSyncController::class, 'pull'])->name('pull');
         Route::post('/pull-mesin/simpan', [\App\Http\Controllers\HR\AttendanceDeviceSyncController::class, 'save'])->name('pull.save');
+        Route::get('/mesin',              [\App\Http\Controllers\HR\AttendanceDeviceController::class, 'index'])->name('devices');
+        Route::post('/mesin',             [\App\Http\Controllers\HR\AttendanceDeviceController::class, 'store'])->name('devices.store');
+        Route::put('/mesin/{device}',     [\App\Http\Controllers\HR\AttendanceDeviceController::class, 'update'])->name('devices.update');
+        Route::delete('/mesin/{device}',  [\App\Http\Controllers\HR\AttendanceDeviceController::class, 'destroy'])->name('devices.destroy');
     });
 
     // Lembur

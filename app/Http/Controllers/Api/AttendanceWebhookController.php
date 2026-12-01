@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\HR\AttendanceDevice;
 use App\Services\AttendanceScanRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -48,8 +49,18 @@ class AttendanceWebhookController extends Controller
 
         $data = $payload['data'];
 
+        // Mesin harus terdaftar & aktif di master mesin (menentukan cabang untuk pencocokan pin).
+        $device = AttendanceDevice::where('cloud_id', $payload['cloud_id'])->where('is_active', true)->first();
+        if (! $device) {
+            return response()->json([
+                'success'  => false,
+                'trans_id' => $payload['trans_id'] ?? null,
+                'message'  => "Mesin {$payload['cloud_id']} belum terdaftar / tidak aktif.",
+            ]);
+        }
+
         $record = AttendanceScanRecorder::record(
-            $data['pin'], $data['scan'], $data['status_scan'], $data['photo_url'] ?? null
+            $data['pin'], $data['scan'], $data['status_scan'], $data['photo_url'] ?? null, $device
         );
 
         if (! $record) {

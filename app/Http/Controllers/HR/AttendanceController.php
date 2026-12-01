@@ -158,7 +158,8 @@ class AttendanceController extends Controller
     public function importForm(Request $request)
     {
         $companies = Company::where('is_active', true)->get();
-        return view('hr.attendance.import', compact('companies'));
+        $devices   = \App\Models\HR\AttendanceDevice::with('branch')->where('is_active', true)->orderBy('name')->get();
+        return view('hr.attendance.import', compact('companies', 'devices'));
     }
 
     public function import(Request $request)

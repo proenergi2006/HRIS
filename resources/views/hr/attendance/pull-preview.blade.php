@@ -25,7 +25,7 @@
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
   <div>
     <div class="h3 mb-0">Preview Log dari Mesin</div>
-    <small class="text-muted">Cloud ID {{ $cloudId }} &middot; {{ $startDate }} s/d {{ $endDate }}</small>
+    <small class="text-muted">{{ $deviceName }} &middot; {{ $startDate }} s/d {{ $endDate }}</small>
   </div>
   <a href="{{ route('hr.attendance.import.form') }}" class="btn btn-outline-secondary btn-sm">
     <i class="gd-angle-left mr-1"></i> Kembali
@@ -37,7 +37,7 @@
   @if($rows->isNotEmpty())
   <form method="POST" action="{{ route('hr.attendance.pull.save') }}" onsubmit="return confirm('Simpan scan ini ke Rekap Absensi?')">
     @csrf
-    <input type="hidden" name="cloud_id" value="{{ $cloudId }}">
+    <input type="hidden" name="device" value="{{ $device }}">
     <input type="hidden" name="start_date" value="{{ $startDate }}">
     <input type="hidden" name="end_date" value="{{ $endDate }}">
     <button type="submit" class="btn btn-sm btn-primary"><i class="gd-save mr-1"></i> Simpan ke Rekap</button>
@@ -59,6 +59,7 @@
     <table class="table table-sm table-hover mb-0">
       <thead class="thead-light">
         <tr>
+          <th>Mesin</th>
           <th>Pin</th>
           <th>Karyawan</th>
           <th>Tanggal &amp; Jam</th>
@@ -70,6 +71,7 @@
       <tbody>
         @foreach($rows as $row)
         <tr>
+          <td>{{ $row['device'] }}</td>
           <td>{{ $row['pin'] }}</td>
           <td>
             @if($row['employee_name'])

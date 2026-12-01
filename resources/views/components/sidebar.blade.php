@@ -188,6 +188,12 @@
       <span class="side-nav-fadeout-on-closed media-body">Pengajuan Lembur</span>
     </a>
   </li>
+  <li class="side-nav-menu-item {{ Request::is('hr/izin-datang*') ? 'active' : '' }}">
+    <a class="side-nav-menu-link" href="{{ route('hr.attendance-permits.index') }}">
+      <span class="side-nav-menu-icon mr-3"><i class="gd-time"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">Izin Datang / Pulang</span>
+    </a>
+  </li>
   <li class="side-nav-menu-item {{ Request::is('appraisal/letter-requests*') ? 'active' : '' }}">
     <a class="side-nav-menu-link" href="{{ route('appraisal.letter-requests.index') }}">
       <span class="side-nav-menu-icon mr-3"><i class="gd-receipt"></i></span>
@@ -471,7 +477,7 @@
 
   {{-- HR: Absensi, Lembur, Cuti, Penggajian — permission per item --}}
   @if($sidebarUser?->can('attendance.view') || $sidebarUser?->can('overtime.view') || $sidebarUser?->can('leave-admin.view') || $sidebarUser?->can('payroll.view') || $sidebarUser?->can('shift.view') || $sidebarUser?->can('offboarding.view'))
-  @php $hrActive = Request::is('hr/*') && !Request::is('hr/overtime-requests*'); @endphp
+  @php $hrActive = Request::is('hr/*') && !Request::is('hr/overtime-requests*') && !Request::is('hr/izin-datang*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $hrActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subHR">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-user"></i></span>
@@ -490,6 +496,11 @@
           <i class="gd-view-grid mr-2"></i>Kalender Absensi
         </a>
       </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/attendance/mesin*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.attendance.devices') }}">
+          <i class="gd-desktop mr-2"></i>Mesin Absensi
+        </a>
+      </li>
       @endcan
       @can('overtime.view')
       <li class="side-nav-menu-item {{ Request::is('hr/overtime') || Request::is('hr/overtime/*') ? 'active' : '' }}">
@@ -500,6 +511,11 @@
       <li class="side-nav-menu-item {{ Request::is('hr/overtime-requests*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('hr.overtime-requests.index') }}">
           <i class="gd-list mr-2"></i>Pengajuan Lembur
+        </a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/izin-datang*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.attendance-permits.index') }}">
+          <i class="gd-time mr-2"></i>Izin Datang / Pulang
         </a>
       </li>
       @endcan

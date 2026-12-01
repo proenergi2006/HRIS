@@ -22,6 +22,9 @@ class ApprovalWorkflowSeeder extends Seeder
             'overtime_request' => [
                 ['approver_type' => 'direct_manager'],
             ],
+            'attendance_permit' => [
+                ['approver_type' => 'direct_manager'],
+            ],
             'perdin_request' => [
                 ['approver_type' => 'direct_manager'],
                 ['approver_type' => 'specific_role', 'approver_role' => 'hr_manager'],

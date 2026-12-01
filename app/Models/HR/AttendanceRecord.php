@@ -11,7 +11,7 @@ class AttendanceRecord extends Model
 {
     protected $fillable = [
         'employee_id', 'company_id', 'date', 'check_in', 'check_out',
-        'status', 'late_minutes', 'overtime_minutes', 'source', 'notes', 'photo_url', 'check_out_photo_url',
+        'status', 'late_minutes', 'early_leave_minutes', 'overtime_minutes', 'source', 'notes', 'photo_url', 'check_out_photo_url',
         'shift_id', 'scheduled_start', 'scheduled_end',
     ];
 
@@ -40,6 +40,17 @@ class AttendanceRecord extends Model
     public function employee(): BelongsTo { return $this->belongsTo(Employee::class); }
     public function company(): BelongsTo  { return $this->belongsTo(Company::class); }
     public function shift(): BelongsTo    { return $this->belongsTo(Shift::class); }
+
+    /** Hari yang sudah lewat tapi hanya punya salah satu scan (lupa scan masuk / pulang). */
+    public function incompleteLabel(): ?string
+    {
+        if (! in_array($this->status, ['hadir', 'telat'], true) || ! $this->date || ! $this->date->lt(today())) {
+            return null;
+        }
+        if ($this->check_in && ! $this->check_out) { return 'Tidak ada scan pulang'; }
+        if (! $this->check_in && $this->check_out) { return 'Tidak ada scan masuk'; }
+        return null;
+    }
 
     public function getWorkingHours(): ?float
     {

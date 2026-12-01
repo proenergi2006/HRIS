@@ -108,8 +108,10 @@
           <div class="att-day">{{ $day }}</div>
           @if($status)
             <div class="att-status">{{ AttendanceRecord::$statusLabels[$status] }}@if(! $rec && $leave) <small>({{ $leave->leaveType?->name }})</small>@endif</div>
-            @if($rec?->check_in)<div class="att-time">{{ substr($rec->check_in, 0, 5) }}–{{ $rec->check_out ? substr($rec->check_out, 0, 5) : '…' }}</div>@endif
+            @if($rec?->check_in || $rec?->check_out)<div class="att-time">{{ $rec->check_in ? substr($rec->check_in, 0, 5) : '…' }}–{{ $rec->check_out ? substr($rec->check_out, 0, 5) : '…' }}</div>@endif
             @if($rec && $rec->late_minutes)<div class="att-time">telat {{ $rec->late_minutes }} mnt</div>@endif
+            @if($rec && $rec->early_leave_minutes)<div class="att-time">pulang cepat {{ $rec->early_leave_minutes }} mnt</div>@endif
+            @if($rec && ($warn = $rec->incompleteLabel()))<div class="att-time" style="font-weight:700;color:#b45309">&#9888; {{ $warn }}</div>@endif
           @elseif(! $weekend)
             <div class="att-time">+ isi</div>
           @endif

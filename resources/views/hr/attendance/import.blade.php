@@ -101,8 +101,14 @@
         <form method="POST" action="{{ route('hr.attendance.pull') }}">
           @csrf
           <div class="form-group">
-            <label class="font-weight-bold">Cloud ID <span class="text-danger">*</span></label>
-            <input type="text" name="cloud_id" class="form-control" value="{{ old('cloud_id', config('services.fingerspot.cloud_id')) }}" required>
+            <label class="font-weight-bold">Mesin <span class="text-danger">*</span></label>
+            <select name="device" class="form-control" required>
+              <option value="all">Semua mesin aktif</option>
+              @foreach($devices as $d)
+                <option value="{{ $d->id }}" {{ old('device') == $d->id ? 'selected' : '' }}>{{ $d->name }}{{ $d->branch ? ' — ' . $d->branch->name : '' }} ({{ $d->cloud_id }})</option>
+              @endforeach
+            </select>
+            <small class="text-muted"><a href="{{ route('hr.attendance.devices') }}">Kelola mesin</a></small>
           </div>
           <div class="form-row">
             <div class="form-group col">
