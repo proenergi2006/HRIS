@@ -65,10 +65,13 @@ class AttendanceScanRecorder
 
         // Kumpulkan waktu yang sudah ada + scan baru ('H:i' => foto), lalu tentukan ulang masuk/pulang.
         $points = [];
-        if ($existing?->check_in)  { $points[substr($existing->check_in, 0, 5)]  = $existing->photo_url; }
-        if ($existing?->check_out) { $points[substr($existing->check_out, 0, 5)] = $existing->check_out_photo_url; }
+        if ($existing?->check_in)  { $points[substr($existing->check_in, 0, 5)]  = ['photo' => $existing->photo_url, 'device' => $existing->check_in_device_id]; }
+        if ($existing?->check_out) { $points[substr($existing->check_out, 0, 5)] = ['photo' => $existing->check_out_photo_url, 'device' => $existing->check_out_device_id]; }
         $key = $scan->format('H:i');
-        $points[$key] = $photoUrl ?: ($points[$key] ?? null);
+        $points[$key] = [
+            'photo'  => $photoUrl ?: ($points[$key]['photo'] ?? null),
+            'device' => $device?->id ?? ($points[$key]['device'] ?? null),
+        ];
         ksort($points);
 
         $ctx = self::dayContext($employee->id, $date);
@@ -78,9 +81,11 @@ class AttendanceScanRecorder
             'company_id'          => $employee->company_id,
             'source'              => 'mesin',
             'check_in'            => $in,
-            'photo_url'           => $in ? ($points[$in] ?? null) : null,
+            'photo_url'           => $in ? ($points[$in]['photo'] ?? null) : null,
+            'check_in_device_id'  => $in ? ($points[$in]['device'] ?? null) : null,
             'check_out'           => $out,
-            'check_out_photo_url' => $out ? ($points[$out] ?? null) : null,
+            'check_out_photo_url' => $out ? ($points[$out]['photo'] ?? null) : null,
+            'check_out_device_id' => $out ? ($points[$out]['device'] ?? null) : null,
         ];
 
         // Status izin/sakit/cuti/libur yang sudah diisi manual tidak ditimpa.

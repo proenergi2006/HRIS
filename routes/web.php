@@ -427,6 +427,7 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
     Route::middleware('permission:attendance.view')->prefix('attendance')->name('attendance.')->group(function () {
         Route::get('/',                [AttendanceController::class, 'index'])->name('index');
         Route::get('/kalender',        [AttendanceController::class, 'calendar'])->name('calendar');
+        Route::get('/export',          [AttendanceController::class, 'export'])->name('export');
         Route::get('/input',           [AttendanceController::class, 'create'])->name('create');
         Route::post('/input',          [AttendanceController::class, 'store'])->name('store');
         Route::post('/bulk',           [AttendanceController::class, 'bulkStore'])->name('bulk');

@@ -92,6 +92,52 @@
   </div>
 </div>
 
+{{-- Export Excel --}}
+<div class="card mb-3 shadow-sm">
+  <div class="card-body py-3">
+    <form method="GET" action="{{ route('hr.attendance.export') }}" class="form-row align-items-end mb-0">
+      <div class="col-12 mb-2"><span class="font-weight-bold small"><i class="gd-download mr-1"></i> Export Excel (per tanggal)</span></div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Dari</label>
+        <input type="date" name="from" class="form-control form-control-sm" value="{{ sprintf('%04d-%02d-01', $year, $month) }}" required>
+      </div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Sampai</label>
+        <input type="date" name="to" class="form-control form-control-sm" value="{{ \Carbon\Carbon::create($year, $month, 1)->endOfMonth()->toDateString() }}" required>
+      </div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Perusahaan</label>
+        <select name="company_id" class="form-control form-control-sm">
+          <option value="">Semua</option>
+          @foreach($companies as $c)<option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>@endforeach
+        </select>
+      </div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Cabang</label>
+        <select name="branch_id" class="form-control form-control-sm">
+          <option value="">Semua</option>
+          @foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+        </select>
+      </div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Mesin</label>
+        <select name="device_id" class="form-control form-control-sm">
+          <option value="">Semua</option>
+          @foreach($devices as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach
+        </select>
+      </div>
+      <div class="form-group col-md-2 mb-0">
+        <label class="small font-weight-bold text-muted">Karyawan</label>
+        <select name="employee_id" class="form-control form-control-sm">
+          <option value="">Semua</option>
+          @foreach($employees as $e)<option value="{{ $e->id }}">{{ $e->name }}</option>@endforeach
+        </select>
+      </div>
+      <div class="col-12 mt-2"><button type="submit" class="btn btn-success btn-sm px-4"><i class="gd-download mr-1"></i> Download Excel</button></div>
+    </form>
+  </div>
+</div>
+
 @if(!$employees->isEmpty())
 {{-- Summary cards --}}
 <div class="row mb-3">

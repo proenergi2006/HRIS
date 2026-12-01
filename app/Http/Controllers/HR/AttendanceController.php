@@ -34,9 +34,12 @@ class AttendanceController extends Controller
             ->get()
             ->groupBy('employee_id');
 
+        $devices  = \App\Models\HR\AttendanceDevice::orderBy('name')->get();
+        $branches = \App\Models\Branch::active()->orderBy('name')->get();
+
         return view('hr.attendance.index', compact(
             'companies', 'companyId', 'month', 'year',
-            'employees', 'records', 'daysInMonth'
+            'employees', 'records', 'daysInMonth', 'devices', 'branches'
         ));
     }
 
@@ -70,6 +73,35 @@ class AttendanceController extends Controller
         return view('hr.attendance.calendar', compact(
             'companies', 'companyId', 'month', 'year', 'employees', 'employee', 'start', 'end', 'records', 'leaves', 'summary'
         ));
+    }
+
+    /** Export Excel absensi harian: filter PT, rentang tanggal, cabang, mesin, atau karyawan. */
+    public function export(Request $request)
+    {
+        $data = $request->validate([
+            'company_id'  => 'nullable|exists:companies,id',
+            'from'        => 'required|date',
+            'to'          => 'required|date|after_or_equal:from',
+            'branch_id'   => 'nullable|exists:branches,id',
+            'device_id'   => 'nullable|exists:attendance_devices,id',
+            'employee_id' => 'nullable|exists:employees,id',
+        ]);
+
+        $records = AttendanceRecord::with(['employee.branchLocation', 'employee.department', 'shift', 'checkInDevice', 'checkOutDevice'])
+            ->whereBetween('date', [$data['from'], $data['to']])
+            ->when($data['company_id'] ?? null, fn ($q, $v) => $q->where('company_id', $v))
+            ->when($data['employee_id'] ?? null, fn ($q, $v) => $q->where('employee_id', $v))
+            ->when($data['branch_id'] ?? null, fn ($q, $v) => $q->whereHas('employee', fn ($e) => $e->where('branch_id', $v)))
+            ->when($data['device_id'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('check_in_device_id', $v)->orWhere('check_out_device_id', $v)))
+            ->orderBy('date')
+            ->get()
+            ->sortBy([['date', 'asc'], [fn ($a, $b) => strcmp($a->employee?->name ?? '', $b->employee?->name ?? ''), 'asc']])
+            ->values();
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\AttendanceExport($records),
+            'absensi_' . $data['from'] . '_sd_' . $data['to'] . '.xlsx'
+        );
     }
 
     public function create(Request $request)
