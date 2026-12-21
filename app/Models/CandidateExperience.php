@@ -12,6 +12,7 @@ class CandidateExperience extends Model
     protected $fillable = [
         'candidate_id', 'company_name', 'job_title', 'company_city',
         'start_date', 'end_date', 'last_salary', 'job_description', 'notes',
+        'reason_for_leaving', 'reference_name', 'reference_phone',
     ];
 
     protected $casts = [

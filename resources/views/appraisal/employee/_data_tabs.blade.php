@@ -165,7 +165,7 @@
         <p class="text-muted small">Riwayat kerja <strong>sebelum</strong> bergabung.</p>
         <div class="table-responsive mb-3">
             <table class="table table-sm table-bordered mb-0">
-                <thead class="thead-light"><tr><th>Perusahaan</th><th style="width:130px">Kota</th><th style="width:130px">Mulai</th><th style="width:130px">Selesai</th><th>Jabatan Akhir</th><th style="width:90px"></th></tr></thead>
+                <thead class="thead-light"><tr><th>Perusahaan</th><th style="width:130px">Kota</th><th style="width:130px">Mulai</th><th style="width:130px">Selesai</th><th>Jabatan Akhir</th><th>Alasan Keluar</th><th>Referensi (Nama)</th><th style="width:140px">No. Telp Referensi</th><th style="width:90px"></th></tr></thead>
                 <tbody>
                 @forelse($employee->workExperiences as $we)
                     @php $f = 'we-form-' . $we->id; @endphp
@@ -175,13 +175,16 @@
                         <td><input type="date" name="start_date" form="{{ $f }}" value="{{ $we->start_date?->format('Y-m-d') }}" class="form-control form-control-sm"></td>
                         <td><input type="date" name="end_date" form="{{ $f }}" value="{{ $we->end_date?->format('Y-m-d') }}" class="form-control form-control-sm"></td>
                         <td><input type="text" name="end_job_title" form="{{ $f }}" value="{{ $we->end_job_title }}" class="form-control form-control-sm"></td>
+                        <td><input type="text" name="reason_for_leaving" form="{{ $f }}" value="{{ $we->reason_for_leaving }}" class="form-control form-control-sm" maxlength="255"></td>
+                        <td><input type="text" name="reference_name" form="{{ $f }}" value="{{ $we->reference_name }}" class="form-control form-control-sm" maxlength="120"></td>
+                        <td><input type="text" name="reference_phone" form="{{ $f }}" value="{{ $we->reference_phone }}" class="form-control form-control-sm" maxlength="30"></td>
                         <td class="text-center" style="white-space:nowrap">
                             <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></button>
                             <a href="#" class="btn btn-xs btn-outline-danger" data-confirm="Hapus pengalaman kerja ini?" data-confirm-title="Hapus Pengalaman Kerja" data-form="we-del-{{ $we->id }}"><i class="gd-trash"></i></a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-3">Belum ada data.</td></tr>
+                    <tr><td colspan="9" class="text-center text-muted py-3">Belum ada data.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -202,6 +205,9 @@
             <div class="form-group col-md-2 mb-2"><label class="small font-weight-bold mb-1">Selesai</label><input type="date" name="end_date" class="form-control form-control-sm"></div>
             <div class="form-group col-md-2 mb-2"><label class="small font-weight-bold mb-1">Jabatan Akhir</label><input type="text" name="end_job_title" class="form-control form-control-sm"></div>
             <div class="form-group col-md-1 mb-2"><button class="btn btn-sm btn-outline-primary btn-block"><i class="gd-plus"></i></button></div>
+            <div class="form-group col-md-4 mb-2"><input type="text" name="reason_for_leaving" class="form-control form-control-sm" maxlength="255" placeholder="Alasan keluar"></div>
+            <div class="form-group col-md-4 mb-2"><input type="text" name="reference_name" class="form-control form-control-sm" maxlength="120" placeholder="Nama referensi (perusahaan lama)"></div>
+            <div class="form-group col-md-4 mb-2"><input type="text" name="reference_phone" class="form-control form-control-sm" maxlength="30" placeholder="No. telp referensi"></div>
             <div class="form-group col-md-6 mb-2"><input type="text" name="job_description" class="form-control form-control-sm" placeholder="Uraian pekerjaan (opsional)"></div>
             <div class="form-group col-md-6 mb-2"><input type="text" name="remarks" class="form-control form-control-sm" placeholder="Catatan (opsional)"></div>
         </form>

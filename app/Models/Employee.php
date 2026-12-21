@@ -23,6 +23,16 @@ class Employee extends Model
 {
     use HasHashid;
 
+    protected static function booted(): void
+    {
+        // Karyawan tipe Mitra (supir) dikirim ke master supir SYOP; tipe lain diabaikan di dalam service.
+        static::saved(function (Employee $e) {
+            if ($e->wasRecentlyCreated || $e->wasChanged(['name', 'is_active', 'employee_type_id', 'syop_transportir_id', 'syop_sopir_id'])) {
+                \App\Services\SyopSopirSync::push($e);
+            }
+        });
+    }
+
     protected $fillable = [
         'user_id',
         'company_id',
@@ -64,6 +74,8 @@ class Employee extends Model
         'employee_type',
         'employee_type_id',
         'finger_id',
+        'syop_transportir_id',
+        'syop_sopir_id',
 
         // Email & Phone
         'email',
@@ -104,6 +116,10 @@ class Employee extends Model
         'emergency_contact2_name',
         'emergency_contact2_relation',
         'emergency_contact2_phone',
+        'guarantor_name',
+        'guarantor_relation',
+        'guarantor_phone',
+        'guarantor_address',
     ];
 
     protected $casts = [

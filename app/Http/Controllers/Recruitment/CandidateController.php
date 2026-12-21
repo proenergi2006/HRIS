@@ -227,6 +227,10 @@ class CandidateController extends Controller
             'emergency_contact2_name'     => $pe->emergency_contact2_name,
             'emergency_contact2_relation' => $pe->emergency_contact2_relation,
             'emergency_contact2_phone'    => $pe->emergency_contact2_phone,
+            'guarantor_name'              => $pe->guarantor_name,
+            'guarantor_relation'          => $pe->guarantor_relation,
+            'guarantor_phone'             => $pe->guarantor_phone,
+            'guarantor_address'           => $pe->guarantor_address,
         ], fn ($v) => $v !== null && $v !== '') : []));
 
         $candidate->update([
@@ -353,6 +357,9 @@ class CandidateController extends Controller
                 'end_pay_rate'   => $x->last_salary,
                 'job_description'=> $x->job_description,
                 'remarks'        => $x->notes,
+                'reason_for_leaving' => $x->reason_for_leaving,
+                'reference_name'     => $x->reference_name,
+                'reference_phone'    => $x->reference_phone,
             ]);
         }
 

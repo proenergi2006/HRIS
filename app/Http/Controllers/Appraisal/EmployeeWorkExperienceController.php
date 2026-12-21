@@ -22,6 +22,9 @@ class EmployeeWorkExperienceController extends EmployeeSubResourceController
             'end_pay_rate'    => 'nullable|integer|min:0',
             'job_description' => 'nullable|string',
             'remarks'         => 'nullable|string',
+            'reason_for_leaving' => 'nullable|string|max:255',
+            'reference_name'  => 'nullable|string|max:120',
+            'reference_phone' => 'nullable|string|max:30',
         ];
     }
 }

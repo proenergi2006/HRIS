@@ -99,9 +99,15 @@ class PublicApplicationController extends Controller
             'emergency_contact2_relation' => 'required|string|max:60',
             'emergency_contact2_phone'    => 'required|string|max:30',
 
+            // Penjamin (opsional — ubah ke required bila HR mewajibkan).
+            'guarantor_name'     => 'nullable|string|max:120',
+            'guarantor_relation' => 'nullable|string|max:60',
+            'guarantor_phone'    => 'nullable|string|max:30',
+            'guarantor_address'  => 'nullable|string|max:255',
+
             'family'                     => 'nullable|array',
 
-            'educations'                     => 'nullable|array|max:10',
+            'educations'                    => 'nullable|array|max:10',
             'educations.*.education_level'   => 'nullable|string|max:50',
             'educations.*.major'             => 'nullable|string|max:150',
             'educations.*.institution'       => 'nullable|string|max:200',
@@ -115,6 +121,9 @@ class PublicApplicationController extends Controller
             'experiences.*.end_date'         => 'nullable|date',
             'experiences.*.last_salary'      => 'nullable|string|max:20',
             'experiences.*.job_description'  => 'nullable|string|max:2000',
+            'experiences.*.reason_for_leaving' => 'nullable|string|max:255',
+            'experiences.*.reference_name'   => 'nullable|string|max:120',
+            'experiences.*.reference_phone'  => 'nullable|string|max:30',
 
             'skills'                         => 'nullable|string|max:1000',
             'declaration'                    => 'accepted',
@@ -158,6 +167,7 @@ class PublicApplicationController extends Controller
                 'ktp_number', 'npwp_number', 'ktp_address', 'ktp_city', 'domicile_address', 'domicile_city',
                 'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
                 'emergency_contact2_name', 'emergency_contact2_relation', 'emergency_contact2_phone',
+                'guarantor_name', 'guarantor_relation', 'guarantor_phone', 'guarantor_address',
             ])->all());
 
             // Data keluarga — baris tanpa nama dilewati.

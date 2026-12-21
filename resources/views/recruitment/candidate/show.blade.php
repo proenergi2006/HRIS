@@ -415,6 +415,25 @@
               <input name="emergency_contact2_phone" class="form-control form-control-sm" value="{{ $pe?->emergency_contact2_phone }}" @disabled($lockProfile)>
             </div>
           </div>
+          <div class="font-weight-bold small text-muted mb-2 mt-2">PENJAMIN</div>
+          <div class="form-row">
+            <div class="form-group col-md-4">
+              <label class="small">Nama</label>
+              <input name="guarantor_name" class="form-control form-control-sm" value="{{ $pe?->guarantor_name }}" @disabled($lockProfile)>
+            </div>
+            <div class="form-group col-md-4">
+              <label class="small">Hubungan</label>
+              <input name="guarantor_relation" class="form-control form-control-sm" value="{{ $pe?->guarantor_relation }}" @disabled($lockProfile)>
+            </div>
+            <div class="form-group col-md-4">
+              <label class="small">Telepon</label>
+              <input name="guarantor_phone" class="form-control form-control-sm" value="{{ $pe?->guarantor_phone }}" @disabled($lockProfile)>
+            </div>
+            <div class="form-group col-md-12">
+              <label class="small">Alamat</label>
+              <input name="guarantor_address" class="form-control form-control-sm" value="{{ $pe?->guarantor_address }}" @disabled($lockProfile)>
+            </div>
+          </div>
 
           @unless($lockProfile)
           <button class="btn btn-sm btn-primary mt-2">Simpan Data Pre-Employment</button>
@@ -474,6 +493,8 @@
                 @if($xp->last_salary) · THP (gaji bersih) terakhir Rp {{ number_format($xp->last_salary, 0, ',', '.') }}@endif
               </div>
               @if($xp->job_description)<div class="small font-italic">{{ $xp->job_description }}</div>@endif
+              @if($xp->reason_for_leaving)<div class="small">Alasan keluar: {{ $xp->reason_for_leaving }}</div>@endif
+              @if($xp->reference_name || $xp->reference_phone)<div class="small">Referensi: {{ $xp->reference_name ?: '—' }}@if($xp->reference_phone) · {{ $xp->reference_phone }}@endif</div>@endif
             </div>
             @unless($lockProfile)
             <form method="POST" action="{{ route('recruitment.candidates.profile.destroy', [$candidate, 'experience', $xp->id]) }}" onsubmit="return confirm('Hapus?')">
@@ -495,6 +516,9 @@
           <div class="form-group col-md-1 mb-2"><button class="btn btn-sm btn-outline-primary btn-block">+</button></div>
           <div class="form-group col-md-4 mb-2"><input type="number" name="last_salary" class="form-control form-control-sm" placeholder="THP (gaji bersih) terakhir"></div>
           <div class="form-group col-md-8 mb-2"><input name="job_description" class="form-control form-control-sm" placeholder="Deskripsi singkat"></div>
+          <div class="form-group col-md-4 mb-2"><input name="reason_for_leaving" class="form-control form-control-sm" placeholder="Alasan keluar"></div>
+          <div class="form-group col-md-4 mb-2"><input name="reference_name" class="form-control form-control-sm" placeholder="Nama referensi (perusahaan lama)"></div>
+          <div class="form-group col-md-4 mb-2"><input name="reference_phone" class="form-control form-control-sm" placeholder="No. telepon referensi"></div>
         </form>
         @endunless
       </div>

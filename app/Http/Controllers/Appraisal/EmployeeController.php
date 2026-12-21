@@ -68,6 +68,21 @@ class EmployeeController extends Controller implements HasMiddleware
         return redirect()->route('appraisal.employees.index')->with('status', 'Karyawan berhasil ditambahkan.');
     }
 
+    /** Daftar supir aktif SYOP per transportir (untuk dropdown berantai di form karyawan). */
+    public function syopSopir(Request $request)
+    {
+        $request->validate(['transportir_id' => 'required|integer']);
+        try {
+            $rows = \App\Models\Master\Sopir::active()
+                ->where('id_transportir', $request->transportir_id)
+                ->orderBy('nama_sopir')->get(['id_master', 'nama_sopir'])
+                ->map(fn ($r) => ['id' => $r->id_master, 'name' => $r->nama_sopir]);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Database SYOP tidak dapat dihubungi.'], 503);
+        }
+        return response()->json($rows);
+    }
+
     public function edit(Employee $employee)
     {
         return view('appraisal.employee.edit', ['employee' => $employee] + $this->formOptions($employee));
@@ -240,6 +255,12 @@ class EmployeeController extends Controller implements HasMiddleware
                 'Jaminan 1'        => $e->guarantee1_type ? $e->guarantee1_type . ($e->guarantee1_file ? ' (file terlampir)' : ' (tanpa file)') : null,
                 'Jaminan 2'        => $e->guarantee2_type ? $e->guarantee2_type . ($e->guarantee2_file ? ' (file terlampir)' : ' (tanpa file)') : null,
             ],
+            'Penjamin' => [
+                'Nama'             => $e->guarantor_name,
+                'Hubungan'         => $e->guarantor_relation,
+                'No. Telp'         => $e->guarantor_phone,
+                'Alamat'           => $e->guarantor_address,
+            ],
         ];
 
         return ['employee' => $e, 'company' => $e->company, 'sections' => $sections];
@@ -271,7 +292,23 @@ class EmployeeController extends Controller implements HasMiddleware
 
     private function formOptions(?Employee $employee = null): array
     {
+        // Master SYOP (database lama). Kalau tidak terjangkau, form tetap tampil tanpa dropdown terisi.
+        $transportirs = collect();
+        $sopirs       = collect();
+        try {
+            $transportirs = \App\Models\Master\Transportir::active()->grupPro()
+                ->when($employee?->syop_transportir_id, fn ($q, $id) => $q->orWhere('id_master', $id)) // tetap tampilkan pilihan lama
+                ->orderBy('nama_suplier')->orderBy('nama_transportir')->get();
+            if ($employee?->syop_transportir_id) {
+                $sopirs = \App\Models\Master\Sopir::active()->where('id_transportir', $employee->syop_transportir_id)->orderBy('nama_sopir')->get();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return [
+            'transportirs' => $transportirs,
+            'sopirs'       => $sopirs,
             'companies'   => Company::where('is_active', true)->orderBy('name')->get(),
             'branches'    => Branch::where('is_active', true)->orderBy('name')->get(['id', 'name', 'company_id']),
             'divisions'   => Division::where('is_active', true)->orderBy('name')->get(['id', 'name', 'company_id']),
@@ -340,6 +377,11 @@ class EmployeeController extends Controller implements HasMiddleware
             'employee_type_id'           => 'nullable|exists:employee_types,id',
             'employee_type'              => 'required|in:local,expat',
             'finger_id'                  => 'nullable|string|max:30',
+            'syop_transportir_id'        => ['nullable', 'integer', \Illuminate\Validation\Rule::requiredIf(
+                fn () => $request->filled('employee_type_id')
+                    && \App\Models\Master\EmployeeType::where('id', $request->employee_type_id)->where('code', 'MITRA')->exists()
+            )],
+            'syop_sopir_id'              => 'nullable|integer',
 
             // Email & Phone
             'email'                      => 'nullable|email|max:150',
@@ -372,6 +414,12 @@ class EmployeeController extends Controller implements HasMiddleware
             'emergency_contact2_name'    => 'required|string|max:150',
             'emergency_contact2_relation'=> 'required|string|max:100',
             'emergency_contact2_phone'   => 'required|string|max:30',
+
+            // Penjamin
+            'guarantor_name'             => 'nullable|string|max:120',
+            'guarantor_relation'         => 'nullable|string|max:60',
+            'guarantor_phone'            => 'nullable|string|max:30',
+            'guarantor_address'          => 'nullable|string|max:255',
 
             // Jaminan (jenis + file, 2 slot)
             'guarantee1_type'            => 'nullable|string|max:100',

@@ -21,6 +21,7 @@ class CandidatePreEmployment extends Model
         'bpjs_health_number', 'bpjs_health_date', 'bpjs_employment_number', 'bpjs_employment_date',
         'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
         'emergency_contact2_name', 'emergency_contact2_relation', 'emergency_contact2_phone',
+        'guarantor_name', 'guarantor_relation', 'guarantor_phone', 'guarantor_address',
         'notes',
     ];
 

@@ -11,6 +11,7 @@ class EmployeeWorkExperience extends Model
         'employee_id', 'company_name', 'company_city', 'phone',
         'start_date', 'end_date', 'end_job_title', 'end_pay_rate',
         'job_description', 'remarks',
+        'reason_for_leaving', 'reference_name', 'reference_phone',
     ];
 
     protected $casts = [

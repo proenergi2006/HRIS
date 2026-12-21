@@ -405,6 +405,16 @@
         </div>
       </div>
       <div class="card">
+        <h2>{!! $icon('phone') !!} Penjamin</h2>
+        <p class="sub">Orang yang bersedia menjamin Anda (bukan Anda sendiri dan sebaiknya bukan kontak darurat).</p>
+        <div class="grid">
+          @php $f('guarantor_name', 'Nama Penjamin'); @endphp
+          @php $f('guarantor_relation', 'Hubungan', ['ph' => 'mis. Orang Tua, Kakak']); @endphp
+          @php $f('guarantor_phone', 'No. HP', ['inputmode' => 'tel']); @endphp
+          @php $f('guarantor_address', 'Alamat', ['class' => 'full']); @endphp
+        </div>
+      </div>
+      <div class="card">
         <label class="check">
           <input type="checkbox" name="declaration" value="1" {{ old('declaration') ? 'checked' : '' }}>
           <span>Saya menyatakan bahwa seluruh data yang saya isi adalah benar, dan bersedia datanya diproses oleh ProEnergi untuk keperluan rekrutmen.</span>
@@ -508,6 +518,9 @@
       '<div><label>Mulai</label><input type="date" name="experiences[' + i + '][start_date]" value="' + esc(v.start_date) + '"></div>' +
       '<div><label>Selesai <small>(kosong = masih bekerja)</small></label><input type="date" name="experiences[' + i + '][end_date]" value="' + esc(v.end_date) + '"></div>' +
       '<div class="full"><label>Take Home Pay (Gaji Bersih) Terakhir (Rp)</label><input name="experiences[' + i + '][last_salary]" inputmode="numeric" value="' + esc(v.last_salary) + '"></div>' +
+      '<div class="full"><label>Alasan Keluar</label><input name="experiences[' + i + '][reason_for_leaving]" maxlength="255" value="' + esc(v.reason_for_leaving) + '"></div>' +
+      '<div><label>Referensi di Perusahaan Lama (Nama)</label><input name="experiences[' + i + '][reference_name]" placeholder="mis. atasan / HRD" value="' + esc(v.reference_name) + '"></div>' +
+      '<div><label>No. Telepon Referensi</label><input name="experiences[' + i + '][reference_phone]" inputmode="tel" value="' + esc(v.reference_phone) + '"></div>' +
       '<div class="full"><label>Deskripsi Pekerjaan</label><textarea rows="2" name="experiences[' + i + '][job_description]">' + esc(v.job_description) + '</textarea></div></div>';
     d.querySelector('.btn-rm').onclick = function () { d.remove(); };
     document.getElementById('expList').appendChild(d);

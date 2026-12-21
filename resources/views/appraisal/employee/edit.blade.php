@@ -383,6 +383,25 @@
                     </div>
 
                     <hr>
+                    <h6 class="font-weight-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:.05em">Penjamin</h6>
+                    <div class="form-row">
+                        @foreach(['guarantor_name' => ['Nama', 'col-12 col-md-4', ''], 'guarantor_relation' => ['Hubungan', 'col-6 col-md-4', 'Orang Tua, Kakak, ...'], 'guarantor_phone' => ['No. Telp', 'col-6 col-md-4', '']] as $gf => [$gl, $gc, $gp])
+                        <div class="form-group {{ $gc }}">
+                            <label for="{{ $gf }}">{{ $gl }}</label>
+                            <input type="text" id="{{ $gf }}" name="{{ $gf }}" class="form-control{{ $errors->has($gf) ? ' is-invalid' : '' }}"
+                                   value="{{ old($gf, $employee->{$gf}) }}" placeholder="{{ $gp }}">
+                            @error($gf)<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        @endforeach
+                        <div class="form-group col-12">
+                            <label for="guarantor_address">Alamat</label>
+                            <input type="text" id="guarantor_address" name="guarantor_address" class="form-control{{ $errors->has('guarantor_address') ? ' is-invalid' : '' }}"
+                                   value="{{ old('guarantor_address', $employee->guarantor_address) }}">
+                            @error('guarantor_address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <hr>
                     <h6 class="font-weight-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:.05em">Jaminan</h6>
                     @foreach([1, 2] as $slot)
                     <div class="form-row">
@@ -448,6 +467,29 @@
                                 @endforeach
                             </select>
                             @error('branch_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-12 col-md-6">
+                            <label for="syop_transportir_id">Transportir (SYOP)</label>
+                            <select id="syop_transportir_id" name="syop_transportir_id" class="form-control{{ $errors->has('syop_transportir_id') ? ' is-invalid' : '' }}">
+                                <option value="">-- Pilih Transportir --</option>
+                                @foreach($transportirs as $tr)
+                                    <option value="{{ $tr->id_master }}" {{ (int) old('syop_transportir_id', $employee->syop_transportir_id) === (int) $tr->id_master ? 'selected' : '' }}>{{ $tr->label }}</option>
+                                @endforeach
+                            </select>
+                            @error('syop_transportir_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="form-group col-12 col-md-6">
+                            <label for="syop_sopir_id">Supir (SYOP)</label>
+                            <select id="syop_sopir_id" name="syop_sopir_id" class="form-control">
+                                <option value="">-- Pilih Supir --</option>
+                                @foreach($sopirs as $sp)
+                                    <option value="{{ $sp->id_master }}" {{ (int) old('syop_sopir_id', $employee->syop_sopir_id) === (int) $sp->id_master ? 'selected' : '' }}>{{ $sp->nama_sopir }}</option>
+                                @endforeach
+                            </select>
+                            <small class="text-muted">Karyawan tipe <strong>Mitra</strong> otomatis dikirim ke master supir SYOP saat disimpan (transportir wajib). Kosongkan supir untuk membuat supir baru; pilih supir untuk menghubungkan data lama.</small>
                         </div>
                     </div>
 
@@ -763,6 +805,26 @@ function copyDomicileToKtp() {
         renderSections(sectionEl.dataset.selected);
         deptEl.addEventListener('change', function () { renderSections(null); });
     }
+})();
+</script>
+
+<script>
+(function () {
+    var tr = document.getElementById('syop_transportir_id');
+    var sp = document.getElementById('syop_sopir_id');
+    if (!tr || !sp) return;
+    tr.addEventListener('change', function () {
+        sp.innerHTML = '<option value="">-- Pilih Supir --</option>';
+        if (!tr.value) return;
+        sp.innerHTML = '<option value="">Memuat…</option>';
+        fetch(@json(route('appraisal.employees.syop.sopir')) + '?transportir_id=' + encodeURIComponent(tr.value), {headers: {'Accept': 'application/json'}})
+            .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+            .then(function (rows) {
+                sp.innerHTML = '<option value="">-- Pilih Supir --</option>';
+                rows.forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.name; sp.appendChild(o); });
+            })
+            .catch(function () { sp.innerHTML = '<option value="">Gagal memuat supir</option>'; });
+    });
 })();
 </script>
 @endsection

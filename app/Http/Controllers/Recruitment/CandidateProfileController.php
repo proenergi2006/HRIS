@@ -70,6 +70,9 @@ class CandidateProfileController extends Controller
                 'end_date'        => 'nullable|date|after_or_equal:start_date',
                 'last_salary'     => 'nullable|integer|min:0',
                 'job_description' => 'nullable|string|max:2000',
+                'reason_for_leaving' => 'nullable|string|max:255',
+                'reference_name'  => 'nullable|string|max:120',
+                'reference_phone' => 'nullable|string|max:30',
                 'notes'           => 'nullable|string|max:255',
             ],
             'skill' => [
