@@ -164,53 +164,51 @@
     </a>
   </li>
   @endif
-  <li class="side-nav-menu-item {{ Request::is('my-payslips*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('payroll.my.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-wallet"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Slip Gaji Saya</span>
+  {{-- Absensi & Cuti --}}
+  @php $absCutiActive = Request::is('my-leave*') || Request::is('hr/overtime-requests*') || Request::is('hr/izin-datang*'); @endphp
+  <li class="side-nav-menu-item side-nav-has-menu {{ $absCutiActive ? 'active' : '' }}">
+    <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subAbsCuti">
+      <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-calendar"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">Absensi &amp; Cuti</span>
+      <span class="side-nav-control-icon d-flex"><i class="gd-angle-right side-nav-fadeout-on-closed"></i></span>
+      <span class="side-nav__indicator side-nav-fadeout-on-closed"></span>
     </a>
+    <ul id="subAbsCuti" class="side-nav-menu side-nav-menu-second-level mb-0">
+      <li class="side-nav-menu-item {{ Request::is('my-leave*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('leave.mine.index') }}"><i class="gd-check mr-2"></i>Cuti / Izin Saya</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/overtime-requests*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.overtime-requests.index') }}"><i class="gd-alarm-clock mr-2"></i>Pengajuan Lembur</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/izin-datang*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.attendance-permits.index') }}"><i class="gd-time mr-2"></i>Izin Datang / Pulang</a>
+      </li>
+    </ul>
   </li>
-  <li class="side-nav-menu-item {{ Request::is('my-total-rewards*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('payroll.my.rewards.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-bar-chart"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Total Rewards Saya</span>
+
+  {{-- Gaji & Dokumen --}}
+  @php $gajiDokActive = Request::is('my-payslips*') || Request::is('my-total-rewards*') || Request::is('appraisal/letter-requests*') || Request::is('appraisal/employee-data-changes*'); @endphp
+  <li class="side-nav-menu-item side-nav-has-menu {{ $gajiDokActive ? 'active' : '' }}">
+    <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subGajiDok">
+      <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-wallet"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">Gaji &amp; Dokumen</span>
+      <span class="side-nav-control-icon d-flex"><i class="gd-angle-right side-nav-fadeout-on-closed"></i></span>
+      <span class="side-nav__indicator side-nav-fadeout-on-closed"></span>
     </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('my-leave*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('leave.mine.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-check"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Cuti / Izin Saya</span>
-    </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('hr/overtime-requests*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('hr.overtime-requests.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-alarm-clock"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Pengajuan Lembur</span>
-    </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('hr/izin-datang*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('hr.attendance-permits.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-time"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Izin Datang / Pulang</span>
-    </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('appraisal/letter-requests*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('appraisal.letter-requests.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-receipt"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Permintaan Surat</span>
-    </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('referrals*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('recruitment.referrals.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-user"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Referensikan Kandidat</span>
-    </a>
-  </li>
-  <li class="side-nav-menu-item {{ Request::is('appraisal/employee-data-changes*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('appraisal.employee-data-changes.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-write"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Perubahan Data</span>
-    </a>
+    <ul id="subGajiDok" class="side-nav-menu side-nav-menu-second-level mb-0">
+      <li class="side-nav-menu-item {{ Request::is('my-payslips*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('payroll.my.index') }}"><i class="gd-wallet mr-2"></i>Slip Gaji Saya</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('my-total-rewards*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('payroll.my.rewards.index') }}"><i class="gd-bar-chart mr-2"></i>Total Rewards Saya</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('appraisal/letter-requests*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('appraisal.letter-requests.index') }}"><i class="gd-receipt mr-2"></i>Permintaan Surat</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('appraisal/employee-data-changes*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('appraisal.employee-data-changes.index') }}"><i class="gd-write mr-2"></i>Perubahan Data</a>
+      </li>
+    </ul>
   </li>
   @endif
 
@@ -328,30 +326,35 @@
   @endunless
   @endif
 
-  {{-- Pengumuman — semua user login --}}
-  <li class="side-nav-menu-item {{ Request::is('pengumuman*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('announcements.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-announcement"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Pengumuman
+  {{-- Komunitas & Engagement — Pengumuman/Survey/Kudos untuk semua user login; Referensikan Kandidat butuh data karyawan --}}
+  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*'); @endphp
+  <li class="side-nav-menu-item side-nav-has-menu {{ $komunitasActive ? 'active' : '' }}">
+    <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subKomunitas">
+      <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-announcement"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">Komunitas &amp; Engagement
         @if($unreadAnnouncements > 0)<span class="badge badge-danger badge-pill ml-1" style="font-size:.7rem">{{ $unreadAnnouncements }}</span>@endif
       </span>
+      <span class="side-nav-control-icon d-flex"><i class="gd-angle-right side-nav-fadeout-on-closed"></i></span>
+      <span class="side-nav__indicator side-nav-fadeout-on-closed"></span>
     </a>
-  </li>
-
-  {{-- Survey — semua user login isi; kelola pakai permission survey.edit --}}
-  <li class="side-nav-menu-item {{ Request::is('survey*') && !Request::is('admin/surveys*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('surveys.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-clipboard"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Survey</span>
-    </a>
-  </li>
-
-  {{-- Kudos — apresiasi antar karyawan, semua user login --}}
-  <li class="side-nav-menu-item {{ Request::is('kudos*') ? 'active' : '' }}">
-    <a class="side-nav-menu-link" href="{{ route('kudos.index') }}">
-      <span class="side-nav-menu-icon mr-3"><i class="gd-heart"></i></span>
-      <span class="side-nav-fadeout-on-closed media-body">Apresiasi / Kudos</span>
-    </a>
+    <ul id="subKomunitas" class="side-nav-menu side-nav-menu-second-level mb-0">
+      <li class="side-nav-menu-item {{ Request::is('pengumuman*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('announcements.index') }}"><i class="gd-announcement mr-2"></i>Pengumuman
+          @if($unreadAnnouncements > 0)<span class="badge badge-danger badge-pill ml-1" style="font-size:.7rem">{{ $unreadAnnouncements }}</span>@endif
+        </a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('survey*') && !Request::is('admin/surveys*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('surveys.index') }}"><i class="gd-clipboard mr-2"></i>Survey</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('kudos*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('kudos.index') }}"><i class="gd-heart mr-2"></i>Apresiasi / Kudos</a>
+      </li>
+      @if($sidebarUser?->employee)
+      <li class="side-nav-menu-item {{ Request::is('referrals*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('recruitment.referrals.index') }}"><i class="gd-user mr-2"></i>Referensikan Kandidat</a>
+      </li>
+      @endif
+    </ul>
   </li>
 
   {{-- ══════════ PERSETUJUAN ══════════ --}}
