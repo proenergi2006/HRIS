@@ -29,3 +29,4 @@ Thumbs.db
 
 # Upload files user — dibuat otomatis oleh Laravel
 # (sudah ada * ignore di storage/app/private/.gitignore)
+/database/seeders/data/users.xlsx
