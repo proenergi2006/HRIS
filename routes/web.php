@@ -686,6 +686,7 @@ Route::middleware(['auth', 'permission:user-management.view'])->group(function (
 
 // ── Data Karyawan — permission employee-master.view ─────────────────────
 Route::middleware(['auth', 'permission:employee-master.view'])->prefix('appraisal')->name('appraisal.')->group(function () {
+    Route::get('employees/syop/sopir', [EmployeeController::class, 'syopSopir'])->name('employees.syop.sopir');
     Route::resource('employees',    EmployeeController::class);
     Route::get('employees/{employee}/photo', [EmployeeController::class, 'photo'])->name('employees.photo');
     Route::get('employees/{employee}/pdf', [EmployeeController::class, 'pdf'])->name('employees.pdf');

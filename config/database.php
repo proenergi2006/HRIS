@@ -64,6 +64,21 @@ return [
             ]) : [],
         ],
 
+        // Database SYOP (sistem lama) — lintas database, dipakai read-only (mis. master transportir/supir).
+        'mysql_old' => [
+            'driver' => 'mysql',
+            'host' => env('DB_OLD_HOST'),
+            'port' => env('DB_OLD_PORT', '3306'),
+            'database' => env('DB_OLD_DATABASE'),
+            'username' => env('DB_OLD_USERNAME'),
+            'password' => env('DB_OLD_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
