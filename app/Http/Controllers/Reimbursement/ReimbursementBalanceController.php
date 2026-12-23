@@ -12,7 +12,7 @@ class ReimbursementBalanceController extends Controller
     public function index(Request $request)
     {
         $year   = $request->year ?? now()->year;
-        $users  = User::orderBy('name')->get();
+        $users  = User::with('employee.company', 'employee.department')->orderBy('name')->get();
         $balances = ReimbursementBalance::with('user')
             ->where('period_year', $year)
             ->where('balance_type', 'medical')
@@ -32,7 +32,14 @@ class ReimbursementBalanceController extends Controller
             'balances.*.initial_balance' => 'required|integer|min:0',
         ]);
 
+        $saved = 0;
         foreach ($request->balances as $row) {
+            // Lewati user yang belum punya saldo & dibiarkan 0 — supaya tidak membuat ratusan baris kosong.
+            $existing = ReimbursementBalance::where('user_id', $row['user_id'])
+                ->where('period_year', $request->year)->where('balance_type', 'medical')->first();
+            if (! $existing && (int) $row['initial_balance'] === 0) { continue; }
+            if ($existing && (int) $existing->initial_balance === (int) $row['initial_balance']) { continue; }
+            $saved++;
             ReimbursementBalance::updateOrCreate(
                 [
                     'user_id'      => $row['user_id'],
@@ -45,6 +52,6 @@ class ReimbursementBalanceController extends Controller
             );
         }
 
-        return back()->with('status', 'Saldo berhasil disimpan.');
+        return back()->with('status', $saved ? "Saldo {$saved} karyawan berhasil disimpan." : 'Tidak ada perubahan saldo.');
     }
 }
