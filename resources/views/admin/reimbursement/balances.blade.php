@@ -78,20 +78,20 @@
         <option value="100">100 / halaman</option>
       </select>
       <div class="ml-auto d-flex align-items-center" style="gap:.5rem">
-        <div class="input-group input-group-sm" style="width:210px">
-          <input type="text" id="smBulk" data-rupiah class="form-control text-right" placeholder="Nominal sama">
-          <div class="input-group-append">
-            <button type="button" id="smBulkBtn" class="btn btn-outline-secondary" title="Isi semua baris yang sedang terfilter">Isi Semua</button>
-          </div>
-        </div>
-        <div class="input-group input-group-sm" style="width:auto">
-          <select id="smYear" class="form-control form-control-sm">
-            @for($y = now()->year + 1; $y >= 2024; $y--)
-              <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
-            @endfor
-          </select>
-        </div>
+        <label class="mb-0 small font-weight-bold text-muted">Tahun</label>
+        <select id="smYear" class="form-control form-control-sm" style="width:auto">
+          @for($y = now()->year + 1; $y >= 2024; $y--)
+            <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
+          @endfor
+        </select>
       </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center mt-3 p-2 rounded" style="gap:.5rem;background:#f3f5f9">
+      <span class="small font-weight-bold" style="color:#1f2d4d">Isi massal</span>
+      <span class="small text-muted">Terapkan satu nominal ke semua karyawan yang sedang terfilter:</span>
+      <input type="text" id="smBulk" data-rupiah class="form-control form-control-sm text-right" style="width:170px" placeholder="mis. 5.000.000">
+      <button type="button" id="smBulkBtn" class="btn btn-sm btn-outline-primary">Terapkan</button>
     </div>
     <small class="text-muted d-block mt-2">
       Pindah halaman, cari, atau filter <b>tidak menghapus</b> isian Anda — semua perubahan baru tersimpan saat menekan
