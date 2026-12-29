@@ -19,7 +19,7 @@
 @php
   $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
   $shown = $users->pluck('id');
-  $bals = $balances->only($shown->all());
+  $bals = $balances->filter(fn ($b) => $shown->contains($b->user_id));
   $totAwal = $bals->sum('initial_balance');
   $totPakai = $bals->sum('used_balance');
   $totSisa = $bals->sum(fn ($b) => $b->remaining_balance);
