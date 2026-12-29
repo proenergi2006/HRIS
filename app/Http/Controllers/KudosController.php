@@ -36,14 +36,14 @@ class KudosController extends Controller
     public function store(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'to_employee_id' => 'required|exists:employees,id',
             'category'       => 'required|in:teamwork,innovation,leadership,customer_focus,integrity,excellence',
             'message'        => 'required|string|max:500',
         ]);
-        abort_if((int) $data['to_employee_id'] === $employee->id, 422, 'Tidak bisa memberi apresiasi ke diri sendiri.');
+        abort_if((int) $data['to_employee_id'] === $employee->id, 422, __('Tidak bisa memberi apresiasi ke diri sendiri.'));
 
         $kudos = Kudos::create([
             'from_employee_id' => $employee->id,
@@ -63,6 +63,6 @@ class KudosController extends Controller
             ));
         }
 
-        return back()->with('success', 'Apresiasi terkirim ke ' . $kudos->toEmployee?->name . '.');
+        return back()->with('success', __('Apresiasi terkirim ke :name.', ['name' => $kudos->toEmployee?->name]));
     }
 }

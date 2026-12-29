@@ -1,37 +1,37 @@
 @extends('layouts.grain')
-@section('title', 'Program Training')
+@section('title', __('Program Training'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3">
-  <a href="{{ route('training.participants.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali ke Peserta Training</a>
+  <a href="{{ route('training.participants.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali ke Peserta Training') }}</a>
 </div>
 
-<div class="h3 mb-4">Program Training</div>
+<div class="h3 mb-4">{{ __('Program Training') }}</div>
 
 <div class="card">
-  <div class="card-header font-weight-bold">Daftar Program</div>
+  <div class="card-header font-weight-bold">{{ __('Daftar Program') }}</div>
   <div class="card-body">
 
     <form method="POST" action="{{ route('training.programs.store') }}" class="mb-4">
       @csrf
       <div class="form-row">
         <div class="form-group col-md-3 mb-2">
-          <input type="text" name="title" class="form-control" placeholder="Judul program" required>
+          <input type="text" name="title" class="form-control" placeholder="{{ __('Judul program') }}" required>
         </div>
         <div class="form-group col-md-2 mb-2">
-          <input type="text" name="category" class="form-control" placeholder="Kategori">
+          <input type="text" name="category" class="form-control" placeholder="{{ __('Kategori') }}">
         </div>
         <div class="form-group col-md-2 mb-2">
-          <input type="text" name="provider" class="form-control" placeholder="Penyelenggara">
+          <input type="text" name="provider" class="form-control" placeholder="{{ __('Penyelenggara') }}">
         </div>
         <div class="form-group col-md-2 mb-2">
-          <input type="number" name="duration_hours" class="form-control" placeholder="Durasi (jam)" min="0">
+          <input type="number" name="duration_hours" class="form-control" placeholder="{{ __('Durasi (jam)') }}" min="0">
         </div>
         <div class="form-group col-md-2 mb-2">
           <select name="company_id" class="form-control">
-            <option value="">Semua PT</option>
+            <option value="">{{ __('Semua PT') }}</option>
             @foreach($companies as $c)<option value="{{ $c->id }}">{{ $c->short_name ?? $c->name }}</option>@endforeach
           </select>
         </div>
@@ -39,18 +39,18 @@
           <button type="submit" class="btn btn-primary btn-block">+</button>
         </div>
         <div class="form-group col-12 mb-0">
-          <textarea name="description" class="form-control" rows="2" placeholder="Deskripsi (opsional)"></textarea>
+          <textarea name="description" class="form-control" rows="2" placeholder="{{ __('Deskripsi (opsional)') }}"></textarea>
         </div>
       </div>
     </form>
 
     @if($programs->isEmpty())
-      <p class="text-muted small">Belum ada program training.</p>
+      <p class="text-muted small">{{ __('Belum ada program training.') }}</p>
     @else
       <div class="table-responsive">
         <table class="table table-sm mb-0">
           <thead class="thead-light">
-            <tr><th>Judul</th><th>Kategori</th><th>Penyelenggara</th><th class="text-center">Durasi</th><th>PT</th><th class="text-center">Peserta</th><th class="text-center">Aktif</th><th></th></tr>
+            <tr><th>{{ __('Judul') }}</th><th>{{ __('Kategori') }}</th><th>{{ __('Penyelenggara') }}</th><th class="text-center">{{ __('Durasi') }}</th><th>{{ __('PT') }}</th><th class="text-center">{{ __('Peserta') }}</th><th class="text-center">{{ __('Aktif') }}</th><th></th></tr>
           </thead>
           <tbody>
           @foreach($programs as $p)
@@ -62,7 +62,7 @@
               <td style="width:100px"><input type="number" name="duration_hours" form="{{ $f }}" value="{{ $p->duration_hours }}" class="form-control form-control-sm"></td>
               <td style="width:130px">
                 <select name="company_id" form="{{ $f }}" class="form-control form-control-sm">
-                  <option value="">Semua</option>
+                  <option value="">{{ __('Semua') }}</option>
                   @foreach($companies as $c)<option value="{{ $c->id }}" @selected($p->company_id == $c->id)>{{ $c->short_name ?? $c->name }}</option>@endforeach
                 </select>
               </td>
@@ -75,7 +75,7 @@
               </td>
               <td style="width:80px;white-space:nowrap">
                 <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></button>
-                <a href="#" class="btn btn-xs btn-outline-danger" data-confirm="Hapus program {{ $p->title }}?" data-confirm-title="Hapus Program" data-form="tp-del-{{ $p->id }}"><i class="gd-trash"></i></a>
+                <a href="#" class="btn btn-xs btn-outline-danger" data-confirm="Hapus program {{ $p->title }}?" data-confirm-title="{{ __('Hapus Program') }}" data-form="tp-del-{{ $p->id }}"><i class="gd-trash"></i></a>
               </td>
             </tr>
           @endforeach

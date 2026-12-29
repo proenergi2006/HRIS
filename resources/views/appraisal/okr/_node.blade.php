@@ -21,11 +21,11 @@
             <div class="progress-bar {{ $progress >= 100 ? 'bg-success' : 'bg-primary' }}" style="width:{{ min(100,$progress) }}%"></div>
           </div>
         @else
-          <div class="small text-muted">Belum ada KPI tertaut</div>
+          <div class="small text-muted">{{ __('Belum ada KPI tertaut') }}</div>
         @endif
         <div class="mt-1">
           <a href="{{ route('appraisal.okr.edit', $o) }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></a>
-          <a href="#" class="btn btn-xs btn-outline-danger" data-confirm="Hapus sasaran {{ $o->title }}? (turunannya juga akan lepas dari induk)" data-confirm-title="Hapus Sasaran" data-form="okr-del-{{ $o->id }}"><i class="gd-trash"></i></a>
+          <a href="#" class="btn btn-xs btn-outline-danger" data-confirm="Hapus sasaran {{ $o->title }}? (turunannya juga akan lepas dari induk)" data-confirm-title="{{ __('Hapus Sasaran') }}" data-form="okr-del-{{ $o->id }}"><i class="gd-trash"></i></a>
           <form id="okr-del-{{ $o->id }}" method="POST" action="{{ route('appraisal.okr.destroy', $o) }}" class="d-none">@csrf @method('DELETE')</form>
         </div>
       </div>

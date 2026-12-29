@@ -114,7 +114,7 @@ class EmployeeCompetencyController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('competency.assessments.employee', $employee)
-            ->with('status', 'Penilaian kompetensi karyawan disimpan.');
+            ->with('status', __('Penilaian kompetensi karyawan disimpan.'));
     }
 
     // ── Analisis Gap ───────────────────────────────────────────────────────

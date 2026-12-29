@@ -31,21 +31,21 @@ class OffboardingController extends Controller
     {
         OffboardingChecklistItem::create($this->validated($request));
 
-        return back()->with('status', 'Item checklist ditambahkan.');
+        return back()->with('status', __('Item checklist ditambahkan.'));
     }
 
     public function updateTemplate(Request $request, OffboardingChecklistItem $item)
     {
         $item->update($this->validated($request));
 
-        return back()->with('status', 'Item checklist diperbarui.');
+        return back()->with('status', __('Item checklist diperbarui.'));
     }
 
     public function destroyTemplate(OffboardingChecklistItem $item)
     {
         $item->delete();
 
-        return back()->with('status', 'Item checklist dihapus.');
+        return back()->with('status', __('Item checklist dihapus.'));
     }
 
     public function index()
@@ -62,7 +62,7 @@ class OffboardingController extends Controller
     {
         self::materialize($employee);
 
-        return redirect()->route('hr.offboarding.show', $employee)->with('status', 'Clearance resign dimulai.');
+        return redirect()->route('hr.offboarding.show', $employee)->with('status', __('Clearance resign dimulai.'));
     }
 
     public function show(Employee $employee)
@@ -96,7 +96,7 @@ class OffboardingController extends Controller
 
         $termination->update($data);
 
-        return back()->with('status', 'Data Exit Interview / Final Settlement disimpan.');
+        return back()->with('status', __('Data Exit Interview / Final Settlement disimpan.'));
     }
 
     public function toggleTask(Request $request, Employee $employee, EmployeeOffboardingTask $task)
@@ -120,7 +120,7 @@ class OffboardingController extends Controller
                 ->update(['returned_date' => now()->toDateString()]);
         }
 
-        return back()->with('status', $isDone ? 'Task ditandai selesai.' : 'Task dibatalkan.');
+        return back()->with('status', $isDone ? __('Task ditandai selesai.') : __('Task dibatalkan.'));
     }
 
     /** Materialisasi task dari template aktif (company_id null = global) untuk 1 karyawan. */

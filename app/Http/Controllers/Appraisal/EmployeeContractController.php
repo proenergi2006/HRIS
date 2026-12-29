@@ -26,7 +26,7 @@ class EmployeeContractController extends Controller
         $employee->contracts()->create($data);
         $this->syncSummary($employee);
 
-        return $this->back($employee, 'Kontrak berhasil ditambahkan.');
+        return $this->back($employee, __('Kontrak berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Employee $employee, EmployeeContract $contract)
@@ -47,7 +47,7 @@ class EmployeeContractController extends Controller
         $contract->update($data);
         $this->syncSummary($employee);
 
-        return $this->back($employee, 'Kontrak berhasil diperbarui.');
+        return $this->back($employee, __('Kontrak berhasil diperbarui.'));
     }
 
     public function destroy(Employee $employee, EmployeeContract $contract)
@@ -60,7 +60,7 @@ class EmployeeContractController extends Controller
         $contract->delete();
         $this->syncSummary($employee);
 
-        return $this->back($employee, 'Kontrak berhasil dihapus.');
+        return $this->back($employee, __('Kontrak berhasil dihapus.'));
     }
 
     public function download(Employee $employee, EmployeeContract $contract)

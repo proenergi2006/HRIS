@@ -34,7 +34,7 @@ class DepartmentController extends Controller
         $department = Department::create($data);
         $this->logOrgChange('department', $department, 'created', [], $request->date('effective_date'));
 
-        return back()->with('status', 'Departemen berhasil ditambahkan.');
+        return back()->with('status', __('Departemen berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Department $department)
@@ -50,7 +50,7 @@ class DepartmentController extends Controller
             $this->logOrgChange('department', $department, $action, $diff, $request->date('effective_date'));
         }
 
-        return back()->with('status', 'Departemen berhasil diperbarui.');
+        return back()->with('status', __('Departemen berhasil diperbarui.'));
     }
 
     /**
@@ -77,17 +77,17 @@ class DepartmentController extends Controller
     public function destroy(Department $department)
     {
         if ($department->employees()->exists()) {
-            return back()->with('error', 'Departemen tidak bisa dihapus karena masih dipakai karyawan.');
+            return back()->with('error', __('Departemen tidak bisa dihapus karena masih dipakai karyawan.'));
         }
 
         if ($department->sections()->exists()) {
-            return back()->with('error', 'Departemen tidak bisa dihapus karena masih punya section.');
+            return back()->with('error', __('Departemen tidak bisa dihapus karena masih punya section.'));
         }
 
         $this->logOrgChange('department', $department, 'deleted');
         $department->delete();
 
-        return back()->with('status', 'Departemen berhasil dihapus.');
+        return back()->with('status', __('Departemen berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

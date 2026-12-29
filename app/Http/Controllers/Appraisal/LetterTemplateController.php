@@ -22,21 +22,21 @@ class LetterTemplateController extends Controller
     {
         LetterTemplate::create($this->validated($request));
 
-        return back()->with('status', 'Template surat berhasil ditambahkan.');
+        return back()->with('status', __('Template surat berhasil ditambahkan.'));
     }
 
     public function update(Request $request, LetterTemplate $letterTemplate)
     {
         $letterTemplate->update($this->validated($request));
 
-        return back()->with('status', 'Template surat berhasil diperbarui.');
+        return back()->with('status', __('Template surat berhasil diperbarui.'));
     }
 
     public function destroy(LetterTemplate $letterTemplate)
     {
         $letterTemplate->delete();
 
-        return back()->with('status', 'Template surat berhasil dihapus.');
+        return back()->with('status', __('Template surat berhasil dihapus.'));
     }
 
     private function validated(Request $request): array

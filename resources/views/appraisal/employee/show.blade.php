@@ -8,9 +8,9 @@
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('appraisal.employees.index') }}">Data Karyawan</a></li>
-                <li class="breadcrumb-item active">Profil</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('appraisal.employees.index') }}">{{ __('Data Karyawan') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Profil') }}</li>
             </ol>
         </nav>
 
@@ -28,8 +28,8 @@
                 <div class="text-muted small">{{ $employee->nip ?: '—' }} · {{ $employee->position?->name ?: '—' }}</div>
             </div>
             <div>
-                <a href="{{ route('appraisal.employees.edit', $employee) }}" class="btn btn-sm btn-outline-primary mr-1">Edit</a>
-                <a href="{{ route('appraisal.employees.pdf', $employee) }}" class="btn btn-sm btn-primary">Unduh PDF</a>
+                <a href="{{ route('appraisal.employees.edit', $employee) }}" class="btn btn-sm btn-outline-primary mr-1">{{ __('Edit') }}</a>
+                <a href="{{ route('appraisal.employees.pdf', $employee) }}" class="btn btn-sm btn-primary">{{ __('Unduh PDF') }}</a>
             </div>
         </div>
 
@@ -40,7 +40,7 @@
                     <a class="nav-link text-nowrap {{ $loop->first ? 'active' : '' }}" data-toggle="tab" href="#tab-{{ \Illuminate\Support\Str::slug($title) }}" role="tab">{{ $title }}</a>
                 </li>
             @endforeach
-            <li class="nav-item"><a class="nav-link text-nowrap" data-toggle="tab" href="#tab-riwayat" role="tab">Riwayat Perubahan</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap" data-toggle="tab" href="#tab-riwayat" role="tab">{{ __('Riwayat Perubahan') }}</a></li>
         </ul>
 
         <div class="tab-content">
@@ -56,7 +56,7 @@
                     <div class="mt-3 small">
                         @foreach([1, 2] as $slot)
                             @if($employee->{"guarantee{$slot}_file"})
-                                <a href="{{ route('appraisal.employees.guarantee', [$employee, $slot]) }}" target="_blank" class="mr-3">Buka file Jaminan {{ $slot }}</a>
+                                <a href="{{ route('appraisal.employees.guarantee', [$employee, $slot]) }}" target="_blank" class="mr-3">{{ __('Buka file Jaminan :slot', ['slot' => $slot]) }}</a>
                             @endif
                         @endforeach
                     </div>
@@ -82,7 +82,7 @@
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered mb-0">
                             <thead class="thead-primary-soft">
-                                <tr><th style="width:130px">Tanggal Perubahan</th><th>Sebelumnya</th><th>{{ $newLabel }}</th><th>Catatan</th><th style="width:40px"></th></tr>
+                                <tr><th style="width:130px">{{ __('Tanggal Perubahan') }}</th><th>{{ __('Sebelumnya') }}</th><th>{{ $newLabel }}</th><th>{{ __('Catatan') }}</th><th style="width:40px"></th></tr>
                             </thead>
                             <tbody>
                             @forelse($histories[$key] ?? [] as $h)
@@ -93,15 +93,15 @@
                                     <td class="small">{{ $h->note ?: '' }}</td>
                                     <td>
                                         @can('employee-master.edit')
-                                        <form method="POST" action="{{ route('appraisal.employees.histories.destroy', [$employee, $h]) }}" onsubmit="return confirm('Hapus baris riwayat ini?')">
+                                        <form method="POST" action="{{ route('appraisal.employees.histories.destroy', [$employee, $h]) }}" onsubmit="return confirm('{{ __('Hapus baris riwayat ini?') }}')">
                                             @csrf @method('DELETE')
-                                            <button class="btn btn-link btn-sm p-0 text-danger" title="Hapus">&times;</button>
+                                            <button class="btn btn-link btn-sm p-0 text-danger" title="{{ __('Hapus') }}">{!! __('&times;') !!}</button>
                                         </form>
                                         @endcan
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="text-center text-muted py-3">Belum ada riwayat.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-3">{{ __('Belum ada riwayat.') }}</td></tr>
                             @endforelse
                             </tbody>
                         </table>
@@ -111,11 +111,11 @@
                     <form method="POST" action="{{ route('appraisal.employees.histories.store', $employee) }}" class="form-row align-items-end mt-3">
                         @csrf
                         <input type="hidden" name="category" value="{{ $key }}">
-                        <div class="form-group col-6 col-md-2 mb-2"><label class="small mb-1">Tanggal berlaku</label><input type="date" name="effective_date" value="{{ now()->format('Y-m-d') }}" class="form-control form-control-sm" required></div>
-                        <div class="form-group col-6 col-md-3 mb-2"><label class="small mb-1">Sebelumnya</label><input type="text" name="old_value" class="form-control form-control-sm" maxlength="255"></div>
+                        <div class="form-group col-6 col-md-2 mb-2"><label class="small mb-1">{{ __('Tanggal berlaku') }}</label><input type="date" name="effective_date" value="{{ now()->format('Y-m-d') }}" class="form-control form-control-sm" required></div>
+                        <div class="form-group col-6 col-md-3 mb-2"><label class="small mb-1">{{ __('Sebelumnya') }}</label><input type="text" name="old_value" class="form-control form-control-sm" maxlength="255"></div>
                         <div class="form-group col-6 col-md-3 mb-2"><label class="small mb-1">{{ $newLabel }}</label><input type="text" name="new_value" class="form-control form-control-sm" maxlength="255" required></div>
-                        <div class="form-group col-6 col-md-2 mb-2"><label class="small mb-1">Catatan</label><input type="text" name="note" class="form-control form-control-sm" maxlength="255"></div>
-                        <div class="form-group col-12 col-md-2 mb-2"><button class="btn btn-sm btn-primary btn-block">Tambah</button></div>
+                        <div class="form-group col-6 col-md-2 mb-2"><label class="small mb-1">{{ __('Catatan') }}</label><input type="text" name="note" class="form-control form-control-sm" maxlength="255"></div>
+                        <div class="form-group col-12 col-md-2 mb-2"><button class="btn btn-sm btn-primary btn-block">{{ __('Tambah') }}</button></div>
                     </form>
                     @endcan
                 </div>

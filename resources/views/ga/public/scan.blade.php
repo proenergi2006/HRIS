@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $vehicle->name }} — Penggunaan Kendaraan</title>
+<title>{{ __(':name — Penggunaan Kendaraan', ['name' => $vehicle->name]) }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="{{ asset('css/propeople-fonts.css') }}" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:#f0f4f8;min-height:100vh;display:flex;flex-direction:column}
-.hero{background:linear-gradient(135deg,#0f2a4a 0%,#1a3f6f 60%,#2563eb 100%);padding:28px 20px 64px;text-align:center;color:#fff}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;display:flex;flex-direction:column}
+.hero{background:#0f2a4a;padding:28px 20px 64px;text-align:center;color:#fff}
 .hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:600;letter-spacing:.05em;margin-bottom:14px}
 .hero h1{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;margin-bottom:4px}
 .hero .plate{display:inline-block;background:#fff;color:#0f2a4a;border-radius:8px;padding:6px 20px;font-size:1.1rem;font-weight:800;letter-spacing:.12em;margin-top:8px}
@@ -45,9 +45,9 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
 .photo-preview{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:0;transition:opacity .3s}
 .photo-preview.visible{opacity:1}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-checkin{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.btn-checkin{background:#22c55e;color:#fff}
 .btn-checkin:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,197,94,.4)}
-.btn-checkout{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.btn-checkout{background:#f59e0b;color:#fff}
 .btn-checkout:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(245,158,11,.4)}
 .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .km-wrap{position:relative}
@@ -64,9 +64,9 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
 
 <div class="hero">
   <div style="display:inline-block;background:#fff;border-radius:10px;padding:7px 18px;margin-bottom:12px;">
-    <img src="/img/propeople-icon.png" alt="ProPeople" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
+    <img src="/img/propeople-icon.png" alt="{{ __('ProPeople') }}" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
   </div>
-  <div class="hero-badge">Penggunaan Kendaraan · PT Pro Energi</div>
+  <div class="hero-badge">{{ __('Penggunaan Kendaraan · PT Pro Energi') }}</div>
   <h1>{{ $vehicle->name }}</h1>
   <div class="plate">{{ strtoupper($vehicle->plate) }}</div>
   <div class="meta">
@@ -78,9 +78,9 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
 
 <div class="status-bar">
   @if($activeUsage)
-    <div class="status-pill in-use"><div class="dot"></div> Sedang Digunakan</div>
+    <div class="status-pill in-use"><div class="dot"></div> {{ __('Sedang Digunakan') }}</div>
   @else
-    <div class="status-pill available"><div class="dot"></div> Tersedia</div>
+    <div class="status-pill available"><div class="dot"></div> {{ __('Tersedia') }}</div>
   @endif
 </div>
 
@@ -97,11 +97,11 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
   {{-- ══ CHECKOUT FORM ══ --}}
   <div class="card">
     <div class="card-header">
-      Check Out Kendaraan
+      {{ __('Check Out Kendaraan') }}
     </div>
     <div class="card-body">
       <div class="checkin-info">
-        <strong>Sedang digunakan oleh: {{ $activeUsage->driver_name }}</strong>
+        <strong>{{ __('Sedang digunakan oleh: :driver_name', ['driver_name' => $activeUsage->driver_name]) }}</strong>
         Check In: {{ $activeUsage->check_in_at->format('d M Y, H:i') }} &bull; Tujuan: {{ $activeUsage->destination }}
       </div>
 
@@ -114,16 +114,16 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
         @endif
 
         <div class="form-group">
-          <label>KM Odometer Sekarang *</label>
+          <label>{{ __('KM Odometer Sekarang *') }}</label>
           <div class="km-wrap">
             <input type="number" name="km_out" class="form-control" style="padding-right:50px"
-                   placeholder="Contoh: 12500" min="0" required value="{{ old('km_out') }}">
-            <span class="unit">KM</span>
+                   placeholder="{{ __('Contoh: 12500') }}" min="0" required value="{{ old('km_out') }}">
+            <span class="unit">{{ __('KM') }}</span>
           </div>
         </div>
 
         <div class="form-group">
-          <label style="margin-bottom:10px">Foto Dokumentasi * <span style="font-weight:400;color:#6b7280">(klik kotak untuk pilih foto)</span></label>
+          <label style="margin-bottom:10px">{{ __('Foto Dokumentasi *') }} <span style="font-weight:400;color:#6b7280">{{ __('(klik kotak untuk pilih foto)') }}</span></label>
           <div class="photo-box single" style="margin-bottom:12px" id="box-dashboard">
             <input type="file" name="photo_dashboard" accept="image/*" capture="environment"
                    onchange="previewPhoto(this,'prev-dashboard','box-dashboard')">
@@ -132,8 +132,8 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
               <div class="photo-upload-icon">
                 <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </div>
-              <div class="label">Foto Dashboard + Odometer</div>
-              <div class="sub">Wajib menampilkan angka KM</div>
+              <div class="label">{{ __('Foto Dashboard + Odometer') }}</div>
+              <div class="sub">{{ __('Wajib menampilkan angka KM') }}</div>
             </div>
           </div>
           <div class="photo-grid">
@@ -143,8 +143,8 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
               <div class="inner">
                 <img id="prev-front" class="photo-preview">
                 <div class="photo-upload-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-                <div class="label">Sisi Depan</div>
-                <div class="sub">Foto dari depan kendaraan</div>
+                <div class="label">{{ __('Sisi Depan') }}</div>
+                <div class="sub">{{ __('Foto dari depan kendaraan') }}</div>
               </div>
             </div>
             <div class="photo-box" id="box-back">
@@ -153,8 +153,8 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
               <div class="inner">
                 <img id="prev-back" class="photo-preview">
                 <div class="photo-upload-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-                <div class="label">Sisi Belakang</div>
-                <div class="sub">Foto dari belakang kendaraan</div>
+                <div class="label">{{ __('Sisi Belakang') }}</div>
+                <div class="sub">{{ __('Foto dari belakang kendaraan') }}</div>
               </div>
             </div>
             <div class="photo-box" id="box-left">
@@ -163,8 +163,8 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
               <div class="inner">
                 <img id="prev-left" class="photo-preview">
                 <div class="photo-upload-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-                <div class="label">Sisi Kiri</div>
-                <div class="sub">Foto dari sisi kiri</div>
+                <div class="label">{{ __('Sisi Kiri') }}</div>
+                <div class="sub">{{ __('Foto dari sisi kiri') }}</div>
               </div>
             </div>
             <div class="photo-box" id="box-right">
@@ -173,22 +173,22 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
               <div class="inner">
                 <img id="prev-right" class="photo-preview">
                 <div class="photo-upload-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-                <div class="label">Sisi Kanan</div>
-                <div class="sub">Foto dari sisi kanan</div>
+                <div class="label">{{ __('Sisi Kanan') }}</div>
+                <div class="sub">{{ __('Foto dari sisi kanan') }}</div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Keluhan / Catatan</label>
+          <label>{{ __('Keluhan / Catatan') }}</label>
           <textarea name="keluhan" class="form-control" rows="3"
-                    placeholder="Isi jika ada kerusakan, masalah, atau catatan penting..." style="resize:vertical">{{ old('keluhan') }}</textarea>
+                    placeholder="{{ __('Isi jika ada kerusakan, masalah, atau catatan penting...') }}" style="resize:vertical">{{ old('keluhan') }}</textarea>
         </div>
 
         <button type="submit" class="btn btn-checkout" id="btn-checkout">
           <div class="spinner" id="sp-checkout"></div>
-          <span id="txt-checkout">📤 Check Out Sekarang</span>
+          <span id="txt-checkout">{{ __('📤 Check Out Sekarang') }}</span>
         </button>
       </form>
     </div>
@@ -198,7 +198,7 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
   {{-- ══ CHECKIN FORM ══ --}}
   <div class="card">
     <div class="card-header">
-      Check In Kendaraan
+      {{ __('Check In Kendaraan') }}
     </div>
     <div class="card-body">
       <form method="POST" action="{{ route('ga.checkin', $vehicle) }}" id="form-checkin">
@@ -210,19 +210,19 @@ label{display:block;font-weight:600;font-size:13px;color:#374151;margin-bottom:5
         @endif
 
         <div class="form-group">
-          <label>Nama Peminjam *</label>
+          <label>{{ __('Nama Peminjam *') }}</label>
           <input type="text" name="driver_name" class="form-control"
-                 placeholder="Nama lengkap" required value="{{ old('driver_name') }}">
+                 placeholder="{{ __('Nama lengkap') }}" required value="{{ old('driver_name') }}">
         </div>
         <div class="form-group">
-          <label>Tujuan *</label>
+          <label>{{ __('Tujuan *') }}</label>
           <input type="text" name="destination" class="form-control"
-                 placeholder="Contoh: Kantor Klien, Jl. Sudirman No.1" required value="{{ old('destination') }}">
+                 placeholder="{{ __('Contoh: Kantor Klien, Jl. Sudirman No.1') }}" required value="{{ old('destination') }}">
         </div>
 
         <button type="submit" class="btn btn-checkin" id="btn-checkin">
           <div class="spinner" id="sp-checkin"></div>
-          <span id="txt-checkin">📥 Check In Sekarang</span>
+          <span id="txt-checkin">{{ __('📥 Check In Sekarang') }}</span>
         </button>
       </form>
     </div>

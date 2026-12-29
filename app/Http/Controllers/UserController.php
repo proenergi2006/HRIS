@@ -68,7 +68,7 @@ class UserController extends Controller implements HasMiddleware
         }
 
         return redirect()->route('user.index')
-            ->with('status', 'User berhasil ditambahkan.');
+            ->with('status', __('User berhasil ditambahkan.'));
     }
 
     public function update(Request $request, User $user)
@@ -100,19 +100,19 @@ class UserController extends Controller implements HasMiddleware
         }
 
         return redirect()->route('user.index')
-            ->with('status', 'User berhasil diperbarui.');
+            ->with('status', __('User berhasil diperbarui.'));
     }
 
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
-            return abort(403, 'Tidak dapat menghapus akun sendiri.');
+            return abort(403, __('Tidak dapat menghapus akun sendiri.'));
         }
 
         $user->delete();
 
         return redirect()->route('user.index')
-            ->with('status', 'User berhasil dihapus.');
+            ->with('status', __('User berhasil dihapus.'));
     }
 
     /**

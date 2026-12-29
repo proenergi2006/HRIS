@@ -8,8 +8,8 @@
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">Role & Hak Akses</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('Role & Hak Akses') }}</a></li>
                 <li class="breadcrumb-item active">{{ $role->id ? 'Edit' : 'Baru' }}</li>
             </ol>
         </nav>
@@ -23,29 +23,29 @@
             @csrf
 
             <div class="form-group col-12 col-md-4 px-0">
-                <label for="name">Nama Role <span class="text-danger">*</span></label>
+                <label for="name">{{ __('Nama Role') }} <span class="text-danger">*</span></label>
                 <input type="text" id="name" name="name"
                        class="form-control @error('name') is-invalid @enderror"
                        value="{{ old('name', $role->name) }}"
-                       placeholder="mis. hr_admin_pfr" required>
+                       placeholder="{{ __('mis. hr_admin_pfr') }}" required>
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                <small class="text-muted">Huruf kecil, angka, strip/underscore — tanpa spasi.</small>
+                <small class="text-muted">{{ __('Huruf kecil, angka, strip/underscore — tanpa spasi.') }}</small>
             </div>
 
             <hr>
-            <div class="font-weight-bold mb-2">Hak Akses per Modul</div>
-            <p class="small text-muted">Centang aksi yang boleh dilakukan role ini pada tiap modul.</p>
+            <div class="font-weight-bold mb-2">{{ __('Hak Akses per Modul') }}</div>
+            <p class="small text-muted">{{ __('Centang aksi yang boleh dilakukan role ini pada tiap modul.') }}</p>
 
             <div class="table-responsive">
                 <table class="table table-sm table-bordered mb-0">
                     <thead class="thead-light">
                         <tr>
-                            <th style="min-width:220px">Modul</th>
-                            <th class="text-center">Lihat</th>
-                            <th class="text-center">Tambah</th>
-                            <th class="text-center">Ubah</th>
-                            <th class="text-center">Hapus</th>
-                            <th class="text-center">Approve</th>
+                            <th style="min-width:220px">{{ __('Modul') }}</th>
+                            <th class="text-center">{{ __('Lihat') }}</th>
+                            <th class="text-center">{{ __('Tambah') }}</th>
+                            <th class="text-center">{{ __('Ubah') }}</th>
+                            <th class="text-center">{{ __('Hapus') }}</th>
+                            <th class="text-center">{{ __('Approve') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -70,7 +70,7 @@
             </div>
 
             <div class="d-flex justify-content-between mt-3">
-                <a href="{{ route('admin.roles.index') }}" class="btn btn-secondary">Kembali</a>
+                <a href="{{ route('admin.roles.index') }}" class="btn btn-secondary">{{ __('Kembali') }}</a>
                 <button type="submit" class="btn btn-primary">
                     {{ $role->id ? 'Simpan Perubahan' : 'Buat Role' }}
                 </button>

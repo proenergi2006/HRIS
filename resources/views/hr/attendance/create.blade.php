@@ -1,20 +1,20 @@
 @extends('layouts.grain')
-@section('title', 'Input Absensi Harian')
+@section('title', __('Input Absensi Harian'))
 
 @section('content')
 @include('components.notification')
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('hr.attendance.index', ['company_id' => $companyId]) }}">Rekap Absensi</a></li>
-    <li class="breadcrumb-item active">Input</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hr.attendance.index', ['company_id' => $companyId]) }}">{{ __('Rekap Absensi') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Input') }}</li>
   </ol>
 </nav>
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
   <div>
-    <div class="h3 mb-0">Input Absensi Harian</div>
+    <div class="h3 mb-0">{{ __('Input Absensi Harian') }}</div>
   </div>
 </div>
 
@@ -22,7 +22,7 @@
   <div class="card-body">
     <form method="GET" class="form-row align-items-end mb-0" id="filterForm">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Perusahaan</label>
+        <label class="small font-weight-bold">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
           @foreach($companies as $c)
             <option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
@@ -30,7 +30,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <label class="small font-weight-bold">Tanggal</label>
+        <label class="small font-weight-bold">{{ __('Tanggal') }}</label>
         <input type="date" name="date" class="form-control form-control-sm"
                value="{{ request('date', now()->format('Y-m-d')) }}"
                onchange="this.form.submit()">
@@ -40,7 +40,7 @@
 </div>
 
 @if($employees->isEmpty())
-  <div class="alert alert-warning">Belum ada karyawan aktif untuk perusahaan ini.</div>
+  <div class="alert alert-warning">{{ __('Belum ada karyawan aktif untuk perusahaan ini.') }}</div>
 @else
 <form method="POST" action="{{ route('hr.attendance.bulk') }}">
   @csrf
@@ -56,12 +56,12 @@
         <table class="table table-sm mb-0">
           <thead class="thead-light">
             <tr>
-              <th style="width:200px">Nama</th>
-              <th style="width:160px">Status</th>
-              <th style="width:100px">Jam Masuk</th>
-              <th style="width:100px">Jam Keluar</th>
-              <th style="width:80px">Terlambat</th>
-              <th>Keterangan</th>
+              <th style="width:200px">{{ __('Nama') }}</th>
+              <th style="width:160px">{{ __('Status') }}</th>
+              <th style="width:100px">{{ __('Jam Masuk') }}</th>
+              <th style="width:100px">{{ __('Jam Keluar') }}</th>
+              <th style="width:80px">{{ __('Terlambat') }}</th>
+              <th>{{ __('Keterangan') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -93,7 +93,7 @@
               </td>
               <td>
                 <input type="text" name="attendance[{{ $i }}][notes]"
-                       class="form-control form-control-sm" placeholder="Opsional">
+                       class="form-control form-control-sm" placeholder="{{ __('Opsional') }}">
               </td>
             </tr>
             @endforeach
@@ -103,7 +103,7 @@
     </div>
     <div class="card-footer d-flex justify-content-between align-items-center">
       <small class="text-muted">{{ $employees->count() }} karyawan</small>
-      <button type="submit" class="btn btn-primary">Simpan Absensi</button>
+      <button type="submit" class="btn btn-primary">{{ __('Simpan Absensi') }}</button>
     </div>
   </div>
 </form>

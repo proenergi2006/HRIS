@@ -7,19 +7,19 @@
 @php $L = \App\Models\Competency\Competency::$levelLabels; @endphp
 
 <div class="mb-3">
-  <a href="{{ route('competency.assessments.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali ke daftar penilaian</a>
+  <a href="{{ route('competency.assessments.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali ke daftar penilaian') }}</a>
 </div>
 
 <div class="card mb-3">
   <div class="card-body">
-    <div class="h3 mb-1">Penilaian Kompetensi</div>
+    <div class="h3 mb-1">{{ __('Penilaian Kompetensi') }}</div>
     <div class="text-muted">
       <strong>{{ $employee->name }}</strong>
       @if($employee->position) &nbsp;·&nbsp; {{ $employee->position->name }} @endif
       @if($employee->department) &nbsp;·&nbsp; {{ $employee->department->name }} @endif
     </div>
     <div class="text-muted small mt-1">
-      Kolom <strong>Wajib</strong> diambil dari profil kompetensi jabatan. Kosongkan level = hapus penilaian.
+      {{ __('Kolom') }} <strong>{{ __('Wajib') }}</strong> {{ __('diambil dari profil kompetensi jabatan. Kosongkan level = hapus penilaian.') }}
     </div>
   </div>
 </div>
@@ -27,12 +27,12 @@
 <form method="POST" action="{{ route('competency.assessments.upsert', $employee) }}">
   @csrf
   <div class="card">
-    <div class="card-header font-weight-bold">Kompetensi</div>
+    <div class="card-header font-weight-bold">{{ __('Kompetensi') }}</div>
     <div class="card-body">
       <div class="table-responsive mb-3">
         <table class="table table-sm table-bordered mb-0" id="comp-table">
           <thead class="thead-light">
-            <tr><th>Kompetensi</th><th style="width:120px">Kategori</th><th style="width:80px" class="text-center">Wajib</th><th style="width:170px">Level Aktual</th><th style="width:70px" class="text-center">Gap</th><th>Catatan</th></tr>
+            <tr><th>{{ __('Kompetensi') }}</th><th style="width:120px">{{ __('Kategori') }}</th><th style="width:80px" class="text-center">{{ __('Wajib') }}</th><th style="width:170px">{{ __('Level Aktual') }}</th><th style="width:70px" class="text-center">{{ __('Gap') }}</th><th>{{ __('Catatan') }}</th></tr>
           </thead>
           <tbody id="comp-body">
           @forelse($rows as $r)
@@ -51,7 +51,7 @@
               <td><input type="text" name="notes[{{ $cid }}]" class="form-control form-control-sm" maxlength="255"></td>
             </tr>
           @empty
-            <tr id="empty-row"><td colspan="6" class="text-center text-muted py-3">Jabatan karyawan ini belum punya profil kompetensi. Tambahkan kompetensi lain di bawah.</td></tr>
+            <tr id="empty-row"><td colspan="6" class="text-center text-muted py-3">{{ __('Jabatan karyawan ini belum punya profil kompetensi. Tambahkan kompetensi lain di bawah.') }}</td></tr>
           @endforelse
           </tbody>
         </table>
@@ -60,23 +60,23 @@
       @if($others->isNotEmpty())
       <div class="form-row align-items-end">
         <div class="form-group col-md-5 mb-2">
-          <label class="small font-weight-bold mb-1">Tambah kompetensi lain</label>
+          <label class="small font-weight-bold mb-1">{{ __('Tambah kompetensi lain') }}</label>
           <select id="add-comp-select" class="form-control form-control-sm">
-            <option value="">-- Pilih kompetensi --</option>
+            <option value="">{{ __('-- Pilih kompetensi --') }}</option>
             @foreach($others as $o)
               <option value="{{ $o->id }}" data-name="{{ $o->name }}" data-category="{{ $o->category }}">{{ $o->category ? '['.$o->category.'] ' : '' }}{{ $o->name }}</option>
             @endforeach
           </select>
         </div>
         <div class="form-group col-md-2 mb-2">
-          <button type="button" class="btn btn-sm btn-outline-primary btn-block" id="add-comp-btn"><i class="gd-plus mr-1"></i> Tambah Baris</button>
+          <button type="button" class="btn btn-sm btn-outline-primary btn-block" id="add-comp-btn"><i class="gd-plus mr-1"></i> {{ __('Tambah Baris') }}</button>
         </div>
       </div>
       @endif
 
       <div class="d-flex justify-content-between mt-3">
-        <a href="{{ route('competency.assessments.index') }}" class="btn btn-secondary">Batal</a>
-        <button type="submit" class="btn btn-primary"><i class="gd-check mr-1"></i> Simpan Penilaian</button>
+        <a href="{{ route('competency.assessments.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
+        <button type="submit" class="btn btn-primary"><i class="gd-check mr-1"></i> {{ __('Simpan Penilaian') }}</button>
       </div>
     </div>
   </div>

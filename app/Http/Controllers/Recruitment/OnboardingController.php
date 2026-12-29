@@ -32,14 +32,14 @@ class OnboardingController extends Controller
     {
         OnboardingChecklistItem::create($this->validated($request));
 
-        return back()->with('status', 'Item checklist ditambahkan.');
+        return back()->with('status', __('Item checklist ditambahkan.'));
     }
 
     public function updateTemplate(Request $request, OnboardingChecklistItem $item)
     {
         $item->update($this->validated($request, $item));
 
-        return back()->with('status', 'Item checklist diperbarui.');
+        return back()->with('status', __('Item checklist diperbarui.'));
     }
 
     public function destroyTemplate(OnboardingChecklistItem $item)
@@ -49,7 +49,7 @@ class OnboardingController extends Controller
         }
         $item->delete();
 
-        return back()->with('status', 'Item checklist dihapus.');
+        return back()->with('status', __('Item checklist dihapus.'));
     }
 
     /** Baca materi induction langsung di sistem — inline (PDF/video tampil di browser, bukan diunduh). */
@@ -102,11 +102,11 @@ class OnboardingController extends Controller
 
         if ($employee->onboardingTasks()->count() === 0) {
             return redirect()->route('recruitment.onboarding.templates')
-                ->with('warning', 'Belum ada item checklist onboarding yang aktif — buat dulu di Template Checklist.');
+                ->with('warning', __('Belum ada item checklist onboarding yang aktif — buat dulu di Template Checklist.'));
         }
 
         return redirect()->route('recruitment.onboarding.show', $employee)
-            ->with('status', 'Onboarding untuk ' . $employee->name . ' dimulai.');
+            ->with('status', __('Onboarding untuk :name dimulai.', ['name' => $employee->name]));
     }
 
     /** Materialisasi task onboarding dari template aktif (company_id null = global) untuk 1 karyawan. */
@@ -156,7 +156,7 @@ class OnboardingController extends Controller
             );
         }
 
-        return back()->with('status', $isDone ? 'Task ditandai selesai.' : 'Task dibatalkan.');
+        return back()->with('status', $isDone ? __('Task ditandai selesai.') : __('Task dibatalkan.'));
     }
 
     // ── Sisi karyawan (ESS) — "Onboarding Saya" ─────────────────────────────
@@ -164,7 +164,7 @@ class OnboardingController extends Controller
     public function mine()
     {
         $employee = auth()->user()?->employee;
-        abort_unless($employee, 404, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 404, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $tasks = $employee->onboardingTasks()->with('item')->get()->sortBy('item.sort_order');
 
@@ -176,7 +176,7 @@ class OnboardingController extends Controller
     {
         $employee = auth()->user()?->employee;
         abort_unless($employee && $task->employee_id === $employee->id, 403);
-        abort_unless($task->item->requires_acknowledgement, 422, 'Item ini tidak butuh konfirmasi.');
+        abort_unless($task->item->requires_acknowledgement, 422, __('Item ini tidak butuh konfirmasi.'));
 
         $request->validate(['agree' => 'accepted']);
 
@@ -188,7 +188,7 @@ class OnboardingController extends Controller
             'acknowledgement_note' => $request->string('note')->toString() ?: null,
         ]);
 
-        return back()->with('success', 'Terima kasih — "' . $task->item->label . '" ditandai sudah Anda pahami.');
+        return back()->with('success', __('Terima kasih — ":label" ditandai sudah Anda pahami.', ['label' => $task->item->label]));
     }
 
     private function validated(Request $request, ?OnboardingChecklistItem $item = null): array

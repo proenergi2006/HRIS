@@ -13,7 +13,7 @@ class ReferralController extends Controller
     public function index(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $openRequisitions = JobRequisition::where('status', 'approved')
             ->where('company_id', $employee->company_id)
@@ -30,7 +30,7 @@ class ReferralController extends Controller
     public function store(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'job_requisition_id' => 'required|exists:job_requisitions,id',
@@ -46,6 +46,6 @@ class ReferralController extends Controller
             'referred_by_employee_id'  => $employee->id,
         ]);
 
-        return back()->with('success', 'Referensi ' . $data['name'] . ' berhasil dikirim ke tim rekrutmen. Terima kasih!');
+        return back()->with('success', __('Referensi :name berhasil dikirim ke tim rekrutmen. Terima kasih!', ['name' => $data['name']]));
     }
 }

@@ -109,7 +109,7 @@ class EmployeeLetterController extends Controller
         }
 
         return redirect()->route('appraisal.employee-letters.show', $letter)
-            ->with('success', 'Surat berhasil diterbitkan.');
+            ->with('success', __('Surat berhasil diterbitkan.'));
     }
 
     public function show(EmployeeLetter $employeeLetter)
@@ -135,7 +135,7 @@ class EmployeeLetterController extends Controller
     {
         $employeeLetter->delete();
 
-        return redirect()->route('appraisal.employee-letters.index')->with('success', 'Surat dihapus.');
+        return redirect()->route('appraisal.employee-letters.index')->with('success', __('Surat dihapus.'));
     }
 
     private function merge(string $body, Employee $employee): string

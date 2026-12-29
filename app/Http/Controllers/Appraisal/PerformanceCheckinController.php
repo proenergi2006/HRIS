@@ -48,7 +48,7 @@ class PerformanceCheckinController extends Controller
 
         PerformanceCheckin::create($data);
 
-        return back()->with('success', 'Catatan 1-on-1 ditambahkan.');
+        return back()->with('success', __('Catatan 1-on-1 ditambahkan.'));
     }
 
     /** Karyawan menambah komentar sendiri ke check-in yang sudah ada. */
@@ -60,7 +60,7 @@ class PerformanceCheckinController extends Controller
         $request->validate(['employee_comment' => 'required|string|max:2000']);
         $checkin->update(['employee_comment' => $request->employee_comment]);
 
-        return back()->with('success', 'Komentar tersimpan.');
+        return back()->with('success', __('Komentar tersimpan.'));
     }
 
     public function destroy(PerformanceCheckin $checkin)
@@ -68,14 +68,14 @@ class PerformanceCheckinController extends Controller
         $employee = $checkin->employee; // ambil dulu (bukan cuma id) -> route() perlu model utk hashid, bukan int mentah
         $checkin->delete();
 
-        return redirect()->route('appraisal.checkins.show', $employee)->with('success', 'Catatan dihapus.');
+        return redirect()->route('appraisal.checkins.show', $employee)->with('success', __('Catatan dihapus.'));
     }
 
     /** ESS — karyawan lihat riwayat 1-on-1 miliknya sendiri. */
     public function mine(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 404, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 404, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $checkins = $employee->performanceCheckins()->with('createdBy')->orderByDesc('checkin_date')->get();
 

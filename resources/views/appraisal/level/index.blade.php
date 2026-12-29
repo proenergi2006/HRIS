@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-                @section('title', 'Level Jabatan')
+                @section('title', __('Level Jabatan'))
                 
                 @section('content')
                 @include('components.notification')
@@ -8,25 +8,25 @@
                 <div class="card-body">
                 <nav class="d-none d-md-block" aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Level Jabatan</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Level Jabatan') }}</li>
                 </ol>
                 </nav>
                 
                 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-                <div class="h3 mb-0">Level Jabatan</div>
-                <a href="{{ route('appraisal.levels.create') }}" class="btn btn-primary">Tambah Level</a>
+                <div class="h3 mb-0">{{ __('Level Jabatan') }}</div>
+                <a href="{{ route('appraisal.levels.create') }}" class="btn btn-primary">{{ __('Tambah Level') }}</a>
                 </div>
                 
                 <div class="table-responsive-xl">
                 <table id="dt-levels" class="table text-nowrap mb-0">
                 <thead>
                 <tr>
-                <th class="font-weight-semi-bold border-top-0 py-2">Urutan</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Nama Level</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Deskripsi</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Jml Karyawan</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Aksi</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Urutan') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Nama Level') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Deskripsi') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Jml Karyawan') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Aksi') }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -42,7 +42,7 @@
                 </a>
                 <a href="#" class="link-dark d-inline-block"
                 data-confirm="Hapus level &ldquo;{{ $level->name }}&rdquo;? Level yang sedang dipakai karyawan tidak bisa dihapus."
-                data-confirm-title="Hapus Level"
+                data-confirm-title="{{ __('Hapus Level') }}"
                 data-form="del-level-{{ $level->id }}">
                 <i class="gd-trash icon-text"></i>
                 </a>

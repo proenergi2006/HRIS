@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Isi Penilaian Kinerja')
+@section('title', __('Isi Penilaian Kinerja'))
 
 @section('content')
 @include('components.notification')
@@ -8,14 +8,14 @@
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('appraisal.appraisals.index') }}">Data Penilaian</a></li>
-                <li class="breadcrumb-item active">Isi Penilaian</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('appraisal.appraisals.index') }}">{{ __('Data Penilaian') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Isi Penilaian') }}</li>
             </ol>
         </nav>
 
         <div class="mb-3 mb-md-4">
-            <div class="h3 mb-1">Penilaian Kinerja Karyawan</div>
+            <div class="h3 mb-1">{{ __('Penilaian Kinerja Karyawan') }}</div>
             <div class="text-muted">
                 <strong>{{ $appraisal->employee->name }}</strong>
                 &nbsp;·&nbsp; {{ $appraisal->employee->position?->name }}
@@ -24,9 +24,9 @@
                 @endif
             </div>
             <div class="text-muted small">
-                Periode: <strong>{{ $appraisal->period->name }}</strong>
+                {{ __('Periode:') }} <strong>{{ $appraisal->period->name }}</strong>
                 @if($appraisal->template) &nbsp;·&nbsp; Template: {{ $appraisal->template->name }} @endif
-                &nbsp;·&nbsp; <span class="badge badge-secondary">Draft</span>
+                {!! __('&nbsp;·&nbsp;') !!} <span class="badge badge-secondary">{{ __('Draft') }}</span>
             </div>
         </div>
 
@@ -34,8 +34,8 @@
             @csrf @method('PUT')
 
             <p class="text-muted small">
-                Tiap KPI/objective punya bobot (%) — total bobot semua baris harus <strong>100%</strong>
-                sebelum penilaian bisa disubmit. Skor per baris = bobot% × capaian%.
+                {{ __('Tiap KPI/objective punya bobot (%) — total bobot semua baris harus') }} <strong>100%</strong>
+                {{ __('sebelum penilaian bisa disubmit. Skor per baris = bobot% × capaian%.') }}
             </p>
 
             <div class="table-responsive mb-2">
@@ -43,13 +43,13 @@
                     <thead class="thead-light">
                         <tr>
                             <th style="width:32px">#</th>
-                            <th style="min-width:160px">KPI / Objective</th>
-                            <th style="width:130px">Kategori</th>
-                            <th style="width:70px">Bobot %</th>
-                            <th style="min-width:150px">Target</th>
-                            <th style="min-width:150px">Realisasi</th>
-                            <th style="width:90px">Capaian %</th>
-                            <th style="width:80px">Skor</th>
+                            <th style="min-width:160px">{{ __('KPI / Objective') }}</th>
+                            <th style="width:130px">{{ __('Kategori') }}</th>
+                            <th style="width:70px">{{ __('Bobot %') }}</th>
+                            <th style="min-width:150px">{{ __('Target') }}</th>
+                            <th style="min-width:150px">{{ __('Realisasi') }}</th>
+                            <th style="width:90px">{{ __('Capaian %') }}</th>
+                            <th style="width:80px">{{ __('Skor') }}</th>
                             <th style="width:40px"></th>
                         </tr>
                     </thead>
@@ -59,7 +59,7 @@
                             <td class="align-middle text-center text-muted row-num">{{ $i + 1 }}</td>
                             <input type="hidden" name="objectives[{{ $i }}][id]" value="{{ $obj->id }}">
                             <td><input type="text" name="objectives[{{ $i }}][title]" class="form-control form-control-sm" value="{{ $obj->title }}" required></td>
-                            <td><input type="text" name="objectives[{{ $i }}][category]" class="form-control form-control-sm" value="{{ $obj->category }}" placeholder="mis. Financial"></td>
+                            <td><input type="text" name="objectives[{{ $i }}][category]" class="form-control form-control-sm" value="{{ $obj->category }}" placeholder="{{ __('mis. Financial') }}"></td>
                             <td><input type="number" name="objectives[{{ $i }}][weight_pct]" class="form-control form-control-sm text-center weight-input" value="{{ $obj->weight_pct }}" min="0" max="100"></td>
                             <td><input type="text" name="objectives[{{ $i }}][target]" class="form-control form-control-sm" value="{{ $obj->target }}"></td>
                             <td><input type="text" name="objectives[{{ $i }}][actual]" class="form-control form-control-sm" value="{{ $obj->actual }}"></td>
@@ -74,7 +74,7 @@
                     </tbody>
                     <tfoot class="thead-light">
                         <tr>
-                            <td colspan="3" class="text-right font-weight-bold py-2">Total Bobot</td>
+                            <td colspan="3" class="text-right font-weight-bold py-2">{{ __('Total Bobot') }}</td>
                             <td class="text-center font-weight-bold py-2" id="total-weight">
                                 {{ $appraisal->objectives->sum('weight_pct') }}
                             </td>
@@ -85,42 +85,42 @@
                             <td></td>
                         </tr>
                         <tr>
-                            <td colspan="8" class="text-right font-weight-bold py-2">Grade <span id="grade-display" class="ml-2 badge badge-info">{{ $appraisal->grade ?? '-' }}</span></td>
+                            <td colspan="8" class="text-right font-weight-bold py-2">{{ __('Grade') }} <span id="grade-display" class="ml-2 badge badge-info">{{ $appraisal->grade ?? '-' }}</span></td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
             <button type="button" class="btn btn-sm btn-outline-primary mb-4" id="add-objective-btn">
-                <i class="gd-plus mr-1"></i> Tambah KPI
+                <i class="gd-plus mr-1"></i> {{ __('Tambah KPI') }}
             </button>
 
             <div class="card card-frame mb-3">
                 <div class="card-body">
-                    <h6 class="font-weight-bold mb-3">Catatan Kualitatif</h6>
+                    <h6 class="font-weight-bold mb-3">{{ __('Catatan Kualitatif') }}</h6>
                     <div class="form-group">
-                        <label for="strengths">Kekuatan / Strength Point</label>
+                        <label for="strengths">{{ __('Kekuatan / Strength Point') }}</label>
                         <textarea id="strengths" name="strengths" rows="2" class="form-control"
-                                  placeholder="Uraikan kelebihan dan potensi karyawan...">{{ old('strengths', $appraisal->strengths) }}</textarea>
+                                  placeholder="{{ __('Uraikan kelebihan dan potensi karyawan...') }}">{{ old('strengths', $appraisal->strengths) }}</textarea>
                     </div>
                     <div class="form-group mb-0">
-                        <label for="development_notes">Area Pengembangan</label>
+                        <label for="development_notes">{{ __('Area Pengembangan') }}</label>
                         <textarea id="development_notes" name="development_notes" rows="2" class="form-control"
-                                  placeholder="Area yang memerlukan pengembangan lebih lanjut...">{{ old('development_notes', $appraisal->development_notes) }}</textarea>
+                                  placeholder="{{ __('Area yang memerlukan pengembangan lebih lanjut...') }}">{{ old('development_notes', $appraisal->development_notes) }}</textarea>
                     </div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="notes">Catatan Evaluator</label>
+                <label for="notes">{{ __('Catatan Evaluator') }}</label>
                 <textarea id="notes" name="notes" rows="2" class="form-control"
-                          placeholder="Catatan tambahan...">{{ old('notes', $appraisal->notes) }}</textarea>
+                          placeholder="{{ __('Catatan tambahan...') }}">{{ old('notes', $appraisal->notes) }}</textarea>
             </div>
 
             <div class="d-flex justify-content-between mt-3">
-                <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-secondary">Kembali</a>
+                <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-secondary">{{ __('Kembali') }}</a>
                 <button type="submit" class="btn btn-primary">
-                    <i class="gd-check mr-1"></i> Simpan Draft
+                    <i class="gd-check mr-1"></i> {{ __('Simpan Draft') }}
                 </button>
             </div>
         </form>

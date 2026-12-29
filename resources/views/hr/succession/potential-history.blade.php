@@ -9,8 +9,8 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('succession.nine-box') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali ke Grid 9-Kotak</a></div>
-<div class="h3 mb-3">Riwayat Penilaian Potensi — {{ $employee->name }}</div>
+<div class="mb-3"><a href="{{ route('succession.nine-box') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali ke Grid 9-Kotak') }}</a></div>
+<div class="h3 mb-3">{{ __('Riwayat Penilaian Potensi — :name', ['name' => $employee->name]) }}</div>
 
 <div class="card">
   <div class="card-body p-0">
@@ -25,7 +25,7 @@
         @if($h->notes)<div class="small mt-2">{{ $h->notes }}</div>@endif
       </div>
     @empty
-      <div class="text-muted small p-4 text-center">Belum ada riwayat penilaian.</div>
+      <div class="text-muted small p-4 text-center">{{ __('Belum ada riwayat penilaian.') }}</div>
     @endforelse
   </div>
 </div>

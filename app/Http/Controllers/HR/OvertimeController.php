@@ -73,6 +73,6 @@ class OvertimeController extends Controller
             'company_id' => $data['company_id'],
             'month' => date('n', strtotime($data['date'])),
             'year'  => date('Y', strtotime($data['date'])),
-        ])->with('success', 'Data lembur ' . date('d/m/Y', strtotime($data['date'])) . ' berhasil disimpan.');
+        ])->with('success', __('Data lembur :date berhasil disimpan.', ['date' => date('d/m/Y', strtotime($data['date']))]));
     }
 }

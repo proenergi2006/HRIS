@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Riwayat Perubahan Organisasi')
+@section('title', __('Riwayat Perubahan Organisasi'))
 
 @section('content')
 @include('components.notification')
@@ -8,26 +8,26 @@
   <div class="card-body">
     <nav class="d-none d-md-block" aria-label="breadcrumb">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-        <li class="breadcrumb-item">Struktur Organisasi</li>
-        <li class="breadcrumb-item active">Riwayat Perubahan</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+        <li class="breadcrumb-item">{{ __('Struktur Organisasi') }}</li>
+        <li class="breadcrumb-item active">{{ __('Riwayat Perubahan') }}</li>
       </ol>
     </nav>
 
-    <div class="h3 mb-4">Riwayat Perubahan Struktur Organisasi</div>
+    <div class="h3 mb-4">{{ __('Riwayat Perubahan Struktur Organisasi') }}</div>
 
     <form method="GET" class="form-row align-items-end mb-4">
       <div class="form-group col-md-2 mb-2">
-        <label class="small text-muted mb-1">Jenis Unit</label>
+        <label class="small text-muted mb-1">{{ __('Jenis Unit') }}</label>
         <select name="unit_type" class="form-control">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach(['branch' => 'Cabang', 'division' => 'Divisi', 'department' => 'Departemen', 'section' => 'Section', 'position' => 'Jabatan'] as $k => $v)
             <option value="{{ $k }}" @selected(request('unit_type') === $k)>{{ $v }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-2">
-        <label class="small text-muted mb-1">Efektif dari</label>
+        <label class="small text-muted mb-1">{{ __('Efektif dari') }}</label>
         <input type="date" name="from" value="{{ request('from') }}" class="form-control">
       </div>
       <div class="form-group col-md-2 mb-2">
@@ -35,7 +35,7 @@
         <input type="date" name="to" value="{{ request('to') }}" class="form-control">
       </div>
       <div class="form-group col-auto mb-2">
-        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        <button type="submit" class="btn btn-outline-secondary">{{ __('Filter') }}</button>
       </div>
     </form>
 
@@ -43,12 +43,12 @@
       <table class="table table-sm mb-0">
         <thead class="thead-light">
           <tr>
-            <th style="width:110px">Efektif</th>
-            <th style="width:110px">Jenis</th>
-            <th>Unit</th>
-            <th style="width:110px">Aksi</th>
-            <th>Perubahan</th>
-            <th style="width:150px">Oleh</th>
+            <th style="width:110px">{{ __('Efektif') }}</th>
+            <th style="width:110px">{{ __('Jenis') }}</th>
+            <th>{{ __('Unit') }}</th>
+            <th style="width:110px">{{ __('Aksi') }}</th>
+            <th>{{ __('Perubahan') }}</th>
+            <th style="width:150px">{{ __('Oleh') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -70,7 +70,7 @@
             <td class="align-middle small">{{ $log->changedBy?->name ?? 'Sistem' }}<br><span class="text-muted">{{ $log->created_at?->format('d/m/Y H:i') }}</span></td>
           </tr>
         @empty
-          <tr><td colspan="6" class="text-muted small py-3">Belum ada riwayat perubahan.</td></tr>
+          <tr><td colspan="6" class="text-muted small py-3">{{ __('Belum ada riwayat perubahan.') }}</td></tr>
         @endforelse
         </tbody>
       </table>

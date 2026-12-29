@@ -1,10 +1,10 @@
 @extends('layouts.grain')
-@section('title', 'Detail Bonus / Insentif')
+@section('title', __('Detail Bonus / Insentif'))
 
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('hr.bonus.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('hr.bonus.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
   <div>
@@ -18,11 +18,11 @@
     @if(!$period->isClosed())
       <form method="POST" action="{{ route('hr.bonus.generate', $period) }}">
         @csrf
-        <button class="btn btn-outline-primary btn-sm"><i class="gd-reload mr-1"></i> Siapkan Daftar Karyawan</button>
+        <button class="btn btn-outline-primary btn-sm"><i class="gd-reload mr-1"></i> {{ __('Siapkan Daftar Karyawan') }}</button>
       </form>
-      <form method="POST" action="{{ route('hr.bonus.close', $period) }}" onsubmit="return confirm('Tutup periode ini? Tidak bisa diubah setelah ditutup.')">
+      <form method="POST" action="{{ route('hr.bonus.close', $period) }}" onsubmit="return confirm('{{ __('Tutup periode ini? Tidak bisa diubah setelah ditutup.') }}')">
         @csrf
-        <button class="btn btn-success btn-sm"><i class="gd-check mr-1"></i> Tutup</button>
+        <button class="btn btn-success btn-sm"><i class="gd-check mr-1"></i> {{ __('Tutup') }}</button>
       </form>
     @else
       <span class="badge badge-success align-self-center">Ditutup {{ $period->closed_at?->format('d/m/Y H:i') }}</span>
@@ -35,11 +35,11 @@
   <div class="card">
     <div class="card-body">
       @if($employees->isEmpty())
-        <p class="text-muted small mb-0">Tidak ada karyawan aktif.</p>
+        <p class="text-muted small mb-0">{{ __('Tidak ada karyawan aktif.') }}</p>
       @else
         <div class="table-responsive">
           <table class="table table-sm mb-0">
-            <thead class="thead-light"><tr><th>Karyawan</th><th class="text-right" style="width:200px">Bruto (Rp)</th><th class="text-right">PPh21</th><th class="text-right">Netto</th><th></th></tr></thead>
+            <thead class="thead-light"><tr><th>{{ __('Karyawan') }}</th><th class="text-right" style="width:200px">{{ __('Bruto (Rp)') }}</th><th class="text-right">{{ __('PPh21') }}</th><th class="text-right">{{ __('Netto') }}</th><th></th></tr></thead>
             <tbody>
             @foreach($employees as $emp)
               @php $pay = $payments->get($emp->id); @endphp
@@ -58,7 +58,7 @@
           </table>
         </div>
         @unless($period->isClosed())
-          <div class="text-right mt-3"><button class="btn btn-primary btn-sm">Simpan Nominal &amp; Hitung Pajak</button></div>
+          <div class="text-right mt-3"><button class="btn btn-primary btn-sm">{!! __('Simpan Nominal &amp; Hitung Pajak') !!}</button></div>
         @endunless
       @endif
     </div>

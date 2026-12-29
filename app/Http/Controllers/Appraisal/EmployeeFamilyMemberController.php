@@ -24,7 +24,7 @@ class EmployeeFamilyMemberController extends Controller
         $employee->familyMembers()->create($data);
 
         return redirect()->route('appraisal.employees.edit', $employee)
-            ->with('success', 'Anggota keluarga berhasil ditambahkan.');
+            ->with('success', __('Anggota keluarga berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Employee $employee, EmployeeFamilyMember $familyMember)
@@ -44,7 +44,7 @@ class EmployeeFamilyMemberController extends Controller
         $familyMember->update($data);
 
         return redirect()->route('appraisal.employees.edit', $employee)
-            ->with('success', 'Anggota keluarga berhasil diperbarui.');
+            ->with('success', __('Anggota keluarga berhasil diperbarui.'));
     }
 
     /**
@@ -67,7 +67,7 @@ class EmployeeFamilyMemberController extends Controller
         if ($count >= $max) {
             $label = EmployeeFamilyMember::$relationLabels[$relation] ?? $relation;
 
-            return "Maksimal {$max} \"{$label}\" per karyawan sudah tercapai.";
+            return __('Maksimal :max ":label" per karyawan sudah tercapai.', ['max' => $max, 'label' => __($label)]);
         }
 
         return null;
@@ -80,6 +80,6 @@ class EmployeeFamilyMemberController extends Controller
         $familyMember->delete();
 
         return redirect()->route('appraisal.employees.edit', $employee)
-            ->with('success', 'Anggota keluarga berhasil dihapus.');
+            ->with('success', __('Anggota keluarga berhasil dihapus.'));
     }
 }

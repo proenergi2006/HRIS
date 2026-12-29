@@ -50,7 +50,7 @@ class PublicVaultController extends Controller
         VaultDocumentTransaction::create($data);
 
         return redirect()->route('ga.vault.success', [$vault, $document])
-            ->with('success', 'Transaksi dokumen berhasil disimpan. Terima kasih!');
+            ->with('success', __('Transaksi dokumen berhasil disimpan. Terima kasih!'));
     }
 
     public function success(Vault $vault, VaultDocument $document)

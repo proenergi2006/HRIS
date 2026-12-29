@@ -7,13 +7,13 @@
 <div class="card mb-3 mb-md-4">
   <div class="card-body">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <div class="h3 mb-0">Pengajuan {{ $cfg['label'] }}</div>
-      <a href="{{ route('approval.hr-request.create', $kind) }}" class="btn btn-primary"><i class="gd-plus mr-1"></i>Buat Pengajuan</a>
+      <div class="h3 mb-0">{{ __('Pengajuan :label', ['label' => $cfg['label']]) }}</div>
+      <a href="{{ route('approval.hr-request.create', $kind) }}" class="btn btn-primary"><i class="gd-plus mr-1"></i>{{ __('Buat Pengajuan') }}</a>
     </div>
 
     <div class="table-responsive">
       <table class="table table-sm">
-        <thead class="thead-light"><tr><th>Karyawan</th><th>Ringkasan</th><th>Status</th><th>Persetujuan</th><th style="width:120px"></th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Karyawan') }}</th><th>{{ __('Ringkasan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Persetujuan') }}</th><th style="width:120px"></th></tr></thead>
         <tbody>
         @forelse($requests as $r)
           <tr>
@@ -27,14 +27,14 @@
               @else — @endif
             </td>
             <td class="align-middle">
-              <a href="{{ route('approval.hr-request.show', [$kind, $r->id]) }}" class="btn btn-xs btn-outline-secondary">Detail</a>
+              <a href="{{ route('approval.hr-request.show', [$kind, $r->id]) }}" class="btn btn-xs btn-outline-secondary">{{ __('Detail') }}</a>
               @if($r->status === 'draft')
-                <a href="{{ route('approval.hr-request.edit', [$kind, $r->id]) }}" class="btn btn-xs btn-outline-warning">Edit</a>
+                <a href="{{ route('approval.hr-request.edit', [$kind, $r->id]) }}" class="btn btn-xs btn-outline-warning">{{ __('Edit') }}</a>
               @endif
             </td>
           </tr>
         @empty
-          <tr><td colspan="5" class="text-muted small py-3">Belum ada pengajuan.</td></tr>
+          <tr><td colspan="5" class="text-muted small py-3">{{ __('Belum ada pengajuan.') }}</td></tr>
         @endforelse
         </tbody>
       </table>

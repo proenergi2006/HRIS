@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laporan Terkirim — PT. Pro Energi</title>
+    <title>{{ __('Laporan Terkirim — PT. Pro Energi') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/propeople-fonts.css') }}" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -32,7 +32,7 @@
         }
 
         .hero {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            background: var(--navy);
             padding: 36px 20px 88px;
             text-align: center;
         }
@@ -56,7 +56,7 @@
 
         /* animated checkmark */
         .success-top {
-            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            background: #dcfce7;
             padding: 48px 32px 36px;
             position: relative;
         }
@@ -154,8 +154,8 @@
 <body>
 
 <div class="hero">
-    <h1>Saluran Pengaduan & Pelaporan</h1>
-    <p>PT. Pro Energi &mdash; Whistleblower System</p>
+    <h1>{{ __('Saluran Pengaduan & Pelaporan') }}</h1>
+    <p>{!! __('PT. Pro Energi &mdash; Whistleblower System') !!}</p>
 </div>
 
 <div class="card-wrap">
@@ -164,45 +164,45 @@
             <div class="check-circle">
                 <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
             </div>
-            <h2>Laporan Berhasil Dikirim!</h2>
-            <p>Terima kasih. Laporan Anda telah kami terima dan akan segera ditindaklanjuti secara profesional dan rahasia.</p>
+            <h2>{{ __('Laporan Berhasil Dikirim!') }}</h2>
+            <p>{{ __('Terima kasih. Laporan Anda telah kami terima dan akan segera ditindaklanjuti secara profesional dan rahasia.') }}</p>
         </div>
 
         <div class="card-body">
-            <div class="ticket-label">Nomor Tiket Laporan Anda</div>
+            <div class="ticket-label">{{ __('Nomor Tiket Laporan Anda') }}</div>
             <div class="ticket-box">
                 <div class="ticket-number">{{ $ticket }}</div>
             </div>
-            <div class="ticket-hint">Simpan nomor ini untuk keperluan tindak lanjut.</div>
+            <div class="ticket-hint">{{ __('Simpan nomor ini untuk keperluan tindak lanjut.') }}</div>
 
             <div class="steps">
-                <div class="steps-title">Proses Selanjutnya</div>
+                <div class="steps-title">{{ __('Proses Selanjutnya') }}</div>
                 <div class="step-item">
                     <div class="step-num">1</div>
                     <div class="step-text">
-                        <strong>Verifikasi Laporan</strong>
-                        Tim HRD akan memverifikasi kelengkapan laporan Anda.
+                        <strong>{{ __('Verifikasi Laporan') }}</strong>
+                        {{ __('Tim HRD akan memverifikasi kelengkapan laporan Anda.') }}
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-num">2</div>
                     <div class="step-text">
-                        <strong>Investigasi Internal</strong>
-                        Laporan ditindaklanjuti secara rahasia oleh tim yang berwenang.
+                        <strong>{{ __('Investigasi Internal') }}</strong>
+                        {{ __('Laporan ditindaklanjuti secara rahasia oleh tim yang berwenang.') }}
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-num">3</div>
                     <div class="step-text">
-                        <strong>Penyelesaian</strong>
-                        Tindakan korektif diambil sesuai kebijakan perusahaan.
+                        <strong>{{ __('Penyelesaian') }}</strong>
+                        {{ __('Tindakan korektif diambil sesuai kebijakan perusahaan.') }}
                     </div>
                 </div>
             </div>
 
             <a href="{{ route('whistleblower.form') }}" class="btn-new">
                 <svg viewBox="0 0 24 24"><path d="M19 13H13v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                Buat Laporan Baru
+                {{ __('Buat Laporan Baru') }}
             </a>
         </div>
     </div>
@@ -210,7 +210,7 @@
 
 <div class="page-footer">
     &copy; {{ date('Y') }} PT. Pro Energi &mdash; Whistleblower System<br>
-    Laporan diproses secara rahasia &bull; Keamanan data terjamin
+    {!! __('Laporan diproses secara rahasia &bull; Keamanan data terjamin') !!}
 </div>
 
 </body>

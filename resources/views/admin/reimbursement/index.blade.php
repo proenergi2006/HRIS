@@ -1,18 +1,18 @@
 @extends('layouts.grain')
-@section('title', 'Semua Pengajuan Reimbursement')
+@section('title', __('Semua Pengajuan Reimbursement'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
-  <div class="h3 mb-0">Semua Pengajuan Reimbursement</div>
+  <div class="h3 mb-0">{{ __('Semua Pengajuan Reimbursement') }}</div>
   <div class="d-flex" style="gap:.5rem">
     <a href="{{ route('laporan.export.reimb', array_filter(request()->only(['status','year','month']))) }}"
        class="btn btn-outline-success btn-sm">
-      <i class="gd-download mr-1"></i> Export Excel
+      <i class="gd-download mr-1"></i> {{ __('Export Excel') }}
     </a>
     <a href="{{ route('reimbursement.admin.balances') }}" class="btn btn-outline-primary btn-sm">
-      <i class="gd-wallet mr-1"></i> Kelola Saldo
+      <i class="gd-wallet mr-1"></i> {{ __('Kelola Saldo') }}
     </a>
   </div>
 </div>
@@ -22,40 +22,40 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Karyawan</label>
+        <label class="small font-weight-bold">{{ __('Karyawan') }}</label>
         <select name="user_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($users as $u)
             <option value="{{ $u->id }}" {{ request('user_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold">Status</label>
+        <label class="small font-weight-bold">{{ __('Status') }}</label>
         <select name="status" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach(['draft'=>'Draft','pending'=>'Menunggu Persetujuan','approved'=>'Disetujui','rejected'=>'Ditolak','cancelled'=>'Dibatalkan'] as $val => $lbl)
             <option value="{{ $val }}" {{ request('status') === $val ? 'selected' : '' }}>{{ $lbl }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold">Tahun</label>
+        <label class="small font-weight-bold">{{ __('Tahun') }}</label>
         <select name="year" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @for($y = now()->year; $y >= 2024; $y--)
             <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>{{ $y }}</option>
           @endfor
         </select>
       </div>
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Cari</label>
+        <label class="small font-weight-bold">{{ __('Cari') }}</label>
         <input type="text" name="search" class="form-control form-control-sm"
-               placeholder="No. pengajuan / nama..." value="{{ request('search') }}">
+               placeholder="{{ __('No. pengajuan / nama...') }}" value="{{ request('search') }}">
       </div>
       <div class="form-group col-auto mb-0">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        <a href="{{ route('reimbursement.admin.index') }}" class="btn btn-outline-secondary btn-sm ml-1">Reset</a>
+        <button type="submit" class="btn btn-primary btn-sm">{{ __('Filter') }}</button>
+        <a href="{{ route('reimbursement.admin.index') }}" class="btn btn-outline-secondary btn-sm ml-1">{{ __('Reset') }}</a>
       </div>
     </form>
   </div>
@@ -67,13 +67,13 @@
     <table class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th>No. Pengajuan</th>
-          <th>Karyawan</th>
-          <th>Tanggal</th>
-          <th>Untuk</th>
-          <th class="text-right">Total Klaim</th>
-          <th class="text-center">Status</th>
-          <th class="text-center">Periode Bayar</th>
+          <th>{{ __('No. Pengajuan') }}</th>
+          <th>{{ __('Karyawan') }}</th>
+          <th>{{ __('Tanggal') }}</th>
+          <th>{{ __('Untuk') }}</th>
+          <th class="text-right">{{ __('Total Klaim') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
+          <th class="text-center">{{ __('Periode Bayar') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -98,7 +98,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="8" class="text-center text-muted py-4">Tidak ada data.</td></tr>
+        <tr><td colspan="8" class="text-center text-muted py-4">{{ __('Tidak ada data.') }}</td></tr>
       @endforelse
       </tbody>
     </table>

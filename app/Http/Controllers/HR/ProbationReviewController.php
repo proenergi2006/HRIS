@@ -76,6 +76,6 @@ class ProbationReviewController extends Controller
         $employee->loadMissing('user');
         $employee->user?->notify(new GenericNotification('Hasil Evaluasi Probation', $message, route('profile.edit'), 'gd-clipboard'));
 
-        return redirect()->route('hr.probation.index')->with('success', 'Evaluasi probation ' . $employee->name . ' disimpan.');
+        return redirect()->route('hr.probation.index')->with('success', __('Evaluasi probation :name disimpan.', ['name' => $employee->name]));
     }
 }

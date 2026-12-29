@@ -284,7 +284,7 @@ $notifCount = $notifItems->count();
       <!-- Brand Mobile — logo-pe.png (lockup ikon+wordmark), lebar menyesuaikan
            proporsional (BUKAN kotak 38x38 dipaksa) supaya tidak gepeng. -->
       <a class="navbar-brand navbar-brand-mobile" href="{{ route('dashboard') }}" style="text-decoration:none;">
-        <img src="{{ asset('img/logo-pe.png') }}" alt="ProPeople" style="height:30px;width:auto;object-fit:contain;">
+        <img src="{{ asset('img/logo-pe.png') }}" alt="{{ __('ProPeople') }}" style="height:30px;width:auto;object-fit:contain;">
       </a>
 
       <!-- Brand Desktop — logo-pe.png sudah memuat wordmark "ProPeople" di dalam
@@ -297,7 +297,7 @@ $notifCount = $notifItems->count();
            di <span> pembungkus di dalam, bukan di elemen yang di-toggle. -->
       <a class="navbar-brand navbar-brand-desktop" href="{{ route('dashboard') }}" style="text-decoration:none;">
         <span class="side-nav-hide-on-closed" style="display:flex;align-items:center;line-height:1;">
-          <img src="{{ asset('img/logo-pe.png') }}" alt="ProPeople" style="height:36px;width:auto;object-fit:contain;">
+          <img src="{{ asset('img/logo-pe.png') }}" alt="{{ __('ProPeople') }}" style="height:36px;width:auto;object-fit:contain;">
         </span>
       </a>
     </div>
@@ -315,11 +315,11 @@ $notifCount = $notifItems->count();
         <div class="d-flex align-items-center ml-auto" style="gap:4px;">
 
           {{-- ── Jam & tanggal WIB (jalan per detik, zona waktu dipaksa Asia/Jakarta) ── --}}
-          <div class="d-flex align-items-center px-2 text-nowrap" style="font-size:0.8rem;line-height:1.2;color:#fff;" title="Waktu Indonesia Barat">
-            <i class="gd-time mr-2 d-none d-md-inline" style="font-size:0.95rem;color:#fff;"></i>
-            <div class="text-right" style="color:#fff;">
-              <div id="wibDate" class="d-none d-md-block" style="font-size:0.72rem;color:#fff;">&nbsp;</div>
-              <div class="font-weight-bold"><span id="wibTime">--:--:--</span> WIB</div>
+          <div class="d-flex align-items-center px-2 text-nowrap" style="font-size:0.8rem;line-height:1.2;color:var(--pp-navy);" title="{{ __('Waktu Indonesia Barat') }}">
+            <i class="gd-time mr-2 d-none d-md-inline" style="font-size:0.95rem;color:var(--pp-navy);"></i>
+            <div class="text-right" style="color:var(--pp-navy);">
+              <div id="wibDate" class="d-none d-md-block" style="font-size:0.72rem;color:var(--pp-navy);">{!! __('&nbsp;') !!}</div>
+              <div class="font-weight-bold"><span id="wibTime">--:--:--</span> {{ __('WIB') }}</div>
             </div>
           </div>
           <script>
@@ -327,7 +327,7 @@ $notifCount = $notifItems->count();
               var d = document.getElementById('wibDate'), t = document.getElementById('wibTime');
               if (!d || !t) return;
               var tz = 'Asia/Jakarta';
-              var fd = new Intl.DateTimeFormat('id-ID', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+              var fd = new Intl.DateTimeFormat(@json(app()->getLocale() === 'en' ? 'en-GB' : 'id-ID'), { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
               var ft = new Intl.DateTimeFormat('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
               function tick() {
                 var n = new Date();
@@ -359,13 +359,13 @@ $notifCount = $notifItems->count();
                 style="min-width:100px;animation-duration:200ms;">
               <li class="unfold-item {{ $currentLocale === 'id' ? 'active' : '' }}">
                 <a class="unfold-link d-flex align-items-center" href="{{ route('locale.switch', 'id') }}">
-                  <span style="font-size:1rem;margin-right:6px;">🇮🇩</span> Indonesia
+                  <span style="font-size:1rem;margin-right:6px;">🇮🇩</span> {{ __('Indonesia') }}
                   @if($currentLocale === 'id') <i class="gd-check ml-auto text-success" style="font-size:0.7rem;"></i> @endif
                 </a>
               </li>
               <li class="unfold-item {{ $currentLocale === 'en' ? 'active' : '' }}">
                 <a class="unfold-link d-flex align-items-center" href="{{ route('locale.switch', 'en') }}">
-                  <span style="font-size:1rem;margin-right:6px;">🇬🇧</span> English
+                  <span style="font-size:1rem;margin-right:6px;">🇬🇧</span> {{ __('English') }}
                   @if($currentLocale === 'en') <i class="gd-check ml-auto text-success" style="font-size:0.7rem;"></i> @endif
                 </a>
               </li>
@@ -445,11 +445,11 @@ $notifCount = $notifItems->count();
                     {{ __('notifications.view_all') }} &rarr;
                   </a>
                   <span>
-                    <a href="{{ route('notifications.index') }}" class="text-muted mr-2">Riwayat</a>
+                    <a href="{{ route('notifications.index') }}" class="text-muted mr-2">{{ __('Riwayat') }}</a>
                     @if(($persistedUnreadCount ?? 0) > 0)
                       <form method="POST" action="{{ route('notifications.read-all') }}" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-link p-0 text-muted" style="font-size:0.78rem;vertical-align:baseline;">Tandai dibaca</button>
+                        <button type="submit" class="btn btn-link p-0 text-muted" style="font-size:0.78rem;vertical-align:baseline;">{{ __('Tandai dibaca') }}</button>
                       </form>
                     @endif
                   </span>
@@ -485,7 +485,7 @@ $notifCount = $notifItems->count();
               </li>
               <li class="unfold-item unfold-item-has-divider">
                 <a class="unfold-link d-flex align-items-center text-nowrap" href="{{ route('logout') }}"
-                   onclick="event.preventDefault();document.getElementById('logout-form').submit();">
+                   onclick="event.preventDefault();ppLogout(document.getElementById('logout-form'));">
                   <span class="unfold-item-icon mr-3"><i class="gd-power-off"></i></span>
                   {{ __('common.logout') }}
                 </a>

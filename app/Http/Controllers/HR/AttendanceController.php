@@ -141,10 +141,10 @@ class AttendanceController extends Controller
 
         if ($request->boolean('from_calendar')) {
             return redirect()->route('hr.attendance.calendar', $params + ['employee_id' => $data['employee_id']])
-                ->with('success', 'Absensi ' . date('d/m/Y', strtotime($data['date'])) . ' berhasil disimpan.');
+                ->with('success', __('Absensi :date berhasil disimpan.', ['date' => date('d/m/Y', strtotime($data['date']))]));
         }
 
-        return redirect()->route('hr.attendance.index', $params)->with('success', 'Data absensi berhasil disimpan.');
+        return redirect()->route('hr.attendance.index', $params)->with('success', __('Data absensi berhasil disimpan.'));
     }
 
     public function bulkStore(Request $request)
@@ -184,7 +184,7 @@ class AttendanceController extends Controller
             'company_id' => $companyId,
             'month' => date('n', strtotime($date)),
             'year'  => date('Y', strtotime($date)),
-        ])->with('success', 'Absensi ' . date('d/m/Y', strtotime($date)) . ' berhasil disimpan.');
+        ])->with('success', __('Absensi :date berhasil disimpan.', ['date' => date('d/m/Y', strtotime($date))]));
     }
 
     public function importForm(Request $request)
@@ -299,6 +299,6 @@ class AttendanceController extends Controller
             'company_id' => $companyId,
             'month'      => $request->month,
             'year'       => $request->year,
-        ])->with('success', "Import selesai: {$imported} record berhasil, {$skipped} karyawan tidak ditemukan.");
+        ])->with('success', __('Import selesai: :imported record berhasil, :skipped karyawan tidak ditemukan.', ['imported' => $imported, 'skipped' => $skipped]));
     }
 }

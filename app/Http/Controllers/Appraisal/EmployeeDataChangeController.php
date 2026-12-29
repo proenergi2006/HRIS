@@ -24,7 +24,7 @@ class EmployeeDataChangeController extends Controller
 
         if (! $isHr) {
             $employee = $request->user()->employee;
-            abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+            abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
             $query->where('employee_id', $employee->id);
         }
 
@@ -36,7 +36,7 @@ class EmployeeDataChangeController extends Controller
     public function create(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         return view('appraisal.employee.data-change.form', compact('employee'));
     }
@@ -44,7 +44,7 @@ class EmployeeDataChangeController extends Controller
     public function store(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'field_key' => 'required|in:' . implode(',', array_keys(EmployeeDataChangeRequest::$fieldLabels)),
@@ -59,7 +59,7 @@ class EmployeeDataChangeController extends Controller
         $changeRequest = EmployeeDataChangeRequest::create($data);
 
         return redirect()->route('appraisal.employee-data-changes.show', $changeRequest)
-            ->with('success', 'Pengajuan perubahan data disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __('Pengajuan perubahan data disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.'));
     }
 
     public function submit(Request $request, EmployeeDataChangeRequest $employeeDataChange)
@@ -71,7 +71,7 @@ class EmployeeDataChangeController extends Controller
         $this->engine->start($employeeDataChange);
 
         return redirect()->route('appraisal.employee-data-changes.index')
-            ->with('success', 'Pengajuan diajukan. Menunggu persetujuan.');
+            ->with('success', __('Pengajuan diajukan. Menunggu persetujuan.'));
     }
 
     public function show(Request $request, EmployeeDataChangeRequest $employeeDataChange)
@@ -88,7 +88,7 @@ class EmployeeDataChangeController extends Controller
         abort_unless(in_array($employeeDataChange->status, ['draft', 'rejected', 'cancelled']), 422);
         $employeeDataChange->delete();
 
-        return redirect()->route('appraisal.employee-data-changes.index')->with('success', 'Pengajuan dihapus.');
+        return redirect()->route('appraisal.employee-data-changes.index')->with('success', __('Pengajuan dihapus.'));
     }
 
     private function authorizeOwn(Request $request, EmployeeDataChangeRequest $changeRequest): void

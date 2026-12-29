@@ -47,6 +47,6 @@ class ProfileController extends Controller implements HasMiddleware
 
         $user->save();
 
-        return redirect()->route('profile.edit')->with('status', 'Profil berhasil diperbarui');
+        return redirect()->route('profile.edit')->with('status', __('Profil berhasil diperbarui'));
     }
 }

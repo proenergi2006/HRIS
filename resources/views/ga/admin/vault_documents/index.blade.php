@@ -1,17 +1,17 @@
 @extends('layouts.grain')
-@section('title', 'Dokumen Brankas')
+@section('title', __('Dokumen Brankas'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap">
-  <div class="h3 mb-0">Dokumen Brankas</div>
+  <div class="h3 mb-0">{{ __('Dokumen Brankas') }}</div>
   <div>
     <a href="{{ route('ga.admin.vaults.index') }}" class="btn btn-outline-secondary mr-1">
-      <i class="gd-lock mr-1"></i> Kelola Berangkas
+      <i class="gd-lock mr-1"></i> {{ __('Kelola Berangkas') }}
     </a>
     <a href="{{ route('ga.admin.vault-documents.create') }}" class="btn btn-primary">
-      <i class="gd-plus mr-1"></i> Tambah Dokumen
+      <i class="gd-plus mr-1"></i> {{ __('Tambah Dokumen') }}
     </a>
   </div>
 </div>
@@ -21,21 +21,21 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Berangkas</label>
+        <label class="small font-weight-bold">{{ __('Berangkas') }}</label>
         <select name="vault_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($vaults as $v)
             <option value="{{ $v->id }}" {{ request('vault_id') == $v->id ? 'selected' : '' }}>{{ $v->name }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-md-5 mb-0">
-        <label class="small font-weight-bold">Cari</label>
-        <input type="text" name="q" class="form-control form-control-sm" placeholder="Barcode / detail dokumen" value="{{ request('q') }}">
+        <label class="small font-weight-bold">{{ __('Cari') }}</label>
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="{{ __('Barcode / detail dokumen') }}" value="{{ request('q') }}">
       </div>
       <div class="form-group col-auto mb-0">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        <a href="{{ route('ga.admin.vault-documents.index') }}" class="btn btn-outline-secondary btn-sm ml-1">Reset</a>
+        <button type="submit" class="btn btn-primary btn-sm">{{ __('Filter') }}</button>
+        <a href="{{ route('ga.admin.vault-documents.index') }}" class="btn btn-outline-secondary btn-sm ml-1">{{ __('Reset') }}</a>
       </div>
     </form>
   </div>
@@ -47,13 +47,13 @@
     <table id="dt-vault-documents" class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th class="text-center" style="width:50px">No</th>
-          <th>Barcode</th>
-          <th>Berangkas</th>
-          <th>Detail Dokumen</th>
-          <th class="text-center">Status</th>
-          <th class="text-center">Transaksi</th>
-          <th class="text-center">Aktif</th>
+          <th class="text-center" style="width:50px">{{ __('No') }}</th>
+          <th>{{ __('Barcode') }}</th>
+          <th>{{ __('Berangkas') }}</th>
+          <th>{{ __('Detail Dokumen') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
+          <th class="text-center">{{ __('Transaksi') }}</th>
+          <th class="text-center">{{ __('Aktif') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -66,24 +66,24 @@
             @if($d->vault)
               {{ $d->vault->name }}
             @else
-              <span class="badge badge-danger">Belum diset</span>
+              <span class="badge badge-danger">{{ __('Belum diset') }}</span>
             @endif
           </td>
           <td style="max-width:280px"><small>{{ \Illuminate\Support\Str::limit($d->detail, 80) }}</small></td>
           <td class="text-center">
             @if($d->isOut())
-              <span class="badge badge-warning">Diambil</span>
+              <span class="badge badge-warning">{{ __('Diambil') }}</span>
             @else
-              <span class="badge badge-success">Di Brankas</span>
+              <span class="badge badge-success">{{ __('Di Brankas') }}</span>
             @endif
           </td>
           <td class="text-center">{{ $d->transactions_count }}</td>
           <td class="text-center">
-            @if($d->is_active) <span class="badge badge-success">Ya</span>
-            @else <span class="badge badge-secondary">Non-aktif</span> @endif
+            @if($d->is_active) <span class="badge badge-success">{{ __('Ya') }}</span>
+            @else <span class="badge badge-secondary">{{ __('Non-aktif') }}</span> @endif
           </td>
           <td class="text-right" style="white-space:nowrap">
-            <a href="{{ route('ga.admin.vault-documents.show', $d) }}" class="btn btn-xs btn-outline-info mr-1" title="Detail & Transaksi">
+            <a href="{{ route('ga.admin.vault-documents.show', $d) }}" class="btn btn-xs btn-outline-info mr-1" title="{{ __('Detail & Transaksi') }}">
               <i class="gd-eye icon-text"></i>
             </a>
             <a href="{{ route('ga.admin.vault-documents.edit', $d) }}" class="btn btn-xs btn-outline-warning mr-1">
@@ -93,7 +93,7 @@
               @csrf @method('DELETE')
               <button type="button" class="btn btn-xs btn-outline-danger"
                       data-confirm="Hapus dokumen {{ $d->barcode }}?"
-                      data-confirm-title="Hapus Dokumen"
+                      data-confirm-title="{{ __('Hapus Dokumen') }}"
                       data-confirm-type="danger"
                       data-form="this.closest('form')">
                 <i class="gd-trash icon-text"></i>

@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-                @section('title', 'Periode Penilaian')
+                @section('title', __('Periode Penilaian'))
                 
                 @section('content')
                 @include('components.notification')
@@ -8,27 +8,27 @@
                 <div class="card-body">
                 <nav class="d-none d-md-block" aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Periode Penilaian</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Periode Penilaian') }}</li>
                 </ol>
                 </nav>
                 
                 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-                <div class="h3 mb-0">Periode Penilaian</div>
-                <a href="{{ route('appraisal.periods.create') }}" class="btn btn-primary">Tambah Periode</a>
+                <div class="h3 mb-0">{{ __('Periode Penilaian') }}</div>
+                <a href="{{ route('appraisal.periods.create') }}" class="btn btn-primary">{{ __('Tambah Periode') }}</a>
                 </div>
                 
                 <div class="table-responsive-xl">
                 <table id="dt-periods" class="table mb-0">
                 <thead>
                 <tr>
-                <th class="font-weight-semi-bold border-top-0 py-2">Nama Periode</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Tahun</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Mulai</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Selesai</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Jml Penilaian</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Status</th>
-                <th class="font-weight-semi-bold border-top-0 py-2">Aksi</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Nama Periode') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Tahun') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Mulai') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Selesai') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Jml Penilaian') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Status') }}</th>
+                <th class="font-weight-semi-bold border-top-0 py-2">{{ __('Aksi') }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -41,9 +41,9 @@
                 <td class="py-3">{{ $period->appraisals_count }}</td>
                 <td class="py-3">
                 @if($period->status === 'open')
-                <span class="badge badge-success">Buka</span>
+                <span class="badge badge-success">{{ __('Buka') }}</span>
                 @else
-                <span class="badge badge-secondary">Tutup</span>
+                <span class="badge badge-secondary">{{ __('Tutup') }}</span>
                 @endif
                 </td>
                 <td class="py-3">
@@ -60,7 +60,7 @@
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-danger"
                 data-confirm="Hapus periode &ldquo;{{ $period->name }}&rdquo;? Semua data penilaian di periode ini akan ikut terhapus."
-                data-confirm-title="Hapus Periode"
+                data-confirm-title="{{ __('Hapus Periode') }}"
                 data-form="del-period-{{ $period->id }}">
                 <i class="gd-trash icon-text"></i>
                 </button>

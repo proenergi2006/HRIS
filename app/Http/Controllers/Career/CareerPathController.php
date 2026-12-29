@@ -25,25 +25,25 @@ class CareerPathController extends Controller
     {
         $path = CareerPath::create($this->validated($request));
 
-        return back()->with('status', 'Career path "' . $path->title . '" berhasil dibuat.');
+        return back()->with('status', __('Career path ":title" berhasil dibuat.', ['title' => $path->title]));
     }
 
     public function update(Request $request, CareerPath $path)
     {
         $path->update($this->validated($request));
 
-        return back()->with('status', 'Career path berhasil diperbarui.');
+        return back()->with('status', __('Career path berhasil diperbarui.'));
     }
 
     public function destroy(CareerPath $path)
     {
         if ($path->employees()->exists()) {
-            return back()->with('error', 'Career path tidak bisa dihapus karena masih dipakai karyawan.');
+            return back()->with('error', __('Career path tidak bisa dihapus karena masih dipakai karyawan.'));
         }
 
         $path->delete();
 
-        return back()->with('status', 'Career path berhasil dihapus.');
+        return back()->with('status', __('Career path berhasil dihapus.'));
     }
 
     public function storeStep(Request $request, CareerPath $path)
@@ -57,7 +57,7 @@ class CareerPathController extends Controller
 
         $path->steps()->create($data);
 
-        return back()->with('status', 'Jenjang jabatan ditambahkan.');
+        return back()->with('status', __('Jenjang jabatan ditambahkan.'));
     }
 
     public function destroyStep(CareerPath $path, CareerPathStep $step)
@@ -65,7 +65,7 @@ class CareerPathController extends Controller
         abort_if($step->career_path_id !== $path->id, 404);
         $step->delete();
 
-        return back()->with('status', 'Jenjang jabatan dihapus.');
+        return back()->with('status', __('Jenjang jabatan dihapus.'));
     }
 
     private function validated(Request $request): array

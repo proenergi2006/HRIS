@@ -1,13 +1,13 @@
 @extends('layouts.grain')
-@section('title', 'Perjalanan Dinas')
+@section('title', __('Perjalanan Dinas'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
-  <div class="h3 mb-0">Perjalanan Dinas</div>
+  <div class="h3 mb-0">{{ __('Perjalanan Dinas') }}</div>
   <a href="{{ route('perdin.create') }}" class="btn btn-primary">
-    <i class="gd-plus mr-1"></i> Buat Permohonan
+    <i class="gd-plus mr-1"></i> {{ __('Buat Permohonan') }}
   </a>
 </div>
 
@@ -17,11 +17,11 @@
     <table class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th>No. Advance</th>
-          <th>Tujuan</th>
-          <th>Keberangkatan</th>
-          <th class="text-right">Total Anggaran</th>
-          <th class="text-center">Status</th>
+          <th>{{ __('No. Advance') }}</th>
+          <th>{{ __('Tujuan') }}</th>
+          <th>{{ __('Keberangkatan') }}</th>
+          <th class="text-right">{{ __('Total Anggaran') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -49,7 +49,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada permohonan.</td></tr>
+        <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Belum ada permohonan.') }}</td></tr>
       @endforelse
       </tbody>
     </table>

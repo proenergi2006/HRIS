@@ -38,7 +38,7 @@ class CompanyObjectiveController extends Controller
         $objective = CompanyObjective::create($data);
 
         return redirect()->route('appraisal.okr.index', ['company_id' => $objective->company_id, 'year' => $objective->year])
-            ->with('success', 'Sasaran ditambahkan.');
+            ->with('success', __('Sasaran ditambahkan.'));
     }
 
     public function edit(CompanyObjective $okr)
@@ -52,7 +52,7 @@ class CompanyObjectiveController extends Controller
         $okr->update($data);
 
         return redirect()->route('appraisal.okr.index', ['company_id' => $okr->company_id, 'year' => $okr->year])
-            ->with('success', 'Sasaran diperbarui.');
+            ->with('success', __('Sasaran diperbarui.'));
     }
 
     public function destroy(CompanyObjective $okr)
@@ -61,7 +61,7 @@ class CompanyObjectiveController extends Controller
         $okr->delete();
 
         return redirect()->route('appraisal.okr.index', ['company_id' => $companyId, 'year' => $year])
-            ->with('success', 'Sasaran dihapus.');
+            ->with('success', __('Sasaran dihapus.'));
     }
 
     private function validated(Request $request, ?CompanyObjective $okr = null): array

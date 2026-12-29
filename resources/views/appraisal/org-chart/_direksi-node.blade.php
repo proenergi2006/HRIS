@@ -15,7 +15,7 @@
        onclick="openSiproModal('{{ $popupId }}')"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSiproModal('{{ $popupId }}')}">
     <span class="org-emp-title">{{ $employee->position->name ?? 'Direksi' }}</span>
-    <span class="org-sub">1 orang &rsaquo;</span>
+    <span class="org-sub">{!! __('1 orang &rsaquo;') !!}</span>
   </div>
 
   @if($hasChildren)
@@ -45,18 +45,18 @@
         <h5 style="color:#fff;margin:0;font-size:.95rem">
           <i class="gd-user mr-1"></i> {{ $employee->position->name ?? 'Direksi' }}
         </h5>
-        <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('{{ $popupId }}')">&times;</button>
+        <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('{{ $popupId }}')">{!! __('&times;') !!}</button>
       </div>
       <div class="sipro-body p-0">
         <table class="table table-sm mb-0">
-          <thead class="thead-light"><tr><th>Nama</th><th>NIP</th></tr></thead>
+          <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('NIP') }}</th></tr></thead>
           <tbody>
             <tr><td>{{ $employee->name }}</td><td class="text-muted">{{ $employee->nip ?? '-' }}</td></tr>
           </tbody>
         </table>
       </div>
       <div class="sipro-footer">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSiproModal('{{ $popupId }}')">Tutup</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSiproModal('{{ $popupId }}')">{{ __('Tutup') }}</button>
       </div>
     </div>
   </div>

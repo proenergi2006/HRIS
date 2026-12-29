@@ -13,8 +13,8 @@
         <div class="card-body">
             <nav class="d-none d-md-block" aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('appraisal.templates.index') }}">Template Penilaian</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('appraisal.templates.index') }}">{{ __('Template Penilaian') }}</a></li>
                     <li class="breadcrumb-item active">{{ $template->id ? 'Edit' : 'Tambah' }}</li>
                 </ol>
             </nav>
@@ -22,16 +22,16 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-5">
-                    <label for="name">Nama Template <span class="text-danger">*</span></label>
+                    <label for="name">{{ __('Nama Template') }} <span class="text-danger">*</span></label>
                     <input type="text" id="name" name="name"
                            class="form-control{{ $errors->has('name') ? ' is-invalid' : '' }}"
                            value="{{ old('name', $template->name) }}">
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group col-12 col-md-4">
-                    <label for="level_id">Level Jabatan</label>
+                    <label for="level_id">{{ __('Level Jabatan') }}</label>
                     <select id="level_id" name="level_id" class="form-control">
-                        <option value="">-- Semua Level --</option>
+                        <option value="">{{ __('-- Semua Level --') }}</option>
                         @foreach($levels as $level)
                             <option value="{{ $level->id }}" {{ old('level_id', $template->level_id) == $level->id ? 'selected' : '' }}>
                                 {{ $level->name }}
@@ -44,7 +44,7 @@
                         <input type="hidden" name="is_default" value="0">
                         <input type="checkbox" id="is_default" name="is_default" value="1" class="form-check-input"
                                {{ old('is_default', $template->is_default) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="is_default">Jadikan Default</label>
+                        <label class="form-check-label" for="is_default">{{ __('Jadikan Default') }}</label>
                     </div>
                 </div>
             </div>
@@ -55,15 +55,13 @@
     <div class="card mb-3">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">KPI / Objective Starter</h5>
+                <h5 class="mb-0">{{ __('KPI / Objective Starter') }}</h5>
                 <button type="button" class="btn btn-sm btn-outline-primary" id="add-objective-btn">
-                    + Tambah KPI
+                    {{ __('+ Tambah KPI') }}
                 </button>
             </div>
             <p class="text-muted small mb-2">
-                Daftar KPI ini otomatis disalin ke tiap penilaian baru yang dibuat dari template ini (bobot%
-                cuma starter — tetap bisa diedit per penilaian). Boleh dikosongkan kalau template ini cuma
-                dipakai sebagai starting point kosong.
+                {{ __('Daftar KPI ini otomatis disalin ke tiap penilaian baru yang dibuat dari template ini (bobot% cuma starter — tetap bisa diedit per penilaian). Boleh dikosongkan kalau template ini cuma dipakai sebagai starting point kosong.') }}
             </p>
 
             <div class="table-responsive">
@@ -71,9 +69,9 @@
                     <thead class="thead-light">
                         <tr>
                             <th style="width:40px">#</th>
-                            <th>KPI / Objective</th>
-                            <th style="width:150px">Kategori</th>
-                            <th style="width:90px">Bobot %</th>
+                            <th>{{ __('KPI / Objective') }}</th>
+                            <th style="width:150px">{{ __('Kategori') }}</th>
+                            <th style="width:90px">{{ __('Bobot %') }}</th>
                             <th style="width:50px"></th>
                         </tr>
                     </thead>
@@ -86,12 +84,12 @@
                             <td>
                                 <input type="text" name="objectives[{{ $i }}][title]"
                                        class="form-control form-control-sm"
-                                       value="{{ $obj['title'] ?? '' }}" placeholder="Nama KPI" required>
+                                       value="{{ $obj['title'] ?? '' }}" placeholder="{{ __('Nama KPI') }}" required>
                             </td>
                             <td>
                                 <input type="text" name="objectives[{{ $i }}][category]"
                                        class="form-control form-control-sm"
-                                       value="{{ $obj['category'] ?? '' }}" placeholder="mis. Financial">
+                                       value="{{ $obj['category'] ?? '' }}" placeholder="{{ __('mis. Financial') }}">
                             </td>
                             <td>
                                 <input type="number" name="objectives[{{ $i }}][weight_pct]"
@@ -99,7 +97,7 @@
                                        value="{{ $obj['weight_pct'] ?? 0 }}" min="0" max="100">
                             </td>
                             <td class="align-middle text-center">
-                                <button type="button" class="btn btn-sm btn-link text-danger p-0 remove-objective-btn" title="Hapus">
+                                <button type="button" class="btn btn-sm btn-link text-danger p-0 remove-objective-btn" title="{{ __('Hapus') }}">
                                     <i class="gd-trash"></i>
                                 </button>
                             </td>
@@ -115,20 +113,20 @@
     <div class="card mb-3">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">Grade / Predikat</h5>
+                <h5 class="mb-0">{{ __('Grade / Predikat') }}</h5>
                 <button type="button" class="btn btn-sm btn-outline-primary" id="add-band-btn">
-                    + Tambah Grade
+                    {{ __('+ Tambah Grade') }}
                 </button>
             </div>
-            <p class="text-muted small mb-2">Grade diberikan berdasarkan total skor ≥ nilai minimum. Urutkan dari skor tertinggi ke terendah.</p>
+            <p class="text-muted small mb-2">{{ __('Grade diberikan berdasarkan total skor ≥ nilai minimum. Urutkan dari skor tertinggi ke terendah.') }}</p>
 
             <div class="table-responsive">
                 <table class="table table-bordered mb-0" id="bands-table">
                     <thead class="thead-light">
                         <tr>
                             <th style="width:40px">#</th>
-                            <th>Predikat</th>
-                            <th style="width:160px">Skor Minimum (≥)</th>
+                            <th>{{ __('Predikat') }}</th>
+                            <th style="width:160px">{{ __('Skor Minimum (≥)') }}</th>
                             <th style="width:50px"></th>
                         </tr>
                     </thead>
@@ -140,7 +138,7 @@
                             <td>
                                 <input type="text" name="grade_bands[{{ $i }}][grade_label]"
                                        class="form-control form-control-sm"
-                                       value="{{ $band['grade_label'] ?? '' }}" placeholder="cth: Baik Sekali" required>
+                                       value="{{ $band['grade_label'] ?? '' }}" placeholder="{{ __('cth: Baik Sekali') }}" required>
                             </td>
                             <td>
                                 <input type="number" name="grade_bands[{{ $i }}][min_score]"
@@ -162,7 +160,7 @@
 
     {{-- Tombol --}}
     <div class="d-flex justify-content-between mb-4">
-        <a href="{{ route('appraisal.templates.index') }}" class="btn btn-secondary">Batal</a>
+        <a href="{{ route('appraisal.templates.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
         <button type="submit" class="btn btn-primary px-4">{{ $template->id ? 'Simpan Perubahan' : 'Buat Template' }}</button>
     </div>
 </form>

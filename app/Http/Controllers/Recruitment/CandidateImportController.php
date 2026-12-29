@@ -18,7 +18,7 @@ class CandidateImportController extends Controller
 {
     public function form(JobRequisition $requisition)
     {
-        abort_unless($requisition->isOpen(), 422, 'Requisition ini belum/tidak terbuka untuk menerima kandidat.');
+        abort_unless($requisition->isOpen(), 422, __('Requisition ini belum/tidak terbuka untuk menerima kandidat.'));
 
         return view('recruitment.candidate.import', compact('requisition'));
     }
@@ -30,7 +30,7 @@ class CandidateImportController extends Controller
 
     public function import(Request $request, JobRequisition $requisition)
     {
-        abort_unless($requisition->isOpen(), 422, 'Requisition ini belum/tidak terbuka untuk menerima kandidat.');
+        abort_unless($requisition->isOpen(), 422, __('Requisition ini belum/tidak terbuka untuk menerima kandidat.'));
 
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',

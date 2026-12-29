@@ -4,12 +4,12 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('appraisal.feedback360.show', $cycle) }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
-<div class="h3 mb-1">Hasil 360° — {{ $employee->name }}</div>
+<div class="mb-3"><a href="{{ route('appraisal.feedback360.show', $cycle) }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
+<div class="h3 mb-1">{{ __('Hasil 360° — :name', ['name' => $employee->name]) }}</div>
 <p class="text-muted">{{ $cycle->title }}</p>
 
 <div class="card mb-4">
-  <div class="card-header font-weight-bold">Rata-rata per Kompetensi (semua rater)</div>
+  <div class="card-header font-weight-bold">{{ __('Rata-rata per Kompetensi (semua rater)') }}</div>
   <div class="card-body">
     @foreach(\App\Models\Appraisal\Feedback360Review::$questions as $key => $label)
       @php $avg = $questionAverages[$key]; @endphp
@@ -26,7 +26,7 @@
 </div>
 
 <div class="card">
-  <div class="card-header font-weight-bold">Per Rater</div>
+  <div class="card-header font-weight-bold">{{ __('Per Rater') }}</div>
   <div class="card-body p-0">
     @foreach(\App\Models\Appraisal\Feedback360Review::$relationLabels as $relKey => $relLabel)
       @php $group = $byRelation->get($relKey, collect()); @endphp

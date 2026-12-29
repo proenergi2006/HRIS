@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Berangkas {{ $vault->name }}</title>
+  <title>{{ __('Berangkas :name', ['name' => $vault->name]) }}</title>
   <link rel="stylesheet" href="{{ asset('graindashboard/css/graindashboard.css') }}">
   <style>
     body { background: #f4f6fa; min-height: 100vh; }
-    .hero { background: linear-gradient(135deg, #1a3c5e 0%, #2e6da4 100%); color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
+    .hero { background: #1a3c5e; color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
     .hero h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: .25rem; }
     .hero .code { display:inline-block;background:#fff;color:#1a3c5e;border-radius:8px;padding:4px 16px;font-size:1rem;font-weight:800;letter-spacing:.1em;margin-top:6px }
     .list-wrap { max-width: 560px; margin: 1.5rem auto 2rem; padding: 0 1rem; }
@@ -28,7 +28,7 @@
 
 <div class="hero">
   <div style="display:inline-block;background:#fff;border-radius:10px;padding:7px 18px;margin-bottom:12px;">
-    <img src="/img/propeople-icon.png" alt="ProPeople" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
+    <img src="/img/propeople-icon.png" alt="{{ __('ProPeople') }}" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
   </div>
   <h1>{{ $vault->name }}</h1>
   <div class="code">{{ $vault->barcode }}</div>
@@ -36,10 +36,10 @@
 
 <div class="list-wrap">
   @if($documents->isEmpty())
-    <div class="empty">Belum ada dokumen terdaftar di berangkas ini.</div>
+    <div class="empty">{{ __('Belum ada dokumen terdaftar di berangkas ini.') }}</div>
   @else
     <div class="search-box">
-      <input type="text" id="doc-search" placeholder="Cari dokumen (barcode / detail)..." autocomplete="off">
+      <input type="text" id="doc-search" placeholder="{{ __('Cari dokumen (barcode / detail)...') }}" autocomplete="off">
     </div>
     <div id="doc-list">
       @foreach($documents as $d)
@@ -51,18 +51,18 @@
             <div class="detail">{{ \Illuminate\Support\Str::limit($d->detail, 70) }}</div>
           </div>
           @if($d->isOut())
-            <span class="status-pill taken">Diambil</span>
+            <span class="status-pill taken">{{ __('Diambil') }}</span>
           @else
-            <span class="status-pill available">Di Brankas</span>
+            <span class="status-pill available">{{ __('Di Brankas') }}</span>
           @endif
         </a>
       @endforeach
     </div>
-    <div class="empty" id="doc-no-result" style="display:none">Dokumen tidak ditemukan.</div>
+    <div class="empty" id="doc-no-result" style="display:none">{{ __('Dokumen tidak ditemukan.') }}</div>
   @endif
 </div>
 
-<footer>ProPeople &mdash; PT. Pro Energi</footer>
+<footer>{!! __('ProPeople &mdash; PT. Pro Energi') !!}</footer>
 
 <script>
 (function() {

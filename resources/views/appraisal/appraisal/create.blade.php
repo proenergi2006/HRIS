@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Buat Penilaian Kinerja')
+@section('title', __('Buat Penilaian Kinerja'))
 
 @section('content')
 @include('components.notification')
@@ -8,14 +8,14 @@
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('appraisal.appraisals.index') }}">Data Penilaian</a></li>
-                <li class="breadcrumb-item active">Buat Penilaian</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('appraisal.appraisals.index') }}">{{ __('Data Penilaian') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Buat Penilaian') }}</li>
             </ol>
         </nav>
 
         <div class="mb-3 mb-md-4">
-            <div class="h3 mb-0">Buat Penilaian Kinerja Baru</div>
+            <div class="h3 mb-0">{{ __('Buat Penilaian Kinerja Baru') }}</div>
         </div>
 
         <form method="POST" action="{{ route('appraisal.appraisals.store') }}">
@@ -23,17 +23,17 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-6">
-                    <label>Karyawan yang Dinilai</label>
+                    <label>{{ __('Karyawan yang Dinilai') }}</label>
                     @if(auth()->user()->hasRole('karyawan'))
                         @php $myEmp = $employees->first(); @endphp
                         <input type="hidden" name="employee_id" value="{{ $myEmp->id }}">
                         <input type="text" class="form-control" readonly
                                value="{{ $myEmp->name }}{{ $myEmp->nip ? ' ('.$myEmp->nip.')' : '' }} — {{ $myEmp->position?->name }}">
-                        <small class="text-muted">Penilaian mandiri (self-assessment) untuk diri sendiri.</small>
+                        <small class="text-muted">{{ __('Penilaian mandiri (self-assessment) untuk diri sendiri.') }}</small>
                     @else
                         <select id="employee_id" name="employee_id"
                                 class="form-control{{ $errors->has('employee_id') ? ' is-invalid' : '' }}">
-                            <option value="">-- Pilih Karyawan --</option>
+                            <option value="">{{ __('-- Pilih Karyawan --') }}</option>
                             @foreach($employees as $emp)
                                 <option value="{{ $emp->id }}"
                                         data-level="{{ $emp->level_id }}"
@@ -49,10 +49,10 @@
                 </div>
 
                 <div class="form-group col-12 col-md-6">
-                    <label for="appraisal_period_id">Periode Penilaian <span class="text-danger">*</span></label>
+                    <label for="appraisal_period_id">{{ __('Periode Penilaian') }} <span class="text-danger">*</span></label>
                     <select id="appraisal_period_id" name="appraisal_period_id"
                             class="form-control{{ $errors->has('appraisal_period_id') ? ' is-invalid' : '' }}">
-                        <option value="">-- Pilih Periode --</option>
+                        <option value="">{{ __('-- Pilih Periode --') }}</option>
                         @foreach($periods as $period)
                             <option value="{{ $period->id }}"
                                     {{ old('appraisal_period_id') == $period->id ? 'selected' : '' }}>
@@ -64,8 +64,8 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                     @if($periods->isEmpty())
-                        <small class="text-warning">Tidak ada periode yang sedang buka.
-                            <a href="{{ route('appraisal.periods.index') }}">Buka periode terlebih dahulu.</a>
+                        <small class="text-warning">{{ __('Tidak ada periode yang sedang buka.') }}
+                            <a href="{{ route('appraisal.periods.index') }}">{{ __('Buka periode terlebih dahulu.') }}</a>
                         </small>
                     @endif
                 </div>
@@ -73,10 +73,10 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-6">
-                    <label for="appraisal_template_id">Template KPI Awal <small class="text-muted">(opsional)</small></label>
+                    <label for="appraisal_template_id">{{ __('Template KPI Awal') }} <small class="text-muted">{{ __('(opsional)') }}</small></label>
                     <select id="appraisal_template_id" name="appraisal_template_id"
                             class="form-control{{ $errors->has('appraisal_template_id') ? ' is-invalid' : '' }}">
-                        <option value="">-- Tanpa Template (isi KPI dari nol) --</option>
+                        <option value="">{{ __('-- Tanpa Template (isi KPI dari nol) --') }}</option>
                         @foreach($templates as $tmpl)
                             <option value="{{ $tmpl->id }}"
                                     data-level="{{ $tmpl->level_id }}"
@@ -90,13 +90,13 @@
                     @error('appraisal_template_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
-                    <small class="text-muted">Kalau dipilih, daftar KPI starter template ini otomatis disalin — tetap bisa diedit/ditambah/dihapus per penilaian.</small>
+                    <small class="text-muted">{{ __('Kalau dipilih, daftar KPI starter template ini otomatis disalin — tetap bisa diedit/ditambah/dihapus per penilaian.') }}</small>
                 </div>
             </div>
 
             <div class="d-flex justify-content-between mt-2">
-                <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-secondary">Batal</a>
-                <button type="submit" class="btn btn-primary">Mulai Penilaian</button>
+                <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
+                <button type="submit" class="btn btn-primary">{{ __('Mulai Penilaian') }}</button>
             </div>
         </form>
     </div>

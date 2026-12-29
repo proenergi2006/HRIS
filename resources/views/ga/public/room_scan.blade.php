@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kebersihan - {{ $room->name }}</title>
+  <title>{{ __('Kebersihan - :name', ['name' => $room->name]) }}</title>
   <link rel="stylesheet" href="{{ asset('graindashboard/css/graindashboard.css') }}">
   <style>
     body { background: #f4f6fa; min-height: 100vh; }
-    .hero { background: linear-gradient(135deg, #1a3c5e 0%, #2e6da4 100%); color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
+    .hero { background: #1a3c5e; color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
     .hero h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: .25rem; }
     .hero p  { font-size: .9rem; opacity: .85; margin:0; }
     .form-card { background:#fff; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); margin: 1.5rem auto; max-width: 640px; overflow:hidden; }
@@ -34,9 +34,9 @@
 
 <div class="hero">
   <div style="display:inline-block;background:#fff;border-radius:10px;padding:7px 18px;margin-bottom:12px;">
-    <img src="/img/propeople-icon.png" alt="ProPeople" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
+    <img src="/img/propeople-icon.png" alt="{{ __('ProPeople') }}" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
   </div>
-  <h1>Laporan Kebersihan</h1>
+  <h1>{{ __('Laporan Kebersihan') }}</h1>
   <p>{{ $room->name }}{{ $room->location ? ' — ' . $room->location : '' }}</p>
 </div>
 
@@ -47,7 +47,7 @@
   @endif
 
   @if($items->isEmpty())
-    <div class="alert alert-warning mt-3">Belum ada item kebersihan untuk ruangan ini. Hubungi administrator.</div>
+    <div class="alert alert-warning mt-3">{{ __('Belum ada item kebersihan untuk ruangan ini. Hubungi administrator.') }}</div>
   @else
 
   <form method="POST" action="{{ route('ga.room.submit', $room) }}" enctype="multipart/form-data" id="cleanForm">
@@ -55,9 +55,9 @@
 
     <div class="form-card p-3 mt-3">
       <div class="form-group mb-0">
-        <label class="font-weight-bold">Nama Petugas <span class="text-danger">*</span></label>
+        <label class="font-weight-bold">{{ __('Nama Petugas') }} <span class="text-danger">*</span></label>
         <input type="text" name="cleaner_name" class="form-control @error('cleaner_name') is-invalid @enderror"
-               value="{{ old('cleaner_name') }}" placeholder="Masukkan nama Anda" required>
+               value="{{ old('cleaner_name') }}" placeholder="{{ __('Masukkan nama Anda') }}" required>
         @error('cleaner_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
       </div>
     </div>
@@ -67,7 +67,7 @@
       <div class="item-header">{{ $loop->iteration }}. {{ $item->name }}</div>
       <div class="item-body">
 
-        <label class="small font-weight-bold mb-1">Foto</label>
+        <label class="small font-weight-bold mb-1">{{ __('Foto') }}</label>
 
         {{-- Thumbnail preview area --}}
         <div class="photo-thumbs" id="thumbs-{{ $item->id }}"></div>
@@ -78,7 +78,7 @@
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
-          Ambil Foto
+          {{ __('Ambil Foto') }}
         </button>
 
         {{-- Hidden inputs accumulate here --}}
@@ -86,9 +86,9 @@
 
         {{-- Notes --}}
         <div class="mt-3">
-          <label class="small font-weight-bold mb-1">Keterangan</label>
+          <label class="small font-weight-bold mb-1">{{ __('Keterangan') }}</label>
           <textarea name="items[{{ $item->id }}][notes]" class="form-control form-control-sm"
-                    rows="2" placeholder="Keterangan tambahan (opsional)">{{ old("items.{$item->id}.notes") }}</textarea>
+                    rows="2" placeholder="{{ __('Keterangan tambahan (opsional)') }}">{{ old("items.{$item->id}.notes") }}</textarea>
         </div>
 
       </div>
@@ -97,7 +97,7 @@
 
     <div class="mt-3 mb-4">
       <button type="submit" class="btn btn-primary btn-block btn-lg">
-        Kirim Laporan Kebersihan
+        {{ __('Kirim Laporan Kebersihan') }}
       </button>
     </div>
   </form>
@@ -105,7 +105,7 @@
   @endif
 </div>
 
-<footer>ProPeople &mdash; PT. Pro Energi</footer>
+<footer>{!! __('ProPeople &mdash; PT. Pro Energi') !!}</footer>
 
 <script>
 // Resize + compress ke JPEG (maks sisi terpanjang 1280px, quality 0.8) sebelum

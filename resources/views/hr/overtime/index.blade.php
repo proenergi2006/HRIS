@@ -1,20 +1,20 @@
 @extends('layouts.grain')
-@section('title', 'Rekap Lembur')
+@section('title', __('Rekap Lembur'))
 
 @section('content')
 @include('components.notification')
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item active">Rekap Lembur</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Rekap Lembur') }}</li>
   </ol>
 </nav>
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
-  <div class="h3 mb-0">Rekap Lembur</div>
+  <div class="h3 mb-0">{{ __('Rekap Lembur') }}</div>
   <a href="{{ route('hr.overtime.create', ['company_id' => $companyId]) }}" class="btn btn-primary btn-sm">
-    <i class="gd-plus mr-1"></i> Input Lembur
+    <i class="gd-plus mr-1"></i> {{ __('Input Lembur') }}
   </a>
 </div>
 
@@ -22,7 +22,7 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Perusahaan</label>
+        <label class="small font-weight-bold">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
           @foreach($companies as $c)
             <option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
@@ -30,15 +30,15 @@
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold">Bulan</label>
+        <label class="small font-weight-bold">{{ __('Bulan') }}</label>
         <select name="month" class="form-control form-control-sm" onchange="this.form.submit()">
-          @foreach(['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] as $i => $m)
+          @foreach([__('Januari'),__('Februari'),__('Maret'),__('April'),__('Mei'),__('Juni'),__('Juli'),__('Agustus'),__('September'),__('Oktober'),__('November'),__('Desember')] as $i => $m)
             <option value="{{ $i+1 }}" {{ $month == $i+1 ? 'selected' : '' }}>{{ $m }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold">Tahun</label>
+        <label class="small font-weight-bold">{{ __('Tahun') }}</label>
         <input type="number" name="year" class="form-control form-control-sm" value="{{ $year }}" onchange="this.form.submit()">
       </div>
     </form>
@@ -51,9 +51,9 @@
       <table class="table table-hover mb-0">
         <thead class="thead-light">
           <tr>
-            <th>Tanggal</th>
-            <th>Karyawan</th>
-            <th class="text-right">Jam Lembur</th>
+            <th>{{ __('Tanggal') }}</th>
+            <th>{{ __('Karyawan') }}</th>
+            <th class="text-right">{{ __('Jam Lembur') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -67,13 +67,13 @@
               <td class="text-right font-weight-bold">{{ number_format($r->overtime_minutes / 60, 1) }} jam</td>
             </tr>
           @empty
-            <tr><td colspan="3" class="text-center text-muted py-4">Belum ada data lembur bulan ini.</td></tr>
+            <tr><td colspan="3" class="text-center text-muted py-4">{{ __('Belum ada data lembur bulan ini.') }}</td></tr>
           @endforelse
         </tbody>
         @if($records->isNotEmpty())
         <tfoot class="table-light font-weight-bold">
           <tr>
-            <td colspan="2">Total</td>
+            <td colspan="2">{{ __('Total') }}</td>
             <td class="text-right">{{ number_format($records->sum('overtime_minutes') / 60, 1) }} jam</td>
           </tr>
         </tfoot>

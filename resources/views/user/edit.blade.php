@@ -8,8 +8,8 @@
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('user.index') }}">Users</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('user.index') }}">{{ __('Users') }}</a></li>
                 <li class="breadcrumb-item active">{{ $user->id ? 'Edit' : 'Tambah Baru' }}</li>
             </ol>
         </nav>
@@ -27,15 +27,15 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-6">
-                    <label for="name">Nama <span class="text-danger">*</span></label>
+                    <label for="name">{{ __('Nama') }} <span class="text-danger">*</span></label>
                     <input type="text" id="name" name="name"
                            class="form-control @error('name') is-invalid @enderror"
                            value="{{ old('name', $user->name) }}"
-                           placeholder="Nama lengkap" required>
+                           placeholder="{{ __('Nama lengkap') }}" required>
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group col-12 col-md-6">
-                    <label for="email">Email <span class="text-danger">*</span></label>
+                    <label for="email">{{ __('Email') }} <span class="text-danger">*</span></label>
                     <input type="email" id="email" name="email"
                            class="form-control @error('email') is-invalid @enderror"
                            value="{{ old('email', $user->email) }}"
@@ -46,10 +46,10 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-6">
-                    <label for="employee_id">Hubungkan ke Data Karyawan</label>
+                    <label for="employee_id">{{ __('Hubungkan ke Data Karyawan') }}</label>
                     <select id="employee_id" name="employee_id"
                             class="form-control @error('employee_id') is-invalid @enderror">
-                        <option value="">-- Tidak dihubungkan --</option>
+                        <option value="">{{ __('-- Tidak dihubungkan --') }}</option>
                         @foreach($employees as $emp)
                             <option value="{{ $emp->id }}"
                                 {{ old('employee_id', $user->employee?->id) == $emp->id ? 'selected' : '' }}>
@@ -64,11 +64,10 @@
             </div>
 
             <hr>
-            <div class="font-weight-bold mb-2">Role & Company</div>
+            <div class="font-weight-bold mb-2">{{ __('Role & Company') }}</div>
             <p class="small text-muted">
-                Satu user bisa punya beberapa role, masing-masing bisa dibatasi ke 1 company atau
-                berlaku di semua company. Kelola daftar role &amp; hak aksesnya di
-                <a href="{{ route('admin.roles.index') }}">Role & Hak Akses</a>.
+                {!! __('Satu user bisa punya beberapa role, masing-masing bisa dibatasi ke 1 company atau berlaku di semua company. Kelola daftar role &amp; hak aksesnya di') !!}
+                <a href="{{ route('admin.roles.index') }}">{{ __('Role & Hak Akses') }}</a>.
             </p>
 
             <div id="role-rows">
@@ -76,7 +75,7 @@
                     <div class="form-row role-row">
                         <div class="form-group col-5">
                             <select name="role_id[]" class="form-control">
-                                <option value="">-- Pilih Role --</option>
+                                <option value="">{{ __('-- Pilih Role --') }}</option>
                                 @foreach($roles as $r)
                                     @php $roleObj = \Spatie\Permission\Models\Role::where('name', $r)->first(); @endphp
                                     <option value="{{ $roleObj?->id }}" {{ $a->role_id == $roleObj?->id ? 'selected' : '' }}>{{ $r }}</option>
@@ -85,7 +84,7 @@
                         </div>
                         <div class="form-group col-5">
                             <select name="company_id[]" class="form-control">
-                                <option value="">-- Semua Company --</option>
+                                <option value="">{{ __('-- Semua Company --') }}</option>
                                 @foreach($companies as $c)
                                     <option value="{{ $c->id }}" {{ $a->company_id == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
                                 @endforeach
@@ -99,14 +98,14 @@
                 @endforelse
             </div>
             <button type="button" id="add-role-row" class="btn btn-sm btn-outline-primary mb-3">
-                <i class="gd-plus mr-1"></i> Tambah Role
+                <i class="gd-plus mr-1"></i> {{ __('Tambah Role') }}
             </button>
 
             <template id="role-row-template">
                 <div class="form-row role-row">
                     <div class="form-group col-5">
                         <select name="role_id[]" class="form-control">
-                            <option value="">-- Pilih Role --</option>
+                            <option value="">{{ __('-- Pilih Role --') }}</option>
                             @foreach($roles as $r)
                                 @php $roleObj = \Spatie\Permission\Models\Role::where('name', $r)->first(); @endphp
                                 <option value="{{ $roleObj?->id }}">{{ $r }}</option>
@@ -115,7 +114,7 @@
                     </div>
                     <div class="form-group col-5">
                         <select name="company_id[]" class="form-control">
-                            <option value="">-- Semua Company --</option>
+                            <option value="">{{ __('-- Semua Company --') }}</option>
                             @foreach($companies as $c)
                                 <option value="{{ $c->id }}">{{ $c->short_name ?? $c->name }}</option>
                             @endforeach
@@ -145,15 +144,14 @@
 
             <div class="form-row">
                 <div class="form-group col-12 col-md-6">
-                    <label for="department">Departemen</label>
+                    <label for="department">{{ __('Departemen') }}</label>
                     <input type="text" id="department" name="department"
                            class="form-control @error('department') is-invalid @enderror"
                            value="{{ old('department', $user->department) }}"
-                           placeholder="Contoh: IT, HR &amp; GA, Finance (kosongkan = akses semua)">
+                           placeholder="{{ __('Contoh: IT, HR &amp; GA, Finance (kosongkan = akses semua)') }}">
                     @error('department')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <small class="text-muted">
-                        Harus sama persis dengan kolom Departemen di Data Karyawan.
-                        Kosongkan untuk approver yang bisa akses semua departemen.
+                        {{ __('Harus sama persis dengan kolom Departemen di Data Karyawan. Kosongkan untuk approver yang bisa akses semua departemen.') }}
                     </small>
                 </div>
             </div>
@@ -166,21 +164,21 @@
                     </label>
                     <input type="password" id="password" name="password"
                            class="form-control @error('password') is-invalid @enderror"
-                           placeholder="Minimal 6 karakter"
+                           placeholder="{{ __('Minimal 6 karakter') }}"
                            {{ !$user->id ? 'required' : '' }}>
                     @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group col-12 col-md-6">
-                    <label for="password_confirmation">Konfirmasi Password</label>
+                    <label for="password_confirmation">{{ __('Konfirmasi Password') }}</label>
                     <input type="password" id="password_confirmation" name="password_confirmation"
                            class="form-control"
-                           placeholder="Ulangi password"
+                           placeholder="{{ __('Ulangi password') }}"
                            {{ !$user->id ? 'required' : '' }}>
                 </div>
             </div>
 
             <div class="d-flex justify-content-between mt-2">
-                <a href="{{ route('user.index') }}" class="btn btn-secondary">Kembali</a>
+                <a href="{{ route('user.index') }}" class="btn btn-secondary">{{ __('Kembali') }}</a>
                 <button type="submit" class="btn btn-primary">
                     {{ $user->id ? 'Simpan Perubahan' : 'Tambah User' }}
                 </button>

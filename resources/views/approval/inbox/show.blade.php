@@ -1,12 +1,12 @@
 @extends('layouts.grain')
-@section('title', 'Tinjau Persetujuan')
+@section('title', __('Tinjau Persetujuan'))
 
 @section('content')
 @include('components.notification')
 
 @php $req = $step->request; @endphp
 
-<div class="mb-3"><a href="{{ route('approval.inbox.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali ke Kotak Persetujuan</a></div>
+<div class="mb-3"><a href="{{ route('approval.inbox.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali ke Kotak Persetujuan') }}</a></div>
 
 <div class="row">
   <div class="col-lg-7">
@@ -14,11 +14,11 @@
       <div class="card-header font-weight-bold">{{ $req->type_label }}</div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4 text-muted">Ringkasan</dt><dd class="col-sm-8">{{ $req->summary }}</dd>
-          <dt class="col-sm-4 text-muted">Pengaju</dt><dd class="col-sm-8">{{ $req->requester?->name ?? '-' }}</dd>
-          <dt class="col-sm-4 text-muted">Karyawan Terkait</dt><dd class="col-sm-8">{{ $req->subjectEmployee?->name ?? '-' }}</dd>
-          <dt class="col-sm-4 text-muted">Perusahaan</dt><dd class="col-sm-8">{{ $req->company?->short_name ?? $req->company?->name ?? '-' }}</dd>
-          <dt class="col-sm-4 text-muted">Diajukan</dt><dd class="col-sm-8">{{ $req->submitted_at?->format('d/m/Y H:i') }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Ringkasan') }}</dt><dd class="col-sm-8">{{ $req->summary }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Pengaju') }}</dt><dd class="col-sm-8">{{ $req->requester?->name ?? '-' }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Karyawan Terkait') }}</dt><dd class="col-sm-8">{{ $req->subjectEmployee?->name ?? '-' }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Perusahaan') }}</dt><dd class="col-sm-8">{{ $req->company?->short_name ?? $req->company?->name ?? '-' }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Diajukan') }}</dt><dd class="col-sm-8">{{ $req->submitted_at?->format('d/m/Y H:i') }}</dd>
         </dl>
 
         @php $a = $req->approvable; @endphp
@@ -48,14 +48,14 @@
       <div class="card-body">
         <form method="POST" action="{{ route('approval.inbox.approve', $step) }}" class="mb-2">
           @csrf
-          <div class="form-group"><label class="small">Catatan (opsional)</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-          <button class="btn btn-success"><i class="gd-check mr-1"></i>Setujui</button>
+          <div class="form-group"><label class="small">{{ __('Catatan (opsional)') }}</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+          <button class="btn btn-success"><i class="gd-check mr-1"></i>{{ __('Setujui') }}</button>
         </form>
         <form method="POST" action="{{ route('approval.inbox.reject', $step) }}"
-              onsubmit="return confirm('Tolak pengajuan ini? Alur akan berhenti.')">
+              onsubmit="return confirm('{{ __('Tolak pengajuan ini? Alur akan berhenti.') }}')">
           @csrf
-          <div class="form-group"><label class="small">Alasan penolakan <span class="text-danger">*</span></label><textarea name="notes" class="form-control" rows="2" required></textarea></div>
-          <button class="btn btn-outline-danger"><i class="gd-close mr-1"></i>Tolak</button>
+          <div class="form-group"><label class="small">{{ __('Alasan penolakan') }} <span class="text-danger">*</span></label><textarea name="notes" class="form-control" rows="2" required></textarea></div>
+          <button class="btn btn-outline-danger"><i class="gd-close mr-1"></i>{{ __('Tolak') }}</button>
         </form>
       </div>
     </div>
@@ -64,7 +64,7 @@
 
   <div class="col-lg-5">
     <div class="card">
-      <div class="card-header font-weight-bold">Alur Persetujuan</div>
+      <div class="card-header font-weight-bold">{{ __('Alur Persetujuan') }}</div>
       <div class="card-body">
         <ol class="list-unstyled mb-0">
           @foreach($req->steps as $s)
@@ -76,7 +76,7 @@
                 @else<i class="gd-time text-warning"></i>@endif
               </span>
               <div>
-                <div class="font-weight-bold small">Step {{ $s->step_order }} — {{ $s->approver_label }}</div>
+                <div class="font-weight-bold small">{{ __('Step :step_order — :approver_label', ['step_order' => $s->step_order, 'approver_label' => $s->approver_label]) }}</div>
                 <div class="small text-muted">
                   {{ $s->approver?->name ?? ($s->approver_type === 'specific_role' ? 'role-based' : '—') }}
                   @if($s->acted_at) · {{ ucfirst($s->status) }} oleh {{ $s->actedBy?->name }} {{ $s->acted_at->format('d/m/Y H:i') }}@endif

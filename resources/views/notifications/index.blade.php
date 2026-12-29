@@ -1,14 +1,14 @@
 @extends('layouts.grain')
-@section('title', 'Notifikasi Saya')
+@section('title', __('Notifikasi Saya'))
 
 @section('content')
 @include('components.notification')
 
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.5rem">
-  <div class="h3 mb-0">Notifikasi Saya</div>
+  <div class="h3 mb-0">{{ __('Notifikasi Saya') }}</div>
   <form method="POST" action="{{ route('notifications.read-all') }}">
     @csrf
-    <button type="submit" class="btn btn-sm btn-outline-secondary">Tandai Semua Dibaca</button>
+    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Tandai Semua Dibaca') }}</button>
   </form>
 </div>
 
@@ -22,14 +22,14 @@
         <div class="flex-grow-1" style="min-width:0">
           <div class="font-weight-bold small">
             {{ $n->data['title'] ?? 'Notifikasi' }}
-            @if(!$n->read_at)<span class="badge badge-primary ml-1" style="font-size:.6rem">Baru</span>@endif
+            @if(!$n->read_at)<span class="badge badge-primary ml-1" style="font-size:.6rem">{{ __('Baru') }}</span>@endif
           </div>
           <div class="text-muted small">{{ $n->data['message'] ?? '' }}</div>
           <div class="text-muted mt-1" style="font-size:.72rem"><i class="gd-time mr-1"></i>{{ $n->created_at->diffForHumans() }}</div>
         </div>
       </a>
     @empty
-      <div class="text-muted small p-4 text-center">Belum ada notifikasi.</div>
+      <div class="text-muted small p-4 text-center">{{ __('Belum ada notifikasi.') }}</div>
     @endforelse
   </div>
 </div>

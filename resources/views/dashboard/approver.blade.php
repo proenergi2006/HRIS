@@ -1,12 +1,12 @@
 @extends('layouts.grain')
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-    <div class="h3 mb-0">Dashboard</div>
-    <small class="text-muted">Selamat datang, <strong>{{ auth()->user()->name }}</strong></small>
+    <div class="h3 mb-0">{{ __('Dashboard') }}</div>
+    <small class="text-muted">{{ __('Selamat datang,') }} <strong>{{ auth()->user()->name }}</strong></small>
 </div>
 
 {{-- Summary --}}
@@ -18,7 +18,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['pending'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Menunggu Persetujuan</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Menunggu Persetujuan') }}</h6>
             </div>
         </div>
     </div>
@@ -29,7 +29,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['done'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Sudah Diproses</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Sudah Diproses') }}</h6>
             </div>
         </div>
     </div>
@@ -50,12 +50,12 @@
                 <table class="table table-sm mb-0">
                     <thead>
                         <tr>
-                            <th class="border-top-0">Karyawan</th>
-                            <th class="border-top-0">Departemen</th>
-                            <th class="border-top-0">Periode</th>
-                            <th class="border-top-0 text-center">Skor</th>
-                            <th class="border-top-0 text-center">Grade</th>
-                            <th class="border-top-0">Status</th>
+                            <th class="border-top-0">{{ __('Karyawan') }}</th>
+                            <th class="border-top-0">{{ __('Departemen') }}</th>
+                            <th class="border-top-0">{{ __('Periode') }}</th>
+                            <th class="border-top-0 text-center">{{ __('Skor') }}</th>
+                            <th class="border-top-0 text-center">{{ __('Grade') }}</th>
+                            <th class="border-top-0">{{ __('Status') }}</th>
                             <th class="border-top-0"></th>
                         </tr>
                     </thead>
@@ -86,7 +86,7 @@
                             <td>
                                 <a href="{{ route('appraisal.appraisals.show', $a) }}"
                                    class="btn btn-sm btn-success">
-                                    Proses <i class="gd-angle-right icon-text"></i>
+                                    {{ __('Proses') }} <i class="gd-angle-right icon-text"></i>
                                 </a>
                             </td>
                         </tr>

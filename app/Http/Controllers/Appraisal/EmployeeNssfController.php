@@ -24,6 +24,6 @@ class EmployeeNssfController extends Controller
         $employee->nssf()->updateOrCreate(['employee_id' => $employee->id], $data);
 
         return redirect(route('appraisal.employees.edit', $employee) . '#tab-nssf')
-            ->with('success', 'Data BPJS berhasil disimpan.');
+            ->with('success', __('Data BPJS berhasil disimpan.'));
     }
 }

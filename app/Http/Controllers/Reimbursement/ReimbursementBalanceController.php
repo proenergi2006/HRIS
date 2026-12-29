@@ -12,7 +12,11 @@ class ReimbursementBalanceController extends Controller
     public function index(Request $request)
     {
         $year   = $request->year ?? now()->year;
-        $users  = User::with('employee.company', 'employee.department')->orderBy('name')->get();
+        // Default: hanya akun yang tertaut ke data karyawan (akun admin/uji tanpa karyawan disembunyikan).
+        $semua  = $request->boolean('semua');
+        $users  = User::with('employee.company')
+            ->when(! $semua, fn ($q) => $q->whereHas('employee'))
+            ->orderBy('name')->get();
         $balances = ReimbursementBalance::with('user')
             ->where('period_year', $year)
             ->where('balance_type', 'medical')
@@ -20,7 +24,7 @@ class ReimbursementBalanceController extends Controller
             ->get()
             ->keyBy('user_id');
 
-        return view('admin.reimbursement.balances', compact('users', 'balances', 'year'));
+        return view('admin.reimbursement.balances', compact('users', 'balances', 'year', 'semua'));
     }
 
     public function upsert(Request $request)
@@ -52,6 +56,6 @@ class ReimbursementBalanceController extends Controller
             );
         }
 
-        return back()->with('status', $saved ? "Saldo {$saved} karyawan berhasil disimpan." : 'Tidak ada perubahan saldo.');
+        return back()->with('status', $saved ? __('Saldo :saved karyawan berhasil disimpan.', ['saved' => $saved]) : __('Tidak ada perubahan saldo.'));
     }
 }

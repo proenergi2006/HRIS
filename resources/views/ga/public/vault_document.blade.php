@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dokumen Brankas - {{ $document->barcode }}</title>
+  <title>{{ __('Dokumen Brankas - :barcode', ['barcode' => $document->barcode]) }}</title>
   <link rel="stylesheet" href="{{ asset('graindashboard/css/graindashboard.css') }}">
   <style>
     body { background: #f4f6fa; min-height: 100vh; }
-    .hero { background: linear-gradient(135deg, #1a3c5e 0%, #2e6da4 100%); color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
+    .hero { background: #1a3c5e; color:#fff; padding: 2rem 1rem 1.5rem; text-align:center; }
     .hero h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: .25rem; }
     .hero .code { display:inline-block;background:#fff;color:#1a3c5e;border-radius:8px;padding:4px 16px;font-size:1rem;font-weight:800;letter-spacing:.1em;margin-top:6px }
     .hero .cat  { font-size:.85rem; opacity:.85; margin-top:8px }
@@ -29,9 +29,9 @@
 
 <div class="hero">
   <div style="display:inline-block;background:#fff;border-radius:10px;padding:7px 18px;margin-bottom:12px;">
-    <img src="/img/propeople-icon.png" alt="ProPeople" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
+    <img src="/img/propeople-icon.png" alt="{{ __('ProPeople') }}" style="height:36px;object-fit:contain;display:block;border-radius:8px;">
   </div>
-  <h1>Dokumen Brankas</h1>
+  <h1>{{ __('Dokumen Brankas') }}</h1>
   <div class="code">{{ $document->barcode }}</div>
   <div class="cat">{{ $vault->name }}</div>
   <div class="back-link"><a href="{{ route('ga.vault.scan', $vault) }}">&larr; Kembali ke daftar dokumen {{ $vault->name }}</a></div>
@@ -39,9 +39,9 @@
 
 <div class="status-bar">
   @if($document->isOut())
-    <div class="status-pill taken">Sedang Diambil</div>
+    <div class="status-pill taken">{{ __('Sedang Diambil') }}</div>
   @else
-    <div class="status-pill available">Di Brankas</div>
+    <div class="status-pill available">{{ __('Di Brankas') }}</div>
   @endif
 </div>
 
@@ -60,45 +60,45 @@
     @endif
 
     <div class="form-group">
-      <label class="font-weight-bold">Status <span class="text-danger">*</span></label>
+      <label class="font-weight-bold">{{ __('Status') }} <span class="text-danger">*</span></label>
       <div>
         <div class="custom-control custom-radio custom-control-inline">
           <input type="radio" id="status-pengambilan" name="status" value="pengambilan" class="custom-control-input" required
                  {{ old('status') == 'pengambilan' ? 'checked' : '' }}>
-          <label class="custom-control-label" for="status-pengambilan">Pengambilan</label>
+          <label class="custom-control-label" for="status-pengambilan">{{ __('Pengambilan') }}</label>
         </div>
         <div class="custom-control custom-radio custom-control-inline">
           <input type="radio" id="status-pengembalian" name="status" value="pengembalian" class="custom-control-input"
                  {{ old('status') == 'pengembalian' ? 'checked' : '' }}>
-          <label class="custom-control-label" for="status-pengembalian">Pengembalian</label>
+          <label class="custom-control-label" for="status-pengembalian">{{ __('Pengembalian') }}</label>
         </div>
       </div>
     </div>
 
     <div class="form-group">
-      <label class="font-weight-bold">Tanggal <span class="text-danger">*</span></label>
+      <label class="font-weight-bold">{{ __('Tanggal') }} <span class="text-danger">*</span></label>
       <input type="date" name="transaction_date" class="form-control" value="{{ old('transaction_date', date('Y-m-d')) }}" required>
     </div>
 
     <div class="form-group">
-      <label class="font-weight-bold">Nama <span class="text-danger">*</span></label>
-      <input type="text" name="nama" class="form-control" placeholder="Nama yang mengambil/mengembalikan"
+      <label class="font-weight-bold">{{ __('Nama') }} <span class="text-danger">*</span></label>
+      <input type="text" name="nama" class="form-control" placeholder="{{ __('Nama yang mengambil/mengembalikan') }}"
              value="{{ old('nama') }}" required>
     </div>
 
     <div class="form-group">
-      <label class="font-weight-bold">Keperluan <span class="text-danger">*</span></label>
+      <label class="font-weight-bold">{{ __('Keperluan') }} <span class="text-danger">*</span></label>
       <select name="keperluan" class="form-control" required>
-        <option value="">-- Pilih Keperluan --</option>
-        <option value="pinjam" {{ old('keperluan') == 'pinjam' ? 'selected' : '' }}>Pinjam</option>
-        <option value="jual" {{ old('keperluan') == 'jual' ? 'selected' : '' }}>Jual</option>
-        <option value="pengembalian_jaminan" {{ old('keperluan') == 'pengembalian_jaminan' ? 'selected' : '' }}>Pengembalian Jaminan</option>
-        <option value="pengambilan_dokumen" {{ old('keperluan') == 'pengambilan_dokumen' ? 'selected' : '' }}>Pengambilan Dokumen</option>
+        <option value="">{{ __('-- Pilih Keperluan --') }}</option>
+        <option value="pinjam" {{ old('keperluan') == 'pinjam' ? 'selected' : '' }}>{{ __('Pinjam') }}</option>
+        <option value="jual" {{ old('keperluan') == 'jual' ? 'selected' : '' }}>{{ __('Jual') }}</option>
+        <option value="pengembalian_jaminan" {{ old('keperluan') == 'pengembalian_jaminan' ? 'selected' : '' }}>{{ __('Pengembalian Jaminan') }}</option>
+        <option value="pengambilan_dokumen" {{ old('keperluan') == 'pengambilan_dokumen' ? 'selected' : '' }}>{{ __('Pengambilan Dokumen') }}</option>
       </select>
     </div>
 
     <div class="form-group mb-0">
-      <label class="font-weight-bold">Foto Serah Terima <span class="text-danger">*</span></label>
+      <label class="font-weight-bold">{{ __('Foto Serah Terima') }} <span class="text-danger">*</span></label>
       <div class="camera-box" id="camera-box">
         <video id="camera-video" autoplay playsinline muted></video>
         <img id="camera-result" style="display:none">
@@ -110,22 +110,22 @@
           <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:-2px">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
           </svg>
-          Jepret Foto
+          {{ __('Jepret Foto') }}
         </button>
         <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-retake" style="display:none">
-          Ambil Ulang
+          {{ __('Ambil Ulang') }}
         </button>
       </div>
       <input type="file" name="photo_handover" id="photo_handover" class="d-none" accept="image/*" required>
     </div>
 
     <button type="submit" class="btn btn-primary btn-block btn-lg mt-4" id="btn-submit">
-      <span id="btn-text">Simpan Transaksi</span>
+      <span id="btn-text">{{ __('Simpan Transaksi') }}</span>
     </button>
   </form>
 </div>
 
-<footer>ProPeople &mdash; PT. Pro Energi</footer>
+<footer>{!! __('ProPeople &mdash; PT. Pro Energi') !!}</footer>
 
 <script>
 (function() {

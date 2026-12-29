@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Berhasil - {{ $room->name }}</title>
+  <title>{{ __('Berhasil - :name', ['name' => $room->name]) }}</title>
   <link rel="stylesheet" href="{{ asset('graindashboard/css/graindashboard.css') }}">
   <style>
     body { background:#f4f6fa; min-height:100vh; display:flex; align-items:center; justify-content:center; }
@@ -18,9 +18,9 @@
       <path d="M20 6L9 17l-5-5"/>
     </svg>
   </div>
-  <h2 class="h4 font-weight-bold mb-2">Laporan Terkirim!</h2>
-  <p class="text-muted mb-3">Laporan kebersihan <strong>{{ $room->name }}</strong> berhasil disimpan. Terima kasih!</p>
-  <a href="{{ route('ga.room.scan', $room) }}" class="btn btn-outline-primary btn-sm">Laporan Baru</a>
+  <h2 class="h4 font-weight-bold mb-2">{{ __('Laporan Terkirim!') }}</h2>
+  <p class="text-muted mb-3">{{ __('Laporan kebersihan') }} <strong>{{ $room->name }}</strong> {{ __('berhasil disimpan. Terima kasih!') }}</p>
+  <a href="{{ route('ga.room.scan', $room) }}" class="btn btn-outline-primary btn-sm">{{ __('Laporan Baru') }}</a>
 </div>
 </body>
 </html>

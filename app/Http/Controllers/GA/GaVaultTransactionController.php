@@ -51,7 +51,7 @@ class GaVaultTransactionController extends Controller
         VaultDocumentTransaction::create($data);
 
         return redirect()->route('ga.admin.vault-documents.show', $document)
-            ->with('status', 'Transaksi berhasil dicatat.');
+            ->with('status', __('Transaksi berhasil dicatat.'));
     }
 
     public function photo(VaultDocumentTransaction $transaction)

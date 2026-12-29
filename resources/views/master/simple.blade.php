@@ -8,8 +8,8 @@
   <div class="card-body">
     <nav class="d-none d-md-block" aria-label="breadcrumb">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-        <li class="breadcrumb-item">Master Data</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+        <li class="breadcrumb-item">{{ __('Master Data') }}</li>
         <li class="breadcrumb-item active">{{ $titlePlural }}</li>
       </ol>
     </nav>
@@ -21,11 +21,11 @@
       @csrf
       <div class="form-row align-items-end">
         <div class="form-group col-6 col-md-2 mb-2">
-          <label class="small text-muted mb-1">Kode</label>
+          <label class="small text-muted mb-1">{{ __('Kode') }}</label>
           <input type="text" name="code" class="form-control" placeholder="otomatis" maxlength="20" value="{{ old('code') }}">
         </div>
         <div class="form-group col-6 col-md-3 mb-2">
-          <label class="small text-muted mb-1">Nama <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Nama') }} <span class="text-danger">*</span></label>
           <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" required value="{{ old('name') }}">
         </div>
         @foreach($extraColumns as $field => $meta)
@@ -36,30 +36,30 @@
         @endforeach
         @if($hasSortOrder)
           <div class="form-group col-4 col-md-1 mb-2">
-            <label class="small text-muted mb-1">Urutan</label>
+            <label class="small text-muted mb-1">{{ __('Urutan') }}</label>
             <input type="number" name="sort_order" class="form-control" value="{{ old('sort_order') }}">
           </div>
         @endif
         <div class="form-group col-auto mb-2">
-          <button type="submit" class="btn btn-primary">Tambah</button>
+          <button type="submit" class="btn btn-primary">{{ __('Tambah') }}</button>
         </div>
       </div>
     </form>
 
     @if($rows->isEmpty())
-      <p class="text-muted small">Belum ada data. Tambahkan di atas.</p>
+      <p class="text-muted small">{{ __('Belum ada data. Tambahkan di atas.') }}</p>
     @else
       <div class="table-responsive">
         <table class="table table-sm mb-0">
           <thead class="thead-light">
             <tr>
-              <th style="width:120px">Kode</th>
-              <th>Nama</th>
+              <th style="width:120px">{{ __('Kode') }}</th>
+              <th>{{ __('Nama') }}</th>
               @foreach($extraColumns as $meta)
                 <th style="width:{{ $meta['width'] ?? '140px' }}">{{ $meta['label'] }}</th>
               @endforeach
-              @if($hasSortOrder)<th class="text-center" style="width:90px">Urutan</th>@endif
-              <th class="text-center" style="width:70px">Aktif</th>
+              @if($hasSortOrder)<th class="text-center" style="width:90px">{{ __('Urutan') }}</th>@endif
+              <th class="text-center" style="width:70px">{{ __('Aktif') }}</th>
               <th style="width:80px"></th>
             </tr>
           </thead>
@@ -83,7 +83,7 @@
                 </div>
               </td>
               <td class="align-middle text-nowrap">
-                <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning" title="Simpan"><i class="gd-pencil"></i></button>
+                <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning" title="{{ __('Simpan') }}"><i class="gd-pencil"></i></button>
                 <a href="#" class="btn btn-xs btn-outline-danger"
                    data-confirm="Hapus &ldquo;{{ $row->name }}&rdquo;?"
                    data-confirm-title="Hapus {{ $titlePlural }}"

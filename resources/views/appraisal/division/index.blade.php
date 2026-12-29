@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Divisi')
+@section('title', __('Divisi'))
 
 @section('content')
 @include('components.notification')
@@ -8,60 +8,60 @@
   <div class="card-body">
     <nav class="d-none d-md-block" aria-label="breadcrumb">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-        <li class="breadcrumb-item">Struktur Organisasi</li>
-        <li class="breadcrumb-item active">Divisi</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+        <li class="breadcrumb-item">{{ __('Struktur Organisasi') }}</li>
+        <li class="breadcrumb-item active">{{ __('Divisi') }}</li>
       </ol>
     </nav>
 
-    <div class="h3 mb-4">Divisi</div>
+    <div class="h3 mb-4">{{ __('Divisi') }}</div>
 
     <form method="POST" action="{{ route('appraisal.divisions.store') }}" class="mb-4">
       @csrf
       <div class="form-row align-items-end">
         <div class="form-group col-6 col-md-2 mb-2">
-          <label class="small text-muted mb-1">Kode <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Kode') }} <span class="text-danger">*</span></label>
           <input type="text" name="code" class="form-control @error('code') is-invalid @enderror" required maxlength="20" value="{{ old('code') }}">
         </div>
         <div class="form-group col-6 col-md-3 mb-2">
-          <label class="small text-muted mb-1">Nama Divisi <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Nama Divisi') }} <span class="text-danger">*</span></label>
           <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" required value="{{ old('name') }}">
         </div>
         <div class="form-group col-6 col-md-2 mb-2">
-          <label class="small text-muted mb-1">Perusahaan <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Perusahaan') }} <span class="text-danger">*</span></label>
           <select name="company_id" class="form-control" required>
-            <option value="">— pilih —</option>
+            <option value="">{{ __('— pilih —') }}</option>
             @foreach($companies as $c)<option value="{{ $c->id }}" @selected(old('company_id') == $c->id)>{{ $c->short_name ?? $c->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-6 col-md-2 mb-2">
-          <label class="small text-muted mb-1">Kepala Divisi</label>
+          <label class="small text-muted mb-1">{{ __('Kepala Divisi') }}</label>
           <select name="head_employee_id" class="form-control">
             <option value="">—</option>
             @foreach($employees as $e)<option value="{{ $e->id }}" @selected(old('head_employee_id') == $e->id)>{{ $e->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-6 col-md-2 mb-2">
-          <label class="small text-muted mb-1">Cost Center</label>
+          <label class="small text-muted mb-1">{{ __('Cost Center') }}</label>
           <input type="text" name="cost_center" class="form-control" value="{{ old('cost_center') }}">
         </div>
         <div class="form-group col-auto mb-2">
-          <button type="submit" class="btn btn-primary">Tambah</button>
+          <button type="submit" class="btn btn-primary">{{ __('Tambah') }}</button>
         </div>
       </div>
     </form>
 
     @if($divisions->isEmpty())
-      <p class="text-muted small">Belum ada divisi.</p>
+      <p class="text-muted small">{{ __('Belum ada divisi.') }}</p>
     @else
       <div class="table-responsive">
         <table class="table table-sm mb-0">
           <thead class="thead-light">
             <tr>
-              <th style="width:100px">Kode</th><th>Nama</th><th style="width:150px">Perusahaan</th>
-              <th style="width:180px">Kepala</th><th style="width:110px">Cost Center</th>
-              <th class="text-center" style="width:70px">Dept</th>
-              <th class="text-center" style="width:70px">Aktif</th><th style="width:80px"></th>
+              <th style="width:100px">{{ __('Kode') }}</th><th>{{ __('Nama') }}</th><th style="width:150px">{{ __('Perusahaan') }}</th>
+              <th style="width:180px">{{ __('Kepala') }}</th><th style="width:110px">{{ __('Cost Center') }}</th>
+              <th class="text-center" style="width:70px">{{ __('Dept') }}</th>
+              <th class="text-center" style="width:70px">{{ __('Aktif') }}</th><th style="width:80px"></th>
             </tr>
           </thead>
           <tbody>
@@ -93,9 +93,9 @@
               <td class="align-middle text-nowrap">
                 <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></button>
                 <a href="#" class="btn btn-xs btn-outline-danger"
-                   data-confirm="Hapus divisi {{ $d->name }}?" data-confirm-title="Hapus Divisi"
+                   data-confirm="Hapus divisi {{ $d->name }}?" data-confirm-title="{{ __('Hapus Divisi') }}"
                    data-form="del-div-{{ $d->id }}"
-                   @if($d->departments_count > 0 || $d->employees_count > 0) style="pointer-events:none;opacity:.4" title="Masih dipakai" @endif>
+                   @if($d->departments_count > 0 || $d->employees_count > 0) style="pointer-events:none;opacity:.4" title="{{ __('Masih dipakai') }}" @endif>
                   <i class="gd-trash"></i>
                 </a>
               </td>

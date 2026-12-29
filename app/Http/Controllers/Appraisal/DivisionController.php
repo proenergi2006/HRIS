@@ -35,7 +35,7 @@ class DivisionController extends Controller
         $division = Division::create($data);
         $this->logOrgChange('division', $division, 'created', [], $request->date('effective_date'));
 
-        return back()->with('status', 'Divisi berhasil ditambahkan.');
+        return back()->with('status', __('Divisi berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Division $division)
@@ -51,19 +51,19 @@ class DivisionController extends Controller
             $this->logOrgChange('division', $division, $action, $diff, $request->date('effective_date'));
         }
 
-        return back()->with('status', 'Divisi berhasil diperbarui.');
+        return back()->with('status', __('Divisi berhasil diperbarui.'));
     }
 
     public function destroy(Division $division)
     {
         if ($division->departments()->exists() || $division->employees()->exists()) {
-            return back()->with('error', 'Divisi tidak bisa dihapus karena masih dipakai departemen/karyawan.');
+            return back()->with('error', __('Divisi tidak bisa dihapus karena masih dipakai departemen/karyawan.'));
         }
 
         $this->logOrgChange('division', $division, 'deleted');
         $division->delete();
 
-        return back()->with('status', 'Divisi berhasil dihapus.');
+        return back()->with('status', __('Divisi berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

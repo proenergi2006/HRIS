@@ -35,7 +35,7 @@ class BuktiPotongController extends Controller
     public function myPdf(Request $request, int $year)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
         $company = Company::findOrFail($employee->company_id);
 
         return $this->pdf($company, $employee, $year);
@@ -47,7 +47,7 @@ class BuktiPotongController extends Controller
 
         $rows = $this->build($company->id, $year);
         $data = collect($rows)->firstWhere('employee_id', $employee->id);
-        abort_unless($data, 404, 'Tidak ada data pajak untuk karyawan/tahun ini.');
+        abort_unless($data, 404, __('Tidak ada data pajak untuk karyawan/tahun ini.'));
 
         $pdf = Pdf::loadView('hr.payroll.bukti-potong.pdf', [
             'company'  => $company,

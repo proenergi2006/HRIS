@@ -1,56 +1,39 @@
 @extends('layouts.grain')
-@section('title', 'Kelola Saldo Medical')
-
+@section('title', __('Kelola Saldo Medical'))
 
 @section('content')
 <style>
-  .sm-stat { border:0; border-left:4px solid #1f2d4d; }
-  .sm-stat .lbl { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; }
-  .sm-stat .val { font-size:1.35rem; font-weight:700; color:#1f2d4d; }
-  .sm-avatar { width:34px; height:34px; border-radius:50%; background:#e8ecf4; color:#1f2d4d; font-weight:700;
-               font-size:.78rem; display:inline-flex; align-items:center; justify-content:center; flex:none; }
-  .sm-table td { vertical-align:middle; }
-  .sm-bar { height:6px; border-radius:3px; background:#e5e7eb; overflow:hidden; min-width:90px; }
-  .sm-bar > span { display:block; height:100%; background:#1f2d4d; }
-  .sm-bar.warn > span { background:#c2410c; }
+  .sm-num { font-variant-numeric: tabular-nums; }
+  .sm-table td, .sm-table th { vertical-align:middle; padding-top:.35rem; padding-bottom:.35rem; }
+  .sm-table .sm-input { max-width:170px; margin-left:auto; }
   tr.sm-changed { background:#fff8e1; }
-  tr.sm-changed .sm-input { border-color:#f59e0b; }
   .sm-pager .page-link { color:#1f2d4d; cursor:pointer; }
   .sm-pager .page-item.active .page-link { background:#1f2d4d; border-color:#1f2d4d; color:#fff; }
-  .sm-pager .page-item.disabled .page-link { color:#9ca3af; cursor:default; }
+  .sm-pager .page-item.disabled .page-link { color:#6b7280; cursor:default; }
   .sm-sticky { position:sticky; bottom:0; z-index:5; background:#fff; border-top:1px solid #e5e7eb; }
+  .sm-summary { color:#374151; }
+  .sm-summary b { color:#1f2d4d; }
 </style>
 @include('components.notification')
 
 @php
   $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
-  $totAwal = $balances->sum('initial_balance');
-  $totPakai = $balances->sum('used_balance');
-  $totSisa = $balances->sum(fn ($b) => $b->remaining_balance);
+  $shown = $users->pluck('id');
+  $bals = $balances->only($shown->all());
+  $totAwal = $bals->sum('initial_balance');
+  $totPakai = $bals->sum('used_balance');
+  $totSisa = $bals->sum(fn ($b) => $b->remaining_balance);
   $sudahAda = $users->filter(fn ($u) => isset($balances[$u->id]))->count();
 @endphp
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
   <div>
-    <div class="h3 mb-0">Kelola Saldo Medical</div>
-    <small class="text-muted">Atur plafon medical per karyawan untuk tahun {{ $year }}.</small>
+    <h1 class="h3 mb-0">{{ __('Kelola Saldo Medical') }}</h1>
+    <small class="text-muted">{{ __('Atur plafon medical per karyawan untuk tahun :year.', ['year' => $year]) }}</small>
   </div>
   <a href="{{ route('reimbursement.admin.index') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="gd-angle-left mr-1"></i> Kembali
+    <i class="gd-angle-left mr-1"></i> {{ __('Kembali') }}
   </a>
-</div>
-
-{{-- Ringkasan --}}
-<div class="row mb-3">
-  <div class="col-6 col-lg-3 mb-2"><div class="card sm-stat h-100"><div class="card-body py-3">
-    <div class="lbl">Karyawan</div><div class="val">{{ $users->count() }}</div>
-    <small class="text-muted">{{ $sudahAda }} sudah punya saldo</small></div></div></div>
-  <div class="col-6 col-lg-3 mb-2"><div class="card sm-stat h-100"><div class="card-body py-3">
-    <div class="lbl">Total Saldo Awal</div><div class="val">{{ $rp($totAwal) }}</div></div></div></div>
-  <div class="col-6 col-lg-3 mb-2"><div class="card sm-stat h-100"><div class="card-body py-3">
-    <div class="lbl">Total Terpakai</div><div class="val">{{ $rp($totPakai) }}</div></div></div></div>
-  <div class="col-6 col-lg-3 mb-2"><div class="card sm-stat h-100"><div class="card-body py-3">
-    <div class="lbl">Total Sisa</div><div class="val">{{ $rp($totSisa) }}</div></div></div></div>
 </div>
 
 <form method="POST" action="{{ route('reimbursement.admin.balances.upsert') }}" id="smForm">
@@ -58,27 +41,43 @@
 <input type="hidden" name="year" value="{{ $year }}">
 
 <div class="card">
-  {{-- Toolbar --}}
   <div class="card-header bg-white">
+    <p class="sm-summary small mb-2 sm-num">
+      <b>{{ $users->count() }}</b> {{ __('karyawan,') }} <b>{{ $sudahAda }}</b> {{ __('sudah punya saldo · Saldo awal') }} <b>{{ $rp($totAwal) }}</b> {{ __('· Terpakai') }} <b>{{ $rp($totPakai) }}</b> {{ __('· Sisa') }} <b>{{ $rp($totSisa) }}</b>
+    </p>
+
+    {{-- Satu baris toolbar: cari, filter, isi massal, tahun --}}
     <div class="d-flex flex-wrap align-items-center" style="gap:.5rem">
-      <div class="input-group input-group-sm" style="max-width:280px">
-        <input type="text" id="smSearch" class="form-control" placeholder="Cari nama / email / PT...">
-      </div>
-      <select id="smFilter" class="form-control form-control-sm" style="width:auto">
-        <option value="">Semua status</option>
-        <option value="none">Belum ada saldo</option>
-        <option value="has">Sudah ada saldo</option>
-        <option value="low">Sisa habis / &lt; 20%</option>
-        <option value="changed">Belum disimpan</option>
+      <input type="text" id="smSearch" class="form-control form-control-sm" style="width:230px"
+             placeholder="{{ __('Cari nama / email / PT...') }}" aria-label="{{ __('Cari karyawan') }}">
+      <select id="smFilter" class="form-control form-control-sm" style="width:auto" aria-label="{{ __('Filter status') }}">
+        <option value="">{{ __('Semua status') }}</option>
+        <option value="none">{{ __('Belum ada saldo') }}</option>
+        <option value="has">{{ __('Sudah ada saldo') }}</option>
+        <option value="low">{!! __('Sisa habis / &lt; 20%') !!}</option>
+        <option value="changed">{{ __('Belum disimpan') }}</option>
       </select>
-      <select id="smSize" class="form-control form-control-sm" style="width:auto">
-        <option value="10">10 / halaman</option>
-        <option value="25" selected>25 / halaman</option>
-        <option value="50">50 / halaman</option>
-        <option value="100">100 / halaman</option>
+      <select id="smSize" class="form-control form-control-sm" style="width:auto" aria-label="{{ __('Baris per halaman') }}">
+        <option value="10">{{ __('10 / halaman') }}</option>
+        <option value="25" selected>{{ __('25 / halaman') }}</option>
+        <option value="50">{{ __('50 / halaman') }}</option>
+        <option value="100">{{ __('100 / halaman') }}</option>
       </select>
+
+      <span class="text-muted px-1" aria-hidden="true">|</span>
+
+      <input type="text" id="smBulk" data-rupiah class="form-control form-control-sm text-right" style="width:140px"
+             placeholder="{{ __('Nominal sama') }}" aria-label="{{ __('Nominal untuk isi massal') }}">
+      <button type="button" id="smBulkBtn" class="btn btn-sm btn-outline-primary"
+              title="{{ __('Isi baris yang sedang terfilter (semua halaman)') }}">{{ __('Isi massal') }}</button>
+      <label class="mb-0 small text-muted" title="{{ __('Kalau dicentang, baris yang sudah punya saldo juga ditimpa') }}">
+        <input type="checkbox" id="smBulkOver"> {{ __('timpa yang sudah terisi') }}
+      </label>
+
       <div class="ml-auto d-flex align-items-center" style="gap:.5rem">
-        <label class="mb-0 small font-weight-bold text-muted">Tahun</label>
+        <a href="{{ route('reimbursement.admin.balances', ['year' => $year, 'semua' => $semua ? 0 : 1]) }}"
+           class="small text-muted" id="smAllLink">{{ $semua ? __('Hanya karyawan') : __('Tampilkan semua akun') }}</a>
+        <label for="smYear" class="mb-0 small font-weight-bold text-muted">{{ __('Tahun') }}</label>
         <select id="smYear" class="form-control form-control-sm" style="width:auto">
           @for($y = now()->year + 1; $y >= 2024; $y--)
             <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -86,31 +85,19 @@
         </select>
       </div>
     </div>
-
-    <div class="d-flex flex-wrap align-items-center mt-3 p-2 rounded" style="gap:.5rem;background:#f3f5f9">
-      <span class="small font-weight-bold" style="color:#1f2d4d">Isi massal</span>
-      <span class="small text-muted">Terapkan satu nominal ke semua karyawan yang sedang terfilter:</span>
-      <input type="text" id="smBulk" data-rupiah class="form-control form-control-sm text-right" style="width:170px" placeholder="mis. 5.000.000">
-      <button type="button" id="smBulkBtn" class="btn btn-sm btn-outline-primary">Terapkan</button>
-    </div>
-    <small class="text-muted d-block mt-2">
-      Pindah halaman, cari, atau filter <b>tidak menghapus</b> isian Anda — semua perubahan baru tersimpan saat menekan
-      <b>Simpan Semua Saldo</b>. Baris kuning = belum disimpan.
-    </small>
   </div>
 
   <div class="card-body p-0">
     <div class="table-responsive">
-    <table class="table table-hover mb-0 sm-table" id="smTable">
+    <table class="table table-hover table-sm mb-0 sm-table" id="smTable">
       <thead class="thead-light">
         <tr>
-          <th style="width:48px">#</th>
-          <th>Karyawan</th>
-          <th>PT</th>
-          <th class="text-right" style="width:180px">Saldo Awal (Rp)</th>
-          <th class="text-right" style="width:140px">Terpakai</th>
-          <th class="text-right" style="width:140px">Sisa</th>
-          <th style="width:120px">Pemakaian</th>
+          <th style="width:44px">#</th>
+          <th>{{ __('Karyawan') }}</th>
+          <th>{{ __('PT') }}</th>
+          <th class="text-right" style="width:190px">{{ __('Saldo Awal (Rp)') }}</th>
+          <th class="text-right" style="width:140px">{{ __('Terpakai') }}</th>
+          <th class="text-right" style="width:170px">{{ __('Sisa') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -119,48 +106,30 @@
           $bal = $balances[$u->id] ?? null;
           $init = (int) ($bal?->initial_balance ?? 0);
           $used = (int) ($bal?->used_balance ?? 0);
-          $pct = $init > 0 ? min(100, round($used / $init * 100)) : 0;
-          $low = $bal && $init > 0 && ($init - $used) <= $init * 0.2;
+          $sisa = $bal ? $bal->remaining_balance : 0;
+          $low = $bal && $init > 0 && $sisa <= $init * 0.2;
           $pt = $u->employee?->company?->name ?? '—';
-          $ini = collect(preg_split('/\s+/', trim($u->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
         @endphp
         <tr data-q="{{ mb_strtolower($u->name . ' ' . $u->email . ' ' . $pt) }}"
-            data-has="{{ $bal ? 1 : 0 }}" data-low="{{ $low || ($bal && $init > 0 && $init - $used <= 0) ? 1 : 0 }}"
-            data-orig="{{ $init }}">
+            data-has="{{ $bal ? 1 : 0 }}" data-low="{{ $low ? 1 : 0 }}" data-orig="{{ $init }}">
           <td class="text-muted small row-no"></td>
-          <td>
-            <div class="d-flex align-items-center">
-              <span class="sm-avatar mr-2">{{ $ini }}</span>
-              <div>
-                <div class="font-weight-bold">{{ $u->name }}</div>
-                <div class="text-muted small">{{ $u->email }}</div>
-              </div>
-            </div>
-          </td>
+          <td title="{{ $u->email }}">{{ $u->name }}</td>
           <td class="small">{{ $pt }}</td>
           <td class="text-right">
             <input type="hidden" name="balances[{{ $loop->index }}][user_id]" value="{{ $u->id }}">
             <input type="number" data-rupiah name="balances[{{ $loop->index }}][initial_balance]"
-                   class="form-control form-control-sm text-right sm-input"
-                   value="{{ $init }}" min="0" step="1000" required>
+                   class="form-control form-control-sm text-right sm-input sm-num"
+                   value="{{ $init }}" min="0" step="1000"
+                   aria-label="Saldo awal {{ $u->name }}">
           </td>
-          <td class="text-right {{ $used > 0 ? 'text-danger' : 'text-muted' }}">
-            {{ $bal ? $rp($used) : '-' }}
-          </td>
-          <td class="text-right font-weight-bold {{ $bal && $bal->remaining_balance > 0 ? 'text-success' : 'text-muted' }}">
-            {{ $bal ? $rp($bal->remaining_balance) : '-' }}
-          </td>
-          <td>
-            @if($bal && $init > 0)
-              <div class="sm-bar {{ $low ? 'warn' : '' }}"><span style="width:{{ $pct }}%"></span></div>
-              <div class="small text-muted">{{ $pct }}%</div>
-            @else
-              <span class="small text-muted">Belum diatur</span>
-            @endif
+          <td class="text-right sm-num {{ $used > 0 ? '' : 'text-muted' }}">{{ $bal ? $rp($used) : '-' }}</td>
+          <td class="text-right sm-num {{ $bal ? 'font-weight-bold' : 'text-muted' }}">
+            {{ $bal ? $rp($sisa) : '-' }}
+            @if($low)<span class="small font-weight-normal text-muted">· {{ $sisa > 0 ? 'menipis' : 'habis' }}</span>@endif
           </td>
         </tr>
       @endforeach
-        <tr id="smEmpty" style="display:none"><td colspan="7" class="text-center text-muted py-4">Tidak ada karyawan yang cocok.</td></tr>
+        <tr id="smEmpty" style="display:none"><td colspan="6" class="text-center text-muted py-4">{{ __('Tidak ada karyawan yang cocok.') }}</td></tr>
       </tbody>
     </table>
     </div>
@@ -168,15 +137,16 @@
 
   <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center" style="gap:.5rem">
     <small class="text-muted" id="smInfo"></small>
-    <nav><ul class="pagination pagination-sm mb-0 sm-pager" id="smPager"></ul></nav>
+    <nav aria-label="{{ __('Halaman') }}"><ul class="pagination pagination-sm mb-0 sm-pager" id="smPager"></ul></nav>
   </div>
 
   <div class="card-footer sm-sticky d-flex flex-wrap align-items-center" style="gap:.75rem">
     <button type="submit" class="btn btn-primary">
-      <i class="gd-save mr-1"></i> Simpan Semua Saldo
+      <i class="gd-save mr-1"></i> {{ __('Simpan Semua Saldo') }}
     </button>
-    <span class="badge badge-warning" id="smDirty" style="display:none"></span>
-    <small class="text-muted">Perubahan saldo tidak mempengaruhi pengajuan yang sudah disetujui.</small>
+    <button type="button" id="smReset" class="btn btn-outline-secondary" style="display:none">{{ __('Batalkan perubahan') }}</button>
+    <span class="small" id="smDirty" style="display:none"></span>
+    <small class="text-muted ml-auto">{{ __('Perubahan saldo tidak mempengaruhi pengajuan yang sudah disetujui.') }}</small>
   </div>
 </div>
 </form>
@@ -188,7 +158,10 @@ document.addEventListener('DOMContentLoaded', function () {
   var page = 1;
 
   function num(v) { return parseInt(String(v || '').replace(/[^\d]/g, ''), 10) || 0; }
-  function isChanged(tr) { return num(tr.querySelector('.sm-input').value) !== parseInt(tr.dataset.orig, 10); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function inp(tr) { return tr.querySelector('.sm-input'); }
+  function orig(tr) { return parseInt(tr.dataset.orig, 10); }
+  function isChanged(tr) { return num(inp(tr).value) !== orig(tr); }
 
   function matches(tr) {
     var q = $('smSearch').value.trim().toLowerCase();
@@ -200,6 +173,11 @@ document.addEventListener('DOMContentLoaded', function () {
       case 'changed': return isChanged(tr);
     }
     return true;
+  }
+
+  function visibleRows() {
+    var size = parseInt($('smSize').value, 10), vis = rows.filter(matches), start = (page - 1) * size;
+    return vis.slice(start, start + size);
   }
 
   function render() {
@@ -215,8 +193,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     $('smEmpty').style.display = vis.length ? 'none' : '';
     $('smInfo').textContent = vis.length
-      ? 'Menampilkan ' + (start + 1) + '–' + Math.min(start + size, vis.length) + ' dari ' + vis.length + ' karyawan'
-      : '0 karyawan';
+      ? @json(__('Menampilkan')) + ' ' + (start + 1) + '–' + Math.min(start + size, vis.length) + ' ' + @json(__('dari')) + ' ' + vis.length + ' ' + @json(__('karyawan'))
+      : '0 ' + @json(__('karyawan'));
 
     var html = '', add = function (label, p, dis, act) {
       html += '<li class="page-item' + (dis ? ' disabled' : '') + (act ? ' active' : '') + '"><a class="page-link" data-p="' + p + '">' + label + '</a></li>';
@@ -238,7 +216,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (c) n++;
     });
     $('smDirty').style.display = n ? '' : 'none';
-    $('smDirty').textContent = n + ' baris belum disimpan';
+    $('smReset').style.display = n ? '' : 'none';
+    $('smDirty').textContent = n + ' baris belum disimpan. Perubahan baru tersimpan setelah menekan Simpan.';
     return n;
   }
 
@@ -252,37 +231,72 @@ document.addEventListener('DOMContentLoaded', function () {
   ['smSearch', 'smFilter', 'smSize'].forEach(function (id) {
     $(id).addEventListener(id === 'smSearch' ? 'input' : 'change', function () { page = 1; render(); });
   });
-  document.querySelectorAll('.sm-input').forEach(function (inp) {
-    inp.addEventListener('input', function () {
-      inp.closest('tr').classList.toggle('sm-changed', isChanged(inp.closest('tr')));
-      markDirty();
+
+  rows.forEach(function (tr) {
+    var el = inp(tr);
+    el.addEventListener('input', markDirty);
+    // Kolom dikosongkan lalu ditinggal: kembalikan ke nilai awal (bukan 0, bukan form tertolak diam-diam).
+    el.addEventListener('blur', function () { if (el.value.trim() === '') { el.value = fmt(orig(tr)); markDirty(); } });
+    // Enter / panah bawah-atas pindah antar baris; Enter tidak lagi menyimpan seluruh form.
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      var list = visibleRows(), i = list.indexOf(tr), step = e.key === 'ArrowUp' ? -1 : 1, next = list[i + step];
+      if (!next) {
+        var pages = Math.ceil(rows.filter(matches).length / parseInt($('smSize').value, 10));
+        if (step === 1 && page < pages) { page++; render(); next = visibleRows()[0]; }
+        else if (step === -1 && page > 1) { page--; render(); var l = visibleRows(); next = l[l.length - 1]; }
+      }
+      if (next) { inp(next).focus(); inp(next).select(); }
     });
   });
 
   $('smBulkBtn').addEventListener('click', function () {
     var v = num($('smBulk').value);
+    if (!v) { $('smBulk').focus(); return; }
+    var over = $('smBulkOver').checked;
     var target = rows.filter(matches);
-    if (!target.length) return;
-    if (!confirm('Isi saldo awal Rp ' + v.toLocaleString('id-ID') + ' untuk ' + target.length + ' karyawan yang sedang terfilter (semua halaman)?')) return;
+    var skip = over ? 0 : target.filter(function (tr) { return num(inp(tr).value) > 0; }).length;
+    var fill = target.length - skip;
+    var overwritten = over ? target.filter(function (tr) { return num(inp(tr).value) > 0; }).length : 0;
+    if (!fill) { alert(@json(__('Tidak ada baris kosong untuk diisi. Centang "timpa yang sudah terisi" bila ingin menimpa.'))); return; }
+    if (!confirm('Isi Rp ' + fmt(v) + ' untuk ' + fill + ' karyawan (semua halaman yang terfilter)?'
+        + (skip ? '\n' + skip + ' yang sudah punya saldo dilewati.' : '')
+        + (overwritten ? '\n' + overwritten + ' saldo yang sudah ada akan DITIMPA.' : '')
+        + '\n\nMasih bisa dibatalkan lewat "Batalkan perubahan" sebelum menyimpan.')) return;
     target.forEach(function (tr) {
-      var inp = tr.querySelector('.sm-input');
-      inp.value = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      if (!over && num(inp(tr).value) > 0) return;
+      inp(tr).value = fmt(v);
     });
     markDirty(); render();
   });
 
-  // Ganti tahun = muat ulang halaman; konfirmasi bila ada isian belum disimpan.
+  $('smReset').addEventListener('click', function () {
+    if (!confirm(@json(__('Kembalikan semua isian yang belum disimpan ke nilai awal?')))) return;
+    rows.forEach(function (tr) { inp(tr).value = fmt(orig(tr)); });
+    markDirty(); render();
+  });
+
+  var base = '{{ route('reimbursement.admin.balances') }}';
   $('smYear').addEventListener('change', function () {
-    if (markDirty() && !confirm('Ada perubahan yang belum disimpan. Pindah tahun dan buang perubahan?')) {
+    if (markDirty() && !confirm(@json(__('Ada perubahan yang belum disimpan. Pindah tahun dan buang perubahan?')))) {
       this.value = '{{ $year }}'; return;
     }
-    window.location = '{{ route('reimbursement.admin.balances') }}?year=' + this.value;
+    window.location = base + '?year=' + this.value + '&semua={{ $semua ? 1 : 0 }}';
   });
+  $('smAllLink').addEventListener('click', function (e) {
+    if (markDirty() && !confirm(@json(__('Ada perubahan yang belum disimpan. Lanjut dan buang perubahan?')))) e.preventDefault();
+  });
+
   window.addEventListener('beforeunload', function (e) {
     if (window.__smSubmitting || !markDirty()) return;
     e.preventDefault(); e.returnValue = '';
   });
-  $('smForm').addEventListener('submit', function () { window.__smSubmitting = true; });
+  $('smForm').addEventListener('submit', function () {
+    // Pengaman terakhir: kolom kosong di halaman lain dikembalikan ke nilai awal, supaya submit tidak tertolak diam-diam.
+    rows.forEach(function (tr) { if (inp(tr).value.trim() === '') inp(tr).value = fmt(orig(tr)); });
+    window.__smSubmitting = true;
+  });
 
   markDirty(); render();
 });

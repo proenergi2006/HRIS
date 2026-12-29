@@ -29,7 +29,7 @@ class CompanyBankController extends Controller
         $data = $this->validated($request);
         $this->save(new CompanyBank(), $data, $request);
 
-        return back()->with('status', 'Rekening perusahaan berhasil ditambahkan.');
+        return back()->with('status', __('Rekening perusahaan berhasil ditambahkan.'));
     }
 
     public function update(Request $request, CompanyBank $companyBank)
@@ -37,14 +37,14 @@ class CompanyBankController extends Controller
         $data = $this->validated($request, $companyBank->id);
         $this->save($companyBank, $data, $request);
 
-        return back()->with('status', 'Rekening perusahaan berhasil diperbarui.');
+        return back()->with('status', __('Rekening perusahaan berhasil diperbarui.'));
     }
 
     public function destroy(CompanyBank $companyBank)
     {
         $companyBank->delete();
 
-        return back()->with('status', 'Rekening perusahaan berhasil dihapus.');
+        return back()->with('status', __('Rekening perusahaan berhasil dihapus.'));
     }
 
     private function save(CompanyBank $model, array $data, Request $request): void

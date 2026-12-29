@@ -30,7 +30,7 @@ class PeriodController extends Controller implements HasMiddleware
     {
         $data = $this->validated($request);
         AppraisalPeriod::create($data);
-        return redirect()->route('appraisal.periods.index')->with('status', 'Periode berhasil dibuat.');
+        return redirect()->route('appraisal.periods.index')->with('status', __('Periode berhasil dibuat.'));
     }
 
     public function edit(AppraisalPeriod $period)
@@ -42,16 +42,16 @@ class PeriodController extends Controller implements HasMiddleware
     {
         $data = $this->validated($request);
         $period->update($data);
-        return redirect()->route('appraisal.periods.index')->with('status', 'Periode berhasil diperbarui.');
+        return redirect()->route('appraisal.periods.index')->with('status', __('Periode berhasil diperbarui.'));
     }
 
     public function destroy(AppraisalPeriod $period)
     {
         if ($period->appraisals()->count() > 0) {
-            return back()->with('error', 'Periode tidak bisa dihapus karena sudah memiliki data penilaian.');
+            return back()->with('error', __('Periode tidak bisa dihapus karena sudah memiliki data penilaian.'));
         }
         $period->delete();
-        return redirect()->route('appraisal.periods.index')->with('status', 'Periode berhasil dihapus.');
+        return redirect()->route('appraisal.periods.index')->with('status', __('Periode berhasil dihapus.'));
     }
 
     public function toggle(AppraisalPeriod $period)
@@ -60,7 +60,7 @@ class PeriodController extends Controller implements HasMiddleware
             'status' => $period->status === 'open' ? 'closed' : 'open',
         ]);
         $label = $period->status === 'open' ? 'dibuka' : 'ditutup';
-        return back()->with('status', "Periode \"{$period->name}\" berhasil {$label}.");
+        return back()->with('status', __('Periode ":name" berhasil :label.', ['name' => $period->name, 'label' => $label]));
     }
 
     private function validated(Request $request): array

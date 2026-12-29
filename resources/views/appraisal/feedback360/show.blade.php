@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('appraisal.feedback360.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('appraisal.feedback360.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="d-flex justify-content-between align-items-start flex-wrap mb-4" style="gap:.5rem">
   <div>
@@ -16,33 +16,33 @@
   </div>
   <div>
     @if($cycle->status === 'draft')
-      <form method="POST" action="{{ route('appraisal.feedback360.open', $cycle) }}" class="d-inline">@csrf<button class="btn btn-sm btn-success">Buka Cycle</button></form>
+      <form method="POST" action="{{ route('appraisal.feedback360.open', $cycle) }}" class="d-inline">@csrf<button class="btn btn-sm btn-success">{{ __('Buka Cycle') }}</button></form>
     @elseif($cycle->status === 'open')
-      <form method="POST" action="{{ route('appraisal.feedback360.close', $cycle) }}" class="d-inline" onsubmit="return confirm('Tutup cycle? Rater tidak bisa isi lagi setelah ini.')">@csrf<button class="btn btn-sm btn-outline-danger">Tutup Cycle</button></form>
+      <form method="POST" action="{{ route('appraisal.feedback360.close', $cycle) }}" class="d-inline" onsubmit="return confirm('{{ __('Tutup cycle? Rater tidak bisa isi lagi setelah ini.') }}')">@csrf<button class="btn btn-sm btn-outline-danger">{{ __('Tutup Cycle') }}</button></form>
     @endif
   </div>
 </div>
 
 @if($cycle->status === 'draft')
 <div class="card mb-4">
-  <div class="card-header font-weight-bold">Tambah Subjek + Rater</div>
+  <div class="card-header font-weight-bold">{{ __('Tambah Subjek + Rater') }}</div>
   <div class="card-body">
     <form method="POST" action="{{ route('appraisal.feedback360.add-subject', $cycle) }}">
       @csrf
       <div class="form-group">
-        <label class="small">Karyawan yang Dinilai <span class="text-danger">*</span></label>
+        <label class="small">{{ __('Karyawan yang Dinilai') }} <span class="text-danger">*</span></label>
         <select name="subject_employee_id" class="form-control form-control-sm" required>
-          <option value="">-- Pilih --</option>
+          <option value="">{{ __('-- Pilih --') }}</option>
           @foreach($employees as $e)<option value="{{ $e->id }}">{{ $e->name }}</option>@endforeach
         </select>
-        <small class="form-text text-muted">Penilaian diri sendiri (self) otomatis ditambahkan.</small>
+        <small class="form-text text-muted">{{ __('Penilaian diri sendiri (self) otomatis ditambahkan.') }}</small>
       </div>
-      <label class="small font-weight-bold">Rater Tambahan (atasan / rekan / bawahan)</label>
+      <label class="small font-weight-bold">{{ __('Rater Tambahan (atasan / rekan / bawahan)') }}</label>
       @for($i = 0; $i < 5; $i++)
         <div class="form-row">
           <div class="form-group col-md-7 mb-2">
             <select name="rater_employee_ids[]" class="form-control form-control-sm">
-              <option value="">-- (kosongkan kalau tak dipakai) --</option>
+              <option value="">{{ __('-- (kosongkan kalau tak dipakai) --') }}</option>
               @foreach($employees as $e)<option value="{{ $e->id }}">{{ $e->name }}</option>@endforeach
             </select>
           </div>
@@ -56,7 +56,7 @@
           </div>
         </div>
       @endfor
-      <button class="btn btn-sm btn-primary mt-2">Tambahkan</button>
+      <button class="btn btn-sm btn-primary mt-2">{{ __('Tambahkan') }}</button>
     </form>
   </div>
 </div>
@@ -70,7 +70,7 @@
       <div class="border-bottom p-3">
         <div class="d-flex justify-content-between align-items-center">
           <span class="font-weight-bold">{{ $subject->name }}</span>
-          <a href="{{ route('appraisal.feedback360.results', [$cycle, $subject]) }}" class="btn btn-xs btn-outline-info">Lihat Hasil</a>
+          <a href="{{ route('appraisal.feedback360.results', [$cycle, $subject]) }}" class="btn btn-xs btn-outline-info">{{ __('Lihat Hasil') }}</a>
         </div>
         <div class="d-flex flex-wrap mt-2" style="gap:.4rem">
           @foreach($reviews as $r)
@@ -78,8 +78,8 @@
               {{ $r->rater->name }} <span class="text-muted">({{ \App\Models\Appraisal\Feedback360Review::$relationLabels[$r->relation_type] }})</span>
               <span class="badge badge-{{ $r->isSubmitted() ? 'success' : 'secondary' }} ml-1">{{ $r->isSubmitted() ? 'Terkirim' : 'Menunggu' }}</span>
               @if($cycle->status === 'draft' && $r->relation_type !== 'self')
-                <form method="POST" action="{{ route('appraisal.feedback360.remove-review', [$cycle, $r]) }}" class="d-inline" onsubmit="return confirm('Hapus rater ini?')">
-                  @csrf @method('DELETE')<button class="btn btn-link btn-sm p-0 ml-1 text-danger" style="line-height:1">&times;</button>
+                <form method="POST" action="{{ route('appraisal.feedback360.remove-review', [$cycle, $r]) }}" class="d-inline" onsubmit="return confirm('{{ __('Hapus rater ini?') }}')">
+                  @csrf @method('DELETE')<button class="btn btn-link btn-sm p-0 ml-1 text-danger" style="line-height:1">{!! __('&times;') !!}</button>
                 </form>
               @endif
             </span>
@@ -87,7 +87,7 @@
         </div>
       </div>
     @empty
-      <p class="text-muted small p-3 mb-0">Belum ada subjek. Tambahkan lewat form di atas.</p>
+      <p class="text-muted small p-3 mb-0">{{ __('Belum ada subjek. Tambahkan lewat form di atas.') }}</p>
     @endforelse
   </div>
 </div>

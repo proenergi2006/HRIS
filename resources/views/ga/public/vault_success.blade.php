@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Berhasil - {{ $document->barcode }}</title>
+  <title>{{ __('Berhasil - :barcode', ['barcode' => $document->barcode]) }}</title>
   <link rel="stylesheet" href="{{ asset('graindashboard/css/graindashboard.css') }}">
   <style>
     body { background:#f4f6fa; min-height:100vh; display:flex; align-items:center; justify-content:center; }
@@ -18,9 +18,9 @@
       <path d="M20 6L9 17l-5-5"/>
     </svg>
   </div>
-  <h2 class="h4 font-weight-bold mb-2">Transaksi Tersimpan!</h2>
-  <p class="text-muted mb-3">Transaksi dokumen <strong>{{ $document->barcode }}</strong> di berangkas <strong>{{ $vault->name }}</strong> berhasil disimpan. Terima kasih!</p>
-  <a href="{{ route('ga.vault.scan', $vault) }}" class="btn btn-outline-primary btn-sm">Kembali ke Daftar Dokumen</a>
+  <h2 class="h4 font-weight-bold mb-2">{{ __('Transaksi Tersimpan!') }}</h2>
+  <p class="text-muted mb-3">{{ __('Transaksi dokumen') }} <strong>{{ $document->barcode }}</strong> {{ __('di berangkas') }} <strong>{{ $vault->name }}</strong> {{ __('berhasil disimpan. Terima kasih!') }}</p>
+  <a href="{{ route('ga.vault.scan', $vault) }}" class="btn btn-outline-primary btn-sm">{{ __('Kembali ke Daftar Dokumen') }}</a>
 </div>
 </body>
 </html>

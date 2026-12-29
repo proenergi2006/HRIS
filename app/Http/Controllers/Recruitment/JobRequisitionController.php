@@ -49,7 +49,7 @@ class JobRequisitionController extends Controller
         $requisition = JobRequisition::create($data);
 
         return redirect()->route('recruitment.requisitions.edit', $requisition)
-            ->with('success', 'Requisition disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __('Requisition disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.'));
     }
 
     public function edit(JobRequisition $requisition)
@@ -59,11 +59,11 @@ class JobRequisitionController extends Controller
 
     public function update(Request $request, JobRequisition $requisition)
     {
-        abort_unless($requisition->isEditable(), 422, 'Requisition yang sedang diajukan/disetujui tidak bisa diubah.');
+        abort_unless($requisition->isEditable(), 422, __('Requisition yang sedang diajukan/disetujui tidak bisa diubah.'));
 
         $requisition->update($this->validated($request));
 
-        return back()->with('success', 'Requisition diperbarui.');
+        return back()->with('success', __('Requisition diperbarui.'));
     }
 
     public function submit(JobRequisition $requisition)
@@ -72,14 +72,14 @@ class JobRequisitionController extends Controller
 
         // Budget Control — permintaan penambahan headcount wajib muat di kuota MPP disetujui.
         if ($violation = $requisition->budgetViolation()) {
-            return back()->with('error', 'Budget Control: ' . $violation);
+            return back()->with('error', __('Budget Control: :violation', ['violation' => $violation]));
         }
 
         $requisition->update(['status' => 'pending']);
         $this->engine->start($requisition);
 
         return redirect()->route('recruitment.requisitions.index', ['company_id' => $requisition->company_id])
-            ->with('success', 'Requisition diajukan. Menunggu persetujuan.');
+            ->with('success', __('Requisition diajukan. Menunggu persetujuan.'));
     }
 
     public function show(JobRequisition $requisition)
@@ -97,7 +97,7 @@ class JobRequisitionController extends Controller
         abort_unless(in_array($requisition->status, ['draft', 'rejected', 'cancelled']), 422);
         $requisition->delete();
 
-        return redirect()->route('recruitment.requisitions.index')->with('success', 'Requisition dihapus.');
+        return redirect()->route('recruitment.requisitions.index')->with('success', __('Requisition dihapus.'));
     }
 
     private function validated(Request $request): array
@@ -128,7 +128,7 @@ class JobRequisitionController extends Controller
             $plan = ManpowerPlan::find($data['manpower_plan_id']);
             if ($plan && $plan->company_id != $data['company_id']) {
                 throw ValidationException::withMessages([
-                    'manpower_plan_id' => 'Rencana Manpower yang dipilih bukan milik perusahaan ini.',
+                    'manpower_plan_id' => __('Rencana Manpower yang dipilih bukan milik perusahaan ini.'),
                 ]);
             }
         }

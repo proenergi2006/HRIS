@@ -64,7 +64,7 @@ class RegionController extends Controller
 
         City::create($data);
 
-        return back()->with('status', 'Kota/Kabupaten berhasil ditambahkan.');
+        return back()->with('status', __('Kota/Kabupaten berhasil ditambahkan.'));
     }
 
     public function update(Request $request, City $city)
@@ -78,18 +78,18 @@ class RegionController extends Controller
 
         $city->update($data);
 
-        return back()->with('status', 'Kota/Kabupaten berhasil diperbarui.');
+        return back()->with('status', __('Kota/Kabupaten berhasil diperbarui.'));
     }
 
     public function destroy(City $city)
     {
         if (\App\Models\Employee::where('domicile_city_id', $city->id)->orWhere('ktp_city_id', $city->id)->exists()) {
-            return back()->with('error', 'Kota/Kabupaten tidak bisa dihapus karena masih dipakai data karyawan.');
+            return back()->with('error', __('Kota/Kabupaten tidak bisa dihapus karena masih dipakai data karyawan.'));
         }
 
         $city->delete();
 
-        return back()->with('status', 'Kota/Kabupaten berhasil dihapus.');
+        return back()->with('status', __('Kota/Kabupaten berhasil dihapus.'));
     }
 
     // ── Kecamatan ──────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ class RegionController extends Controller
 
         District::create($data);
 
-        return back()->with('status', 'Kecamatan berhasil ditambahkan.');
+        return back()->with('status', __('Kecamatan berhasil ditambahkan.'));
     }
 
     public function updateDistrict(Request $request, District $district)
@@ -116,18 +116,18 @@ class RegionController extends Controller
             'is_active' => 'boolean',
         ]) + ['is_active' => $request->boolean('is_active', false)]);
 
-        return back()->with('status', 'Kecamatan berhasil diperbarui.');
+        return back()->with('status', __('Kecamatan berhasil diperbarui.'));
     }
 
     public function destroyDistrict(District $district)
     {
         if (\App\Models\Employee::where('domicile_district_id', $district->id)->orWhere('ktp_district_id', $district->id)->exists()) {
-            return back()->with('error', 'Kecamatan tidak bisa dihapus karena masih dipakai data karyawan.');
+            return back()->with('error', __('Kecamatan tidak bisa dihapus karena masih dipakai data karyawan.'));
         }
 
         $district->delete();
 
-        return back()->with('status', 'Kecamatan berhasil dihapus.');
+        return back()->with('status', __('Kecamatan berhasil dihapus.'));
     }
 
     // ── Kelurahan / Desa ───────────────────────────────────────────────────
@@ -145,7 +145,7 @@ class RegionController extends Controller
 
         Village::create($data);
 
-        return back()->with('status', 'Kelurahan/Desa berhasil ditambahkan.');
+        return back()->with('status', __('Kelurahan/Desa berhasil ditambahkan.'));
     }
 
     public function updateVillage(Request $request, Village $village)
@@ -156,18 +156,18 @@ class RegionController extends Controller
             'is_active' => 'boolean',
         ]) + ['is_active' => $request->boolean('is_active', false)]);
 
-        return back()->with('status', 'Kelurahan/Desa berhasil diperbarui.');
+        return back()->with('status', __('Kelurahan/Desa berhasil diperbarui.'));
     }
 
     public function destroyVillage(Village $village)
     {
         if (\App\Models\Employee::where('domicile_village_id', $village->id)->orWhere('ktp_village_id', $village->id)->exists()) {
-            return back()->with('error', 'Kelurahan/Desa tidak bisa dihapus karena masih dipakai data karyawan.');
+            return back()->with('error', __('Kelurahan/Desa tidak bisa dihapus karena masih dipakai data karyawan.'));
         }
 
         $village->delete();
 
-        return back()->with('status', 'Kelurahan/Desa berhasil dihapus.');
+        return back()->with('status', __('Kelurahan/Desa berhasil dihapus.'));
     }
 
     // ── AJAX cascade (dipakai form Edit Karyawan) ──────────────────────────

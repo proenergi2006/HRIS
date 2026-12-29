@@ -1,31 +1,31 @@
 @extends('layouts.grain')
-@section('title', 'Apresiasi / Kudos')
+@section('title', __('Apresiasi / Kudos'))
 
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-3">Apresiasi &amp; Kudos</div>
+<div class="h3 mb-3">{!! __('Apresiasi &amp; Kudos') !!}</div>
 
 <div class="row">
   <div class="col-md-8">
     @if($employee)
     <div class="card mb-4">
-      <div class="card-header font-weight-bold">Beri Apresiasi</div>
+      <div class="card-header font-weight-bold">{{ __('Beri Apresiasi') }}</div>
       <div class="card-body">
         <form method="POST" action="{{ route('kudos.store') }}">
           @csrf
           <div class="form-row">
             <div class="form-group col-md-5">
-              <label class="small font-weight-bold">Untuk</label>
+              <label class="small font-weight-bold">{{ __('Untuk') }}</label>
               <select name="to_employee_id" class="form-control form-control-sm" required>
-                <option value="">— pilih rekan kerja —</option>
+                <option value="">{{ __('— pilih rekan kerja —') }}</option>
                 @foreach($colleagues as $c)
                   <option value="{{ $c->id }}" @selected(old('to_employee_id') == $c->id)>{{ $c->name }} — {{ $c->position?->name ?? '-' }}</option>
                 @endforeach
               </select>
             </div>
             <div class="form-group col-md-4">
-              <label class="small font-weight-bold">Kategori</label>
+              <label class="small font-weight-bold">{{ __('Kategori') }}</label>
               <select name="category" class="form-control form-control-sm" required>
                 @foreach(\App\Models\HR\Kudos::$categoryLabels as $k => $lbl)
                   <option value="{{ $k }}" @selected(old('category') === $k)>{{ $lbl }}</option>
@@ -34,19 +34,19 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="small font-weight-bold">Pesan Apresiasi</label>
-            <textarea name="message" rows="2" class="form-control form-control-sm" maxlength="500" placeholder="Ceritakan hal baik yang dilakukan rekan Anda..." required>{{ old('message') }}</textarea>
+            <label class="small font-weight-bold">{{ __('Pesan Apresiasi') }}</label>
+            <textarea name="message" rows="2" class="form-control form-control-sm" maxlength="500" placeholder="{{ __('Ceritakan hal baik yang dilakukan rekan Anda...') }}" required>{{ old('message') }}</textarea>
           </div>
-          <button type="submit" class="btn btn-primary btn-sm"><i class="gd-heart mr-1"></i>Kirim Apresiasi</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="gd-heart mr-1"></i>{{ __('Kirim Apresiasi') }}</button>
         </form>
       </div>
     </div>
     @else
-    <div class="alert alert-secondary small">Akun Anda belum terhubung ke data karyawan — tidak bisa memberi apresiasi, tapi tetap bisa melihat wall.</div>
+    <div class="alert alert-secondary small">{{ __('Akun Anda belum terhubung ke data karyawan — tidak bisa memberi apresiasi, tapi tetap bisa melihat wall.') }}</div>
     @endif
 
     <div class="card">
-      <div class="card-header font-weight-bold">Kudos Wall</div>
+      <div class="card-header font-weight-bold">{{ __('Kudos Wall') }}</div>
       <div class="card-body p-0">
         @forelse($feed as $k)
           <div class="d-flex align-items-start px-3 py-3 border-bottom">
@@ -54,7 +54,7 @@
             <div class="flex-grow-1">
               <div class="small">
                 <strong>{{ $k->fromEmployee?->name ?? 'Seseorang' }}</strong>
-                &rarr; <strong>{{ $k->toEmployee?->name ?? '-' }}</strong>
+                {!! __('&rarr;') !!} <strong>{{ $k->toEmployee?->name ?? '-' }}</strong>
                 <span class="badge badge-light ml-1">{{ \App\Models\HR\Kudos::$categoryLabels[$k->category] ?? $k->category }}</span>
               </div>
               <div class="text-muted small mt-1">{{ $k->message }}</div>
@@ -62,7 +62,7 @@
             </div>
           </div>
         @empty
-          <div class="text-muted small p-4 text-center">Belum ada apresiasi. Jadilah yang pertama memberi kudos ke rekan kerja!</div>
+          <div class="text-muted small p-4 text-center">{{ __('Belum ada apresiasi. Jadilah yang pertama memberi kudos ke rekan kerja!') }}</div>
         @endforelse
       </div>
     </div>
@@ -70,7 +70,7 @@
 
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header font-weight-bold">Terbanyak Bulan Ini</div>
+      <div class="card-header font-weight-bold">{{ __('Terbanyak Bulan Ini') }}</div>
       <div class="card-body p-0">
         @forelse($leaderboard as $i => $l)
           <div class="d-flex align-items-center justify-content-between px-3 py-2 {{ $loop->last ? '' : 'border-bottom' }}">
@@ -78,7 +78,7 @@
             <span class="badge badge-primary">{{ $l->total }}</span>
           </div>
         @empty
-          <div class="text-muted small p-3 text-center">Belum ada data bulan ini.</div>
+          <div class="text-muted small p-3 text-center">{{ __('Belum ada data bulan ini.') }}</div>
         @endforelse
       </div>
     </div>

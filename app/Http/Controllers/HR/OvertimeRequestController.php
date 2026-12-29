@@ -24,7 +24,7 @@ class OvertimeRequestController extends Controller
 
         if (! $isHr) {
             $employee = $request->user()->employee;
-            abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+            abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
             $query->where('employee_id', $employee->id);
         }
 
@@ -38,7 +38,7 @@ class OvertimeRequestController extends Controller
         $onBehalfOptions = ActingEmployee::options($request->user(), 'overtime.create');
         // Admin tanpa data karyawan sendiri tetap bisa membuka form: pilihan pertama jadi default.
         $employee = ActingEmployee::resolve($request, 'overtime.create') ?? $onBehalfOptions->first();
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         return view('hr.overtime-request.form', compact('employee', 'onBehalfOptions'));
     }
@@ -46,7 +46,7 @@ class OvertimeRequestController extends Controller
     public function store(Request $request)
     {
         $employee = ActingEmployee::resolve($request, 'overtime.create');
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'date'          => 'required|date',
@@ -61,7 +61,7 @@ class OvertimeRequestController extends Controller
         $overtimeRequest = OvertimeRequest::create($data);
 
         return redirect()->route('hr.overtime-requests.show', $overtimeRequest)
-            ->with('success', 'Pengajuan lembur disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __('Pengajuan lembur disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.'));
     }
 
     public function submit(Request $request, OvertimeRequest $overtimeRequest)
@@ -73,7 +73,7 @@ class OvertimeRequestController extends Controller
         $this->engine->start($overtimeRequest);
 
         return redirect()->route('hr.overtime-requests.index')
-            ->with('success', 'Pengajuan lembur diajukan. Menunggu persetujuan.');
+            ->with('success', __('Pengajuan lembur diajukan. Menunggu persetujuan.'));
     }
 
     public function show(Request $request, OvertimeRequest $overtimeRequest)
@@ -90,7 +90,7 @@ class OvertimeRequestController extends Controller
         abort_unless(in_array($overtimeRequest->status, ['draft', 'rejected', 'cancelled']), 422);
         $overtimeRequest->delete();
 
-        return redirect()->route('hr.overtime-requests.index')->with('success', 'Pengajuan lembur dihapus.');
+        return redirect()->route('hr.overtime-requests.index')->with('success', __('Pengajuan lembur dihapus.'));
     }
 
     private function authorizeOwn(Request $request, OvertimeRequest $overtimeRequest): void

@@ -64,7 +64,7 @@ class LoanController extends Controller
         $loan->generateSchedule();
 
         return redirect()->route('hr.loans.show', $loan)
-            ->with('status', 'Kasbon/pinjaman berhasil dicatat. Jadwal cicilan dibuat.');
+            ->with('status', __('Kasbon/pinjaman berhasil dicatat. Jadwal cicilan dibuat.'));
     }
 
     public function show(EmployeeLoan $loan)
@@ -76,20 +76,20 @@ class LoanController extends Controller
 
     public function cancel(EmployeeLoan $loan)
     {
-        abort_if($loan->status === 'completed', 422, 'Pinjaman sudah lunas.');
+        abort_if($loan->status === 'completed', 422, __('Pinjaman sudah lunas.'));
 
         DB::transaction(function () use ($loan) {
             $loan->installments()->where('status', 'pending')->delete();
             $loan->update(['status' => 'cancelled']);
         });
 
-        return back()->with('status', 'Kasbon/pinjaman dibatalkan. Cicilan yang belum terpotong dihapus.');
+        return back()->with('status', __('Kasbon/pinjaman dibatalkan. Cicilan yang belum terpotong dihapus.'));
     }
 
     public function waiveInstallment(EmployeeLoan $loan, LoanInstallment $installment)
     {
         abort_if($installment->employee_loan_id !== $loan->id, 404);
-        abort_unless($installment->status === 'pending', 422, 'Cicilan ini sudah terpotong.');
+        abort_unless($installment->status === 'pending', 422, __('Cicilan ini sudah terpotong.'));
 
         $installment->update(['status' => 'waived']);
 
@@ -97,6 +97,6 @@ class LoanController extends Controller
             $loan->update(['status' => 'completed']);
         }
 
-        return back()->with('status', 'Cicilan ditandai sebagai di-waive.');
+        return back()->with('status', __('Cicilan ditandai sebagai di-waive.'));
     }
 }

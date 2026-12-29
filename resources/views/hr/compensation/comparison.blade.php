@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Perbandingan Kompensasi')
+@section('title', __('Perbandingan Kompensasi'))
 
 @php
   $bandLabel = ['below' => 'Di Bawah Pasar', 'within' => 'Sesuai Pasar', 'above' => 'Di Atas Pasar'];
@@ -9,13 +9,13 @@
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-0">Kompensasi</div>
+<div class="h3 mb-0">{{ __('Kompensasi') }}</div>
 @include('hr.compensation._nav', ['active' => 'comparison'])
 
 <form method="GET" class="form-inline mb-3">
-  <label class="mr-2 small font-weight-bold">PT</label>
+  <label class="mr-2 small font-weight-bold">{{ __('PT') }}</label>
   <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
-    <option value="">— Konsolidasi Grup —</option>
+    <option value="">{{ __('— Konsolidasi Grup —') }}</option>
     @foreach($companies as $c)
       <option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>
     @endforeach
@@ -23,21 +23,20 @@
 </form>
 
 <div class="alert alert-info small">
-  Gaji aktual diambil dari <strong>slip gaji periode payroll terakhir yang sudah ditutup (closed)</strong>
-  per karyawan — bukan hitung ulang komponen. Rasio Kompa = gaji aktual ÷ titik tengah benchmark × 100%.
-  Di bawah 90% = di bawah pasar, di atas 110% = di atas pasar.
+  {{ __('Gaji aktual diambil dari') }} <strong>{{ __('slip gaji periode payroll terakhir yang sudah ditutup (closed)') }}</strong>
+  {{ __('per karyawan — bukan hitung ulang komponen. Rasio Kompa = gaji aktual ÷ titik tengah benchmark × 100%. Di bawah 90% = di bawah pasar, di atas 110% = di atas pasar.') }}
 </div>
 
 <div class="card mb-4">
-  <div class="card-header font-weight-bold">Ringkasan per Level</div>
+  <div class="card-header font-weight-bold">{{ __('Ringkasan per Level') }}</div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
         <thead class="thead-light">
           <tr>
-            <th>Level</th><th class="text-right">Karyawan</th><th class="text-right">Ada Data Payroll</th>
-            <th class="text-right">Rata-rata Gaji Aktual</th><th class="text-right">Benchmark Tengah</th>
-            <th class="text-right">Rata-rata Kompa</th>
+            <th>{{ __('Level') }}</th><th class="text-right">{{ __('Karyawan') }}</th><th class="text-right">{{ __('Ada Data Payroll') }}</th>
+            <th class="text-right">{{ __('Rata-rata Gaji Aktual') }}</th><th class="text-right">{{ __('Benchmark Tengah') }}</th>
+            <th class="text-right">{{ __('Rata-rata Kompa') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -55,7 +54,7 @@
             </td>
           </tr>
         @empty
-          <tr><td colspan="6" class="text-muted small p-3">Tidak ada data karyawan.</td></tr>
+          <tr><td colspan="6" class="text-muted small p-3">{{ __('Tidak ada data karyawan.') }}</td></tr>
         @endforelse
         </tbody>
       </table>
@@ -71,7 +70,7 @@
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th>Nama</th><th>Level</th><th>Jabatan</th><th class="text-right">Gaji Aktual</th><th class="text-right">Kompa</th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('Level') }}</th><th>{{ __('Jabatan') }}</th><th class="text-right">{{ __('Gaji Aktual') }}</th><th class="text-right">{{ __('Kompa') }}</th></tr></thead>
         <tbody>
         @foreach($belowMarket as $r)
           <tr>
@@ -95,7 +94,7 @@
     <div class="table-responsive">
       <table class="table table-sm mb-0">
         <thead class="thead-light">
-          <tr><th>Nama</th><th>Level</th><th>Departemen</th><th class="text-right">Gaji Aktual</th><th class="text-right">Benchmark Tengah</th><th class="text-right">Kompa</th><th></th></tr>
+          <tr><th>{{ __('Nama') }}</th><th>{{ __('Level') }}</th><th>{{ __('Departemen') }}</th><th class="text-right">{{ __('Gaji Aktual') }}</th><th class="text-right">{{ __('Benchmark Tengah') }}</th><th class="text-right">{{ __('Kompa') }}</th><th></th></tr>
         </thead>
         <tbody>
         @foreach($rows->sortBy(fn($r)=>$r['employee']->name) as $r)
@@ -110,7 +109,7 @@
                 <span class="badge badge-{{ $bandBadge[$r['band']] }}">{{ $r['compa'] }}%</span>
               @else <span class="text-muted">—</span> @endif
             </td>
-            <td class="text-right"><a href="{{ route('hr.compensation.rewards', $r['employee']) }}" class="btn btn-xs btn-outline-secondary">Total Rewards</a></td>
+            <td class="text-right"><a href="{{ route('hr.compensation.rewards', $r['employee']) }}" class="btn btn-xs btn-outline-secondary">{{ __('Total Rewards') }}</a></td>
           </tr>
         @endforeach
         </tbody>

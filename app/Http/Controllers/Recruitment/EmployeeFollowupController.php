@@ -13,6 +13,6 @@ class EmployeeFollowupController extends Controller
     {
         EmployeeFollowupForm::issueFor($employee, auth()->id());
 
-        return back()->with('success', 'Link form lanjutan dibuat ulang (berlaku ' . EmployeeFollowupForm::VALID_DAYS . ' hari). Link lama tidak berlaku lagi.');
+        return back()->with('success', __('Link form lanjutan dibuat ulang (berlaku :VALID_DAYS hari). Link lama tidak berlaku lagi.', ['VALID_DAYS' => EmployeeFollowupForm::VALID_DAYS]));
     }
 }

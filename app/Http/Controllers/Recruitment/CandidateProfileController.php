@@ -24,7 +24,7 @@ class CandidateProfileController extends Controller
         $cfg = $this->config($type);
         $candidate->{$cfg['relation']}()->create($this->validated($request, $type));
 
-        return back()->with('success', $cfg['label'] . ' ditambahkan.');
+        return back()->with('success', __(':label ditambahkan.', ['label' => $cfg['label']]));
     }
 
     public function update(Request $request, Candidate $candidate, string $type, int $id)
@@ -33,7 +33,7 @@ class CandidateProfileController extends Controller
         $row = $candidate->{$cfg['relation']}()->findOrFail($id);
         $row->update($this->validated($request, $type));
 
-        return back()->with('success', $cfg['label'] . ' diperbarui.');
+        return back()->with('success', __(':label diperbarui.', ['label' => $cfg['label']]));
     }
 
     public function destroy(Candidate $candidate, string $type, int $id)
@@ -41,7 +41,7 @@ class CandidateProfileController extends Controller
         $cfg = $this->config($type);
         $candidate->{$cfg['relation']}()->findOrFail($id)->delete();
 
-        return back()->with('success', $cfg['label'] . ' dihapus.');
+        return back()->with('success', __(':label dihapus.', ['label' => $cfg['label']]));
     }
 
     private function config(string $type): array

@@ -4,24 +4,24 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('hr.offboarding.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('hr.offboarding.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
-<div class="h3 mb-3">Checklist Clearance Resign — {{ $employee->name }}</div>
+<div class="h3 mb-3">{{ __('Checklist Clearance Resign — :name', ['name' => $employee->name]) }}</div>
 
 @if($outstandingLoans->isNotEmpty())
   <div class="alert alert-warning py-2 px-3" style="font-size:.85rem">
-    <i class="gd-alert mr-1"></i> Karyawan masih punya kasbon/pinjaman aktif dengan sisa
+    <i class="gd-alert mr-1"></i> {{ __('Karyawan masih punya kasbon/pinjaman aktif dengan sisa') }}
     <strong>Rp {{ number_format($outstandingLoans->sum(fn($l) => $l->outstanding()), 0, ',', '.') }}</strong>.
-    <a href="{{ route('hr.loans.index', ['company_id' => $employee->company_id]) }}">Lihat Kasbon/Pinjaman</a>.
+    <a href="{{ route('hr.loans.index', ['company_id' => $employee->company_id]) }}">{{ __('Lihat Kasbon/Pinjaman') }}</a>.
   </div>
 @endif
 
 @if($termination)
 <div class="card mb-3 border-primary">
-  <div class="card-header font-weight-bold">Exit Interview &amp; Final Settlement</div>
+  <div class="card-header font-weight-bold">{!! __('Exit Interview &amp; Final Settlement') !!}</div>
   <div class="card-body">
     <div class="small text-muted mb-3">
-      Proses keluar: <strong>{{ \App\Models\TerminationRequest::$typeLabels[$termination->termination_type] ?? $termination->termination_type }}</strong>
+      {{ __('Proses keluar:') }} <strong>{{ \App\Models\TerminationRequest::$typeLabels[$termination->termination_type] ?? $termination->termination_type }}</strong>
       @if($termination->effective_date) · efektif {{ $termination->effective_date->format('d/m/Y') }}@endif
       @if($termination->reason) — "{{ $termination->reason }}"@endif
     </div>
@@ -29,14 +29,14 @@
       @csrf @method('PUT')
       <div class="row">
         <div class="col-md-6">
-          <div class="font-weight-bold small text-muted mb-2">EXIT INTERVIEW</div>
+          <div class="font-weight-bold small text-muted mb-2">{{ __('EXIT INTERVIEW') }}</div>
           <div class="form-group">
-            <label class="small">Tanggal</label>
+            <label class="small">{{ __('Tanggal') }}</label>
             <input type="date" name="exit_interview_date" class="form-control form-control-sm"
                    value="{{ optional($termination->exit_interview_date)->format('Y-m-d') }}">
           </div>
           <div class="form-group">
-            <label class="small">Catatan / Ringkasan Wawancara</label>
+            <label class="small">{{ __('Catatan / Ringkasan Wawancara') }}</label>
             <textarea name="exit_interview_notes" rows="4" class="form-control form-control-sm">{{ $termination->exit_interview_notes }}</textarea>
           </div>
           @if($termination->hasExitInterview())
@@ -44,26 +44,26 @@
           @endif
         </div>
         <div class="col-md-6">
-          <div class="font-weight-bold small text-muted mb-2">FINAL SETTLEMENT</div>
+          <div class="font-weight-bold small text-muted mb-2">{{ __('FINAL SETTLEMENT') }}</div>
           <div class="form-group">
-            <label class="small">Tanggal Pembayaran</label>
+            <label class="small">{{ __('Tanggal Pembayaran') }}</label>
             <input type="date" name="final_settlement_date" class="form-control form-control-sm"
                    value="{{ optional($termination->final_settlement_date)->format('Y-m-d') }}">
           </div>
           <div class="form-group">
-            <label class="small">Nominal (Rp)</label>
+            <label class="small">{{ __('Nominal (Rp)') }}</label>
             <input type="text" data-rupiah name="final_settlement_amount" class="form-control form-control-sm"
-                   value="{{ $termination->final_settlement_amount }}" placeholder="mis. sisa gaji, pesangon, uang cuti">
+                   value="{{ $termination->final_settlement_amount }}" placeholder="{{ __('mis. sisa gaji, pesangon, uang cuti') }}">
           </div>
           <div class="form-group">
-            <label class="small">Rincian / Catatan</label>
+            <label class="small">{{ __('Rincian / Catatan') }}</label>
             <textarea name="final_settlement_notes" rows="2" class="form-control form-control-sm">{{ $termination->final_settlement_notes }}</textarea>
           </div>
         </div>
       </div>
-      <button class="btn btn-sm btn-primary">Simpan</button>
+      <button class="btn btn-sm btn-primary">{{ __('Simpan') }}</button>
       <a href="{{ route('appraisal.employees.documents.index', $employee) }}" class="btn btn-sm btn-outline-secondary">
-        + Unggah Resignation Letter / Berita Acara Clearance
+        {{ __('+ Unggah Resignation Letter / Berita Acara Clearance') }}
       </a>
     </form>
   </div>

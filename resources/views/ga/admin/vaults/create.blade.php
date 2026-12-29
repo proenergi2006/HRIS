@@ -6,7 +6,7 @@
 
 <div class="mb-3">
   <a href="{{ route('ga.admin.vaults.index') }}" class="text-muted small">
-    <i class="gd-angle-left"></i> Kembali
+    <i class="gd-angle-left"></i> {{ __('Kembali') }}
   </a>
 </div>
 
@@ -21,15 +21,15 @@
 
       @if($vault->exists)
       <div class="form-group">
-        <label>Barcode</label>
+        <label>{{ __('Barcode') }}</label>
         <input type="text" class="form-control" value="{{ $vault->barcode }}" disabled>
       </div>
       @endif
 
       <div class="form-group">
-        <label>Nama Berangkas <span class="text-danger">*</span></label>
+        <label>{{ __('Nama Berangkas') }} <span class="text-danger">*</span></label>
         <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
-               placeholder="Contoh: Berangkas 1, Berangkas Lantai 2" value="{{ old('name', $vault->name) }}">
+               placeholder="{{ __('Contoh: Berangkas 1, Berangkas Lantai 2') }}" value="{{ old('name', $vault->name) }}">
         @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
       </div>
 
@@ -37,7 +37,7 @@
         <div class="custom-control custom-checkbox">
           <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1"
                  {{ old('is_active', $vault->is_active ?? true) ? 'checked' : '' }}>
-          <label class="custom-control-label" for="is_active">Berangkas aktif</label>
+          <label class="custom-control-label" for="is_active">{{ __('Berangkas aktif') }}</label>
         </div>
       </div>
 
@@ -45,7 +45,7 @@
         <button type="submit" class="btn btn-primary mr-2">
           {{ $vault->exists ? 'Simpan Perubahan' : 'Tambah Berangkas' }}
         </button>
-        <a href="{{ route('ga.admin.vaults.index') }}" class="btn btn-outline-secondary">Batal</a>
+        <a href="{{ route('ga.admin.vaults.index') }}" class="btn btn-outline-secondary">{{ __('Batal') }}</a>
       </div>
     </form>
   </div>

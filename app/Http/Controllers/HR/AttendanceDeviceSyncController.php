@@ -67,14 +67,14 @@ class AttendanceDeviceSyncController extends Controller
         $data    = $this->validated($request);
         $devices = $this->devicesFor($data);
         if ($devices->isEmpty()) {
-            return back()->withInput()->with('error', 'Mesin tidak ditemukan / tidak aktif. Daftarkan di menu Mesin Absensi.');
+            return back()->withInput()->with('error', __('Mesin tidak ditemukan / tidak aktif. Daftarkan di menu Mesin Absensi.'));
         }
 
         $rows = collect();
         foreach ($devices as $device) {
             [$scans, $error] = $this->fetchScans($data, $device);
             if ($error) {
-                return back()->withInput()->with('error', "[{$device->name}] " . $error);
+                return back()->withInput()->with('error', '[' . $device->name . '] ' . __($error));
             }
             foreach ($scans as $scan) {
                 $emp = AttendanceScanRecorder::findEmployee((string) $scan['pin'], $device);
@@ -111,7 +111,7 @@ class AttendanceDeviceSyncController extends Controller
         foreach ($devices as $device) {
             [$scans, $error] = $this->fetchScans($data, $device);
             if ($error) {
-                return redirect()->route('hr.attendance.import.form')->with('error', "[{$device->name}] " . $error);
+                return redirect()->route('hr.attendance.import.form')->with('error', '[' . $device->name . '] ' . __($error));
             }
             foreach ($scans as $scan) {
                 $record = AttendanceScanRecorder::record(

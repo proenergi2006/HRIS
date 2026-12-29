@@ -1,10 +1,10 @@
 @extends('layouts.grain')
-@section('title', 'Detail Laporan Kebersihan')
+@section('title', __('Detail Laporan Kebersihan'))
 
 @section('content')
 <div class="mb-3">
   <a href="{{ route('ga.admin.cleaning-logs.index') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="gd-angle-left mr-1"></i> Kembali
+    <i class="gd-angle-left mr-1"></i> {{ __('Kembali') }}
   </a>
 </div>
 
@@ -12,18 +12,18 @@
   <div class="card-body">
     <div class="row">
       <div class="col-sm-4">
-        <div class="text-muted small">Ruangan</div>
+        <div class="text-muted small">{{ __('Ruangan') }}</div>
         <div class="font-weight-bold">{{ $log->room->name }}</div>
         @if($log->room->location)
           <div class="text-muted small">{{ $log->room->location }}</div>
         @endif
       </div>
       <div class="col-sm-4">
-        <div class="text-muted small">Petugas</div>
+        <div class="text-muted small">{{ __('Petugas') }}</div>
         <div class="font-weight-bold">{{ $log->cleaner_name }}</div>
       </div>
       <div class="col-sm-4">
-        <div class="text-muted small">Waktu Kebersihan</div>
+        <div class="text-muted small">{{ __('Waktu Kebersihan') }}</div>
         <div class="font-weight-bold">{{ $log->cleaned_at->format('d M Y, H:i') }}</div>
       </div>
     </div>
@@ -55,12 +55,12 @@
         @endforeach
       </div>
     @else
-      <p class="text-muted small mb-0">Tidak ada foto.</p>
+      <p class="text-muted small mb-0">{{ __('Tidak ada foto.') }}</p>
     @endif
 
   </div>
 </div>
 @empty
-  <div class="alert alert-info">Tidak ada detail item pada laporan ini.</div>
+  <div class="alert alert-info">{{ __('Tidak ada detail item pada laporan ini.') }}</div>
 @endforelse
 @endsection

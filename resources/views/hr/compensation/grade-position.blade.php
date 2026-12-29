@@ -1,16 +1,16 @@
 @extends('layouts.grain')
-@section('title', 'Posisi dalam Band Gaji')
+@section('title', __('Posisi dalam Band Gaji'))
 
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-0">Kompensasi</div>
+<div class="h3 mb-0">{{ __('Kompensasi') }}</div>
 @include('hr.compensation._nav', ['active' => 'grade-position'])
 
 <form method="GET" class="form-inline mb-3">
-  <label class="mr-2 small font-weight-bold">PT</label>
+  <label class="mr-2 small font-weight-bold">{{ __('PT') }}</label>
   <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
-    <option value="">— Konsolidasi Grup —</option>
+    <option value="">{{ __('— Konsolidasi Grup —') }}</option>
     @foreach($companies as $c)
       <option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>
     @endforeach
@@ -18,10 +18,7 @@
 </form>
 
 <div class="alert alert-info small">
-  Posisi gaji aktual karyawan dalam <strong>band internal</strong>-nya: 0% = titik minimum band,
-  100% = titik maksimum band. Karyawan di ≥95% band ("mentok band") butuh promosi/naik Level
-  untuk bisa naik gaji lagi lewat merit increase — kenaikan gaji tanpa promosi hanya mungkin
-  kalau masih ada ruang di bawah 100%.
+  {{ __('Posisi gaji aktual karyawan dalam') }} <strong>{{ __('band internal') }}</strong>{{ __('-nya: 0% = titik minimum band, 100% = titik maksimum band. Karyawan di ≥95% band ("mentok band") butuh promosi/naik Level untuk bisa naik gaji lagi lewat merit increase — kenaikan gaji tanpa promosi hanya mungkin kalau masih ada ruang di bawah 100%.') }}
 </div>
 
 @if($atCeiling->isNotEmpty())
@@ -30,7 +27,7 @@
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th>Nama</th><th>Level</th><th>Jabatan</th><th class="text-right">Gaji Aktual</th><th class="text-right">Posisi dalam Band</th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('Level') }}</th><th>{{ __('Jabatan') }}</th><th class="text-right">{{ __('Gaji Aktual') }}</th><th class="text-right">{{ __('Posisi dalam Band') }}</th></tr></thead>
         <tbody>
         @foreach($atCeiling as $r)
           <tr>
@@ -53,7 +50,7 @@
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th>Nama</th><th>Level</th><th>Departemen</th><th class="text-right">Gaji Aktual</th><th>Band (Min–Maks)</th><th style="width:180px">Posisi dalam Band</th><th></th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('Level') }}</th><th>{{ __('Departemen') }}</th><th class="text-right">{{ __('Gaji Aktual') }}</th><th>{{ __('Band (Min–Maks)') }}</th><th style="width:180px">{{ __('Posisi dalam Band') }}</th><th></th></tr></thead>
         <tbody>
         @foreach($rows->sortBy(fn($r)=>$r['employee']->name) as $r)
           <tr>
@@ -73,7 +70,7 @@
             </td>
             <td class="text-right">
               @can('hr-request.view')
-                <a href="{{ route('approval.hr-request.create', ['salary-increase', 'employee_id' => $r['employee']->id]) }}" class="btn btn-xs btn-outline-primary">Ajukan Kenaikan</a>
+                <a href="{{ route('approval.hr-request.create', ['salary-increase', 'employee_id' => $r['employee']->id]) }}" class="btn btn-xs btn-outline-primary">{{ __('Ajukan Kenaikan') }}</a>
               @endcan
             </td>
           </tr>

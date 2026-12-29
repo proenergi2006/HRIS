@@ -32,7 +32,7 @@ class SurveyController extends Controller
     {
         abort_unless($survey->isOpen(), 404);
         $already = SurveyResponse::where('survey_id', $survey->id)->where('user_id', $request->user()->id)->exists();
-        abort_if($already, 422, 'Anda sudah mengisi survey ini.');
+        abort_if($already, 422, __('Anda sudah mengisi survey ini.'));
 
         $survey->load('questions');
 
@@ -43,7 +43,7 @@ class SurveyController extends Controller
     {
         abort_unless($survey->isOpen(), 422);
         $already = SurveyResponse::where('survey_id', $survey->id)->where('user_id', $request->user()->id)->exists();
-        abort_if($already, 422, 'Anda sudah mengisi survey ini.');
+        abort_if($already, 422, __('Anda sudah mengisi survey ini.'));
 
         $survey->load('questions');
         $rules = [];
@@ -78,7 +78,7 @@ class SurveyController extends Controller
             }
         });
 
-        return redirect()->route('surveys.index')->with('status', 'Terima kasih, jawaban Anda tersimpan.');
+        return redirect()->route('surveys.index')->with('status', __('Terima kasih, jawaban Anda tersimpan.'));
     }
 
     // ── HR (survey.edit) ─────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ class SurveyController extends Controller
             return $survey;
         });
 
-        return redirect()->route('surveys.manage.index')->with('status', 'Survey berhasil dibuat.');
+        return redirect()->route('surveys.manage.index')->with('status', __('Survey berhasil dibuat.'));
     }
 
     public function edit(Survey $survey)
@@ -124,19 +124,19 @@ class SurveyController extends Controller
             $this->syncQuestions($request, $survey);
         });
 
-        return redirect()->route('surveys.manage.index')->with('status', 'Survey berhasil diperbarui.');
+        return redirect()->route('surveys.manage.index')->with('status', __('Survey berhasil diperbarui.'));
     }
 
     public function destroy(Survey $survey)
     {
         $survey->delete();
 
-        return back()->with('status', 'Survey dihapus.');
+        return back()->with('status', __('Survey dihapus.'));
     }
 
     public function open(Survey $survey)
     {
-        abort_if($survey->questions()->count() === 0, 422, 'Tambahkan minimal 1 pertanyaan sebelum membuka survey.');
+        abort_if($survey->questions()->count() === 0, 422, __('Tambahkan minimal 1 pertanyaan sebelum membuka survey.'));
         $survey->update(['status' => 'open']);
 
         // Notifikasi in-app ke semua user dalam scope (company_id survey, atau semua kalau null).
@@ -149,14 +149,14 @@ class SurveyController extends Controller
             'gd-clipboard'
         ));
 
-        return back()->with('status', 'Survey dibuka. Notifikasi terkirim ke ' . $users->count() . ' user.');
+        return back()->with('status', __('Survey dibuka. Notifikasi terkirim ke :count user.', ['count' => $users->count()]));
     }
 
     public function close(Survey $survey)
     {
         $survey->update(['status' => 'closed']);
 
-        return back()->with('status', 'Survey ditutup.');
+        return back()->with('status', __('Survey ditutup.'));
     }
 
     public function duplicate(Survey $survey)
@@ -175,7 +175,7 @@ class SurveyController extends Controller
         }
 
         return redirect()->route('surveys.manage.edit', $clone)
-            ->with('status', 'Survey diduplikat sebagai draft baru — sesuaikan tanggal lalu buka.');
+            ->with('status', __('Survey diduplikat sebagai draft baru — sesuaikan tanggal lalu buka.'));
     }
 
     /** Tren skor eNPS (%Promoter - %Detraktor) dari seluruh survey bertipe eNPS. */

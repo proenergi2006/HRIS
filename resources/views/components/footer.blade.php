@@ -3,9 +3,9 @@
   <div class="row justify-content-between">
 	<div class="col-lg text-center text-lg-left mb-3 mb-lg-0">
 		<ul class="list-dot list-inline mb-0">
-			<li class="list-dot-item list-dot-item-not list-inline-item mr-lg-2"><a class="link-dark" href="#">FAQ</a></li>
-			<li class="list-dot-item list-inline-item mr-lg-2"><a class="link-dark" href="#">Support</a></li>
-			<li class="list-dot-item list-inline-item mr-lg-2"><a class="link-dark" href="#">Contact us</a></li>
+			<li class="list-dot-item list-dot-item-not list-inline-item mr-lg-2"><a class="link-dark" href="#">{{ __('FAQ') }}</a></li>
+			<li class="list-dot-item list-inline-item mr-lg-2"><a class="link-dark" href="#">{{ __('Support') }}</a></li>
+			<li class="list-dot-item list-inline-item mr-lg-2"><a class="link-dark" href="#">{{ __('Contact us') }}</a></li>
 		</ul>
 	</div>
 

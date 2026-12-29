@@ -1,19 +1,19 @@
 @extends('layouts.grain')
-@section('title', 'Kelola Pengumuman')
+@section('title', __('Kelola Pengumuman'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
-  <div class="h3 mb-0">Kelola Pengumuman</div>
-  <a href="{{ route('announcements.create') }}" class="btn btn-primary btn-sm"><i class="gd-plus mr-1"></i> Pengumuman Baru</a>
+  <div class="h3 mb-0">{{ __('Kelola Pengumuman') }}</div>
+  <a href="{{ route('announcements.create') }}" class="btn btn-primary btn-sm"><i class="gd-plus mr-1"></i> {{ __('Pengumuman Baru') }}</a>
 </div>
 
 <div class="card">
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th>Judul</th><th>Kategori</th><th>Perusahaan</th><th>Terbit</th><th class="text-center">Pin</th><th>Status</th><th></th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Judul') }}</th><th>{{ __('Kategori') }}</th><th>{{ __('Perusahaan') }}</th><th>{{ __('Terbit') }}</th><th class="text-center">{{ __('Pin') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
         <tbody>
         @forelse($announcements as $a)
           <tr>
@@ -30,14 +30,14 @@
             </td>
             <td>
               <a href="{{ route('announcements.edit', $a) }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></a>
-              <form method="POST" action="{{ route('announcements.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus pengumuman {{ $a->title }}?')">
+              <form method="POST" action="{{ route('announcements.destroy', $a) }}" class="d-inline" onsubmit="return confirm('{{ __('Hapus pengumuman :title?', ['title' => $a->title]) }}')">
                 @csrf @method('DELETE')
                 <button class="btn btn-xs btn-outline-danger"><i class="gd-trash"></i></button>
               </form>
             </td>
           </tr>
         @empty
-          <tr><td colspan="7" class="text-center text-muted py-3">Belum ada pengumuman.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-3">{{ __('Belum ada pengumuman.') }}</td></tr>
         @endforelse
         </tbody>
       </table>

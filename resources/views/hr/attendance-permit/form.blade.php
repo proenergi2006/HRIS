@@ -1,12 +1,12 @@
 @extends('layouts.grain')
-@section('title', 'Ajukan Izin Datang / Pulang')
+@section('title', __('Ajukan Izin Datang / Pulang'))
 
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('hr.attendance-permits.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('hr.attendance-permits.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
-<div class="h3 mb-4">Ajukan Izin Datang / Pulang — {{ $employee->name }}</div>
+<div class="h3 mb-4">{{ __('Ajukan Izin Datang / Pulang — :name', ['name' => $employee->name]) }}</div>
 
 <div class="card">
   <div class="card-body">
@@ -15,7 +15,7 @@
 
       @if($onBehalfOptions->isNotEmpty())
         <div class="form-group">
-          <label>Atas nama karyawan</label>
+          <label>{{ __('Atas nama karyawan') }}</label>
           <select name="on_behalf_employee_id" class="form-control"
                   onchange="window.location='{{ route('hr.attendance-permits.create') }}?on_behalf_employee_id=' + this.value">
             @foreach($onBehalfOptions as $opt)
@@ -26,7 +26,7 @@
       @endif
 
       <div class="form-group">
-        <label>Jenis izin <span class="text-danger">*</span></label>
+        <label>{{ __('Jenis izin') }} <span class="text-danger">*</span></label>
         <select name="type" id="permit-type" class="form-control @error('type') is-invalid @enderror" required>
           @foreach(\App\Models\AttendancePermit::$typeLabels as $k => $lbl)
             <option value="{{ $k }}" {{ old('type') === $k ? 'selected' : '' }}>{{ $lbl }}</option>
@@ -36,27 +36,27 @@
 
       <div class="form-row">
         <div class="form-group col-md-4">
-          <label>Tanggal <span class="text-danger">*</span></label>
+          <label>{{ __('Tanggal') }} <span class="text-danger">*</span></label>
           <input type="date" name="date" class="form-control @error('date') is-invalid @enderror" value="{{ old('date', now()->format('Y-m-d')) }}" required>
           @error('date')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
         <div class="form-group col-md-4">
-          <label id="permit-time-label">Datang paling lambat jam <span class="text-danger">*</span></label>
+          <label id="permit-time-label">{{ __('Datang paling lambat jam') }} <span class="text-danger">*</span></label>
           <input type="time" name="permit_time" class="form-control @error('permit_time') is-invalid @enderror" value="{{ old('permit_time', '12:00') }}" required>
           @error('permit_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          <small class="text-muted" id="permit-time-hint">Scan setelah jam ini dihitung terlambat.</small>
+          <small class="text-muted" id="permit-time-hint">{{ __('Scan setelah jam ini dihitung terlambat.') }}</small>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Alasan <span class="text-danger">*</span></label>
+        <label>{{ __('Alasan') }} <span class="text-danger">*</span></label>
         <textarea name="reason" rows="3" class="form-control @error('reason') is-invalid @enderror" required>{{ old('reason') }}</textarea>
         @error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror
       </div>
 
       <div class="d-flex justify-content-between mt-3">
-        <a href="{{ route('hr.attendance-permits.index') }}" class="btn btn-secondary">Batal</a>
-        <button type="submit" class="btn btn-primary">Simpan Draft</button>
+        <a href="{{ route('hr.attendance-permits.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
+        <button type="submit" class="btn btn-primary">{{ __('Simpan Draft') }}</button>
       </div>
     </form>
   </div>

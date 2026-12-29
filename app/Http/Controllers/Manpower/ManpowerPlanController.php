@@ -52,7 +52,7 @@ class ManpowerPlanController extends Controller
         $plan = ManpowerPlan::create($data);
 
         return redirect()->route('manpower.plans.edit', $plan)
-            ->with('success', 'Rencana manpower disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __('Rencana manpower disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.'));
     }
 
     public function edit(ManpowerPlan $plan)
@@ -62,11 +62,11 @@ class ManpowerPlanController extends Controller
 
     public function update(Request $request, ManpowerPlan $plan)
     {
-        abort_unless($plan->isEditable(), 422, 'Rencana yang sedang diajukan/disetujui tidak bisa diubah.');
+        abort_unless($plan->isEditable(), 422, __('Rencana yang sedang diajukan/disetujui tidak bisa diubah.'));
 
         $plan->update($this->validated($request));
 
-        return back()->with('success', 'Rencana manpower diperbarui.');
+        return back()->with('success', __('Rencana manpower diperbarui.'));
     }
 
     public function submit(ManpowerPlan $plan)
@@ -77,7 +77,7 @@ class ManpowerPlanController extends Controller
         $this->engine->start($plan);
 
         return redirect()->route('manpower.plans.index', ['company_id' => $plan->company_id, 'year' => $plan->year])
-            ->with('success', 'Rencana manpower diajukan. Menunggu persetujuan.');
+            ->with('success', __('Rencana manpower diajukan. Menunggu persetujuan.'));
     }
 
     public function show(ManpowerPlan $plan)
@@ -96,7 +96,7 @@ class ManpowerPlanController extends Controller
         abort_unless(in_array($plan->status, ['draft', 'rejected', 'cancelled']), 422);
         $plan->delete();
 
-        return redirect()->route('manpower.plans.index')->with('success', 'Rencana manpower dihapus.');
+        return redirect()->route('manpower.plans.index')->with('success', __('Rencana manpower dihapus.'));
     }
 
     /**
@@ -108,7 +108,7 @@ class ManpowerPlanController extends Controller
      */
     public function reviseQuota(Request $request, ManpowerPlan $plan)
     {
-        abort_unless($plan->isApproved(), 422, 'Revisi kuota hanya untuk rencana yang sudah disetujui.');
+        abort_unless($plan->isApproved(), 422, __('Revisi kuota hanya untuk rencana yang sudah disetujui.'));
 
         $data = $request->validate([
             'planned_headcount' => 'required|integer|min:0',
@@ -117,7 +117,7 @@ class ManpowerPlanController extends Controller
 
         $plan->update($data);
 
-        return back()->with('success', 'Kuota rencana manpower diperbarui jadi ' . $data['planned_headcount'] . ' orang.');
+        return back()->with('success', __('Kuota rencana manpower diperbarui jadi :planned_headcount orang.', ['planned_headcount' => $data['planned_headcount']]));
     }
 
     private function validated(Request $request): array

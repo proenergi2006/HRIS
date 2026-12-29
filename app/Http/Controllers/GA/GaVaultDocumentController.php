@@ -47,7 +47,7 @@ class GaVaultDocumentController extends Controller
         $document = VaultDocument::create($data);
 
         return redirect()->route('ga.admin.vault-documents.show', $document)
-            ->with('status', 'Dokumen berhasil ditambahkan.');
+            ->with('status', __('Dokumen berhasil ditambahkan.'));
     }
 
     public function show(VaultDocument $document)
@@ -75,12 +75,12 @@ class GaVaultDocumentController extends Controller
 
         $document->update($data);
 
-        return redirect()->route('ga.admin.vault-documents.index')->with('status', 'Dokumen berhasil diperbarui.');
+        return redirect()->route('ga.admin.vault-documents.index')->with('status', __('Dokumen berhasil diperbarui.'));
     }
 
     public function destroy(VaultDocument $document)
     {
         $document->delete();
-        return redirect()->route('ga.admin.vault-documents.index')->with('status', 'Dokumen berhasil dihapus.');
+        return redirect()->route('ga.admin.vault-documents.index')->with('status', __('Dokumen berhasil dihapus.'));
     }
 }

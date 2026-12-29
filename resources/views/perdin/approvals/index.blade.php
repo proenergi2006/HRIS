@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Persetujuan Perjalanan Dinas')
+@section('title', __('Persetujuan Perjalanan Dinas'))
 
 @php
   $labels = \App\Models\Perdin\PerdinRequest::$statusLabels;
@@ -9,7 +9,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-3">Persetujuan Perjalanan Dinas</div>
+<div class="h3 mb-3">{{ __('Persetujuan Perjalanan Dinas') }}</div>
 
 <div class="card">
   <div class="card-body">
@@ -17,12 +17,12 @@
     <table class="table table-hover mb-0">
       <thead class="thead-light">
         <tr>
-          <th>No. Advance</th>
-          <th>Pemohon</th>
-          <th>Tujuan</th>
-          <th>Berangkat</th>
-          <th class="text-right">Total</th>
-          <th class="text-center">Status</th>
+          <th>{{ __('No. Advance') }}</th>
+          <th>{{ __('Pemohon') }}</th>
+          <th>{{ __('Tujuan') }}</th>
+          <th>{{ __('Berangkat') }}</th>
+          <th class="text-right">{{ __('Total') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -37,12 +37,12 @@
           <td class="text-center"><span class="badge badge-{{ $badges[$r->status] }}">{{ $labels[$r->status] }}</span></td>
           <td class="text-right">
             <a href="{{ route('perdin.show', $r) }}" class="btn btn-xs btn-outline-primary">
-              <i class="gd-eye icon-text mr-1"></i> Review
+              <i class="gd-eye icon-text mr-1"></i> {{ __('Review') }}
             </a>
           </td>
         </tr>
       @empty
-        <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada permohonan yang menunggu persetujuan Anda.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ __('Tidak ada permohonan yang menunggu persetujuan Anda.') }}</td></tr>
       @endforelse
       </tbody>
     </table>

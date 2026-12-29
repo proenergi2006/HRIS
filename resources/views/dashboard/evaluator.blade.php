@@ -1,12 +1,12 @@
 @extends('layouts.grain')
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-    <div class="h3 mb-0">Dashboard</div>
-    <small class="text-muted">Selamat datang, <strong>{{ auth()->user()->name }}</strong></small>
+    <div class="h3 mb-0">{{ __('Dashboard') }}</div>
+    <small class="text-muted">{{ __('Selamat datang,') }} <strong>{{ auth()->user()->name }}</strong></small>
 </div>
 
 {{-- Summary --}}
@@ -18,7 +18,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['total'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Total Penilaian</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Total Penilaian') }}</h6>
             </div>
         </div>
     </div>
@@ -29,7 +29,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['draft'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Draft / Perlu Dilengkapi</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Draft / Perlu Dilengkapi') }}</h6>
             </div>
         </div>
     </div>
@@ -40,7 +40,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['pending'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Menunggu Approval</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Menunggu Approval') }}</h6>
             </div>
         </div>
     </div>
@@ -51,7 +51,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['final'] }}</h4>
-                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">Final</h6>
+                <h6 class="mb-0 text-muted" style="font-size:0.75rem;">{{ __('Final') }}</h6>
             </div>
         </div>
     </div>
@@ -69,9 +69,9 @@
                     <table class="table table-sm mb-0">
                         <thead>
                             <tr>
-                                <th class="border-top-0">Karyawan</th>
-                                <th class="border-top-0">Periode</th>
-                                <th class="border-top-0">Status</th>
+                                <th class="border-top-0">{{ __('Karyawan') }}</th>
+                                <th class="border-top-0">{{ __('Periode') }}</th>
+                                <th class="border-top-0">{{ __('Status') }}</th>
                                 <th class="border-top-0"></th>
                             </tr>
                         </thead>
@@ -91,7 +91,7 @@
                                 <td>
                                     <a href="{{ route('appraisal.appraisals.edit', $a) }}"
                                        class="btn btn-sm btn-warning">
-                                        Isi Sekarang <i class="gd-angle-right icon-text"></i>
+                                        {{ __('Isi Sekarang') }} <i class="gd-angle-right icon-text"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -109,26 +109,26 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="font-weight-bold mb-0">Semua Penilaian Saya</h6>
+                    <h6 class="font-weight-bold mb-0">{{ __('Semua Penilaian Saya') }}</h6>
                     <a href="{{ route('appraisal.appraisals.create') }}" class="btn btn-primary btn-sm">
-                        + Buat Penilaian
+                        {{ __('+ Buat Penilaian') }}
                     </a>
                 </div>
                 @if($myAppraisals->isEmpty())
                     <div class="text-center py-4 text-muted">
-                        <p class="mb-2">Belum ada penilaian yang dibuat.</p>
-                        <a href="{{ route('appraisal.appraisals.create') }}" class="btn btn-primary btn-sm">Buat Penilaian Pertama</a>
+                        <p class="mb-2">{{ __('Belum ada penilaian yang dibuat.') }}</p>
+                        <a href="{{ route('appraisal.appraisals.create') }}" class="btn btn-primary btn-sm">{{ __('Buat Penilaian Pertama') }}</a>
                     </div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm mb-0">
                             <thead>
                                 <tr>
-                                    <th class="border-top-0">Karyawan</th>
-                                    <th class="border-top-0">Periode</th>
-                                    <th class="border-top-0 text-center">Skor</th>
-                                    <th class="border-top-0 text-center">Grade</th>
-                                    <th class="border-top-0">Status</th>
+                                    <th class="border-top-0">{{ __('Karyawan') }}</th>
+                                    <th class="border-top-0">{{ __('Periode') }}</th>
+                                    <th class="border-top-0 text-center">{{ __('Skor') }}</th>
+                                    <th class="border-top-0 text-center">{{ __('Grade') }}</th>
+                                    <th class="border-top-0">{{ __('Status') }}</th>
                                     <th class="border-top-0"></th>
                                 </tr>
                             </thead>

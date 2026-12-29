@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Rekening Perusahaan')
+@section('title', __('Rekening Perusahaan'))
 
 @section('content')
 @include('components.notification')
@@ -8,66 +8,66 @@
   <div class="card-body">
     <nav class="d-none d-md-block" aria-label="breadcrumb">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-        <li class="breadcrumb-item">Master Data</li>
-        <li class="breadcrumb-item active">Rekening Perusahaan</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+        <li class="breadcrumb-item">{{ __('Master Data') }}</li>
+        <li class="breadcrumb-item active">{{ __('Rekening Perusahaan') }}</li>
       </ol>
     </nav>
 
-    <div class="h3 mb-2">Rekening Perusahaan</div>
-    <p class="text-muted small mb-4">Rekening bank sumber pembayaran gaji untuk masing-masing perusahaan.</p>
+    <div class="h3 mb-2">{{ __('Rekening Perusahaan') }}</div>
+    <p class="text-muted small mb-4">{{ __('Rekening bank sumber pembayaran gaji untuk masing-masing perusahaan.') }}</p>
 
     <form method="POST" action="{{ route('master.company-banks.store') }}" class="mb-4">
       @csrf
       <div class="form-row align-items-end">
         <div class="form-group col-md-2 mb-2">
-          <label class="small text-muted mb-1">Perusahaan <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Perusahaan') }} <span class="text-danger">*</span></label>
           <select name="company_id" class="form-control @error('company_id') is-invalid @enderror" required>
-            <option value="">— pilih —</option>
+            <option value="">{{ __('— pilih —') }}</option>
             @foreach($companies as $c)<option value="{{ $c->id }}" @selected(old('company_id') == $c->id)>{{ $c->short_name ?? $c->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-md-2 mb-2">
-          <label class="small text-muted mb-1">Bank <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Bank') }} <span class="text-danger">*</span></label>
           <select name="bank_id" class="form-control @error('bank_id') is-invalid @enderror" required>
-            <option value="">— pilih —</option>
+            <option value="">{{ __('— pilih —') }}</option>
             @foreach($banks as $b)<option value="{{ $b->id }}" @selected(old('bank_id') == $b->id)>{{ $b->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-md-2 mb-2">
-          <label class="small text-muted mb-1">No. Rekening <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('No. Rekening') }} <span class="text-danger">*</span></label>
           <input type="text" name="account_number" class="form-control" required value="{{ old('account_number') }}">
         </div>
         <div class="form-group col-md-2 mb-2">
-          <label class="small text-muted mb-1">Atas Nama <span class="text-danger">*</span></label>
+          <label class="small text-muted mb-1">{{ __('Atas Nama') }} <span class="text-danger">*</span></label>
           <input type="text" name="account_name" class="form-control" required value="{{ old('account_name') }}">
         </div>
         <div class="form-group col-md-2 mb-2">
-          <label class="small text-muted mb-1">Cabang</label>
+          <label class="small text-muted mb-1">{{ __('Cabang') }}</label>
           <input type="text" name="branch_name" class="form-control" value="{{ old('branch_name') }}">
         </div>
         <div class="form-group col-md-1 mb-2">
           <div class="custom-control custom-checkbox mt-2">
             <input type="checkbox" class="custom-control-input" id="new-primary" name="is_primary" value="1">
-            <label class="custom-control-label small" for="new-primary">Utama</label>
+            <label class="custom-control-label small" for="new-primary">{{ __('Utama') }}</label>
           </div>
         </div>
         <div class="form-group col-auto mb-2">
-          <button type="submit" class="btn btn-primary">Tambah</button>
+          <button type="submit" class="btn btn-primary">{{ __('Tambah') }}</button>
         </div>
       </div>
     </form>
 
     @if($companyBanks->isEmpty())
-      <p class="text-muted small">Belum ada rekening perusahaan.</p>
+      <p class="text-muted small">{{ __('Belum ada rekening perusahaan.') }}</p>
     @else
       <div class="table-responsive">
         <table class="table table-sm mb-0">
           <thead class="thead-light">
             <tr>
-              <th>Perusahaan</th><th>Bank</th><th>No. Rekening</th><th>Atas Nama</th><th>Cabang</th>
-              <th class="text-center" style="width:70px">Utama</th>
-              <th class="text-center" style="width:70px">Aktif</th>
+              <th>{{ __('Perusahaan') }}</th><th>{{ __('Bank') }}</th><th>{{ __('No. Rekening') }}</th><th>{{ __('Atas Nama') }}</th><th>{{ __('Cabang') }}</th>
+              <th class="text-center" style="width:70px">{{ __('Utama') }}</th>
+              <th class="text-center" style="width:70px">{{ __('Aktif') }}</th>
               <th style="width:80px"></th>
             </tr>
           </thead>
@@ -103,7 +103,7 @@
                 <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></button>
                 <a href="#" class="btn btn-xs btn-outline-danger"
                    data-confirm="Hapus rekening {{ $cb->bank?->name }} — {{ $cb->account_number }}?"
-                   data-confirm-title="Hapus Rekening"
+                   data-confirm-title="{{ __('Hapus Rekening') }}"
                    data-form="del-cb-{{ $cb->id }}"><i class="gd-trash"></i></a>
               </td>
             </tr>

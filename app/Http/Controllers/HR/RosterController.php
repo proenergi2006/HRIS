@@ -73,7 +73,7 @@ class RosterController extends Controller
             }
         });
 
-        return back()->with('status', 'Roster berhasil diterapkan.');
+        return back()->with('status', __('Roster berhasil diterapkan.'));
     }
 
     public function updateCell(Request $request)
@@ -90,7 +90,7 @@ class RosterController extends Controller
             ['company_id' => $data['company_id'], 'shift_id' => $data['shift_id'] ?: null]
         );
 
-        return back()->with('status', 'Sel roster diperbarui.');
+        return back()->with('status', __('Sel roster diperbarui.'));
     }
 
     public function clear(Request $request)
@@ -105,7 +105,7 @@ class RosterController extends Controller
             ->whereBetween('work_date', [$data['date_from'], $data['date_to']])
             ->delete();
 
-        return back()->with('status', 'Roster pada rentang tanggal dihapus.');
+        return back()->with('status', __('Roster pada rentang tanggal dihapus.'));
     }
 
     // ── Master Shift ──────────────────────────────────────────────────────
@@ -122,22 +122,22 @@ class RosterController extends Controller
     {
         Shift::create($this->validatedShift($request));
 
-        return back()->with('status', 'Shift ditambahkan.');
+        return back()->with('status', __('Shift ditambahkan.'));
     }
 
     public function updateShift(Request $request, Shift $shift)
     {
         $shift->update($this->validatedShift($request));
 
-        return back()->with('status', 'Shift diperbarui.');
+        return back()->with('status', __('Shift diperbarui.'));
     }
 
     public function destroyShift(Shift $shift)
     {
-        abort_if($shift->rosterEntries()->exists(), 422, 'Shift dipakai di roster — tidak bisa dihapus.');
+        abort_if($shift->rosterEntries()->exists(), 422, __('Shift dipakai di roster — tidak bisa dihapus.'));
         $shift->delete();
 
-        return back()->with('status', 'Shift dihapus.');
+        return back()->with('status', __('Shift dihapus.'));
     }
 
     private function validatedShift(Request $request): array

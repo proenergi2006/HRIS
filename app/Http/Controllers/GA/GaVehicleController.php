@@ -33,7 +33,7 @@ class GaVehicleController extends Controller
         ]);
         $data['is_active'] = $request->boolean('is_active', true);
         Vehicle::create($data);
-        return redirect()->route('ga.admin.vehicles.index')->with('status', 'Kendaraan berhasil ditambahkan.');
+        return redirect()->route('ga.admin.vehicles.index')->with('status', __('Kendaraan berhasil ditambahkan.'));
     }
 
     public function edit(Vehicle $vehicle)
@@ -53,13 +53,13 @@ class GaVehicleController extends Controller
         ]);
         $data['is_active'] = $request->boolean('is_active', true);
         $vehicle->update($data);
-        return redirect()->route('ga.admin.vehicles.index')->with('status', 'Kendaraan berhasil diperbarui.');
+        return redirect()->route('ga.admin.vehicles.index')->with('status', __('Kendaraan berhasil diperbarui.'));
     }
 
     public function destroy(Vehicle $vehicle)
     {
         $vehicle->delete();
-        return redirect()->route('ga.admin.vehicles.index')->with('status', 'Kendaraan berhasil dihapus.');
+        return redirect()->route('ga.admin.vehicles.index')->with('status', __('Kendaraan berhasil dihapus.'));
     }
 
     public function qrcode(Vehicle $vehicle)

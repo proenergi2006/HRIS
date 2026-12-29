@@ -42,7 +42,7 @@ class SuccessionController extends Controller
 
         $position->update($data);
 
-        return back()->with('success', 'Status jabatan "' . $position->name . '" diperbarui.');
+        return back()->with('success', __('Status jabatan ":name" diperbarui.', ['name' => $position->name]));
     }
 
     public function show(Position $position)
@@ -72,7 +72,7 @@ class SuccessionController extends Controller
             $data + ['added_by_user_id' => auth()->id()]
         );
 
-        return back()->with('success', 'Kandidat pengganti ditambahkan ke talent pool.');
+        return back()->with('success', __('Kandidat pengganti ditambahkan ke talent pool.'));
     }
 
     public function updatePoolMember(Request $request, TalentPoolMember $member)
@@ -83,7 +83,7 @@ class SuccessionController extends Controller
         ]);
         $member->update($data);
 
-        return back()->with('success', 'Talent pool diperbarui.');
+        return back()->with('success', __('Talent pool diperbarui.'));
     }
 
     public function destroyPoolMember(TalentPoolMember $member)
@@ -91,7 +91,7 @@ class SuccessionController extends Controller
         $positionId = $member->position_id;
         $member->delete();
 
-        return redirect()->route('succession.show', ['position' => $positionId])->with('success', 'Kandidat dihapus dari talent pool.');
+        return redirect()->route('succession.show', ['position' => $positionId])->with('success', __('Kandidat dihapus dari talent pool.'));
     }
 
     public function matrix(Request $request)
@@ -179,7 +179,7 @@ class SuccessionController extends Controller
             'assessed_at'         => now(),
         ]);
 
-        return back()->with('success', 'Potensi ' . $employee->name . ' disimpan.');
+        return back()->with('success', __('Potensi :name disimpan.', ['name' => $employee->name]));
     }
 
     public function potentialHistory(Employee $employee)

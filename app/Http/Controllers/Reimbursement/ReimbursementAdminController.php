@@ -65,7 +65,7 @@ class ReimbursementAdminController extends Controller
 
         $reimbursement->recalculateTotal();
 
-        return back()->with('status', 'Rincian biaya berhasil dikoreksi.');
+        return back()->with('status', __('Rincian biaya berhasil dikoreksi.'));
     }
 
     public function destroyItem(ReimbursementRequest $reimbursement, ReimbursementItem $item)
@@ -76,7 +76,7 @@ class ReimbursementAdminController extends Controller
         $item->delete();
         $reimbursement->recalculateTotal();
 
-        return back()->with('status', 'Item klaim berhasil dihapus.');
+        return back()->with('status', __('Item klaim berhasil dihapus.'));
     }
 
     /**
@@ -94,7 +94,7 @@ class ReimbursementAdminController extends Controller
 
         $reimbursement->update($data);
 
-        return back()->with('status', 'Periode pembayaran disimpan.');
+        return back()->with('status', __('Periode pembayaran disimpan.'));
     }
 
     public function attachment(ReimbursementRequest $reimbursement, ReimbursementAttachment $attachment)
@@ -117,12 +117,12 @@ class ReimbursementAdminController extends Controller
             ->exists();
 
         if ($taken) {
-            return back()->with('error', 'Jenis dokumen itu sudah dipakai lampiran lain di pengajuan ini.');
+            return back()->with('error', __('Jenis dokumen itu sudah dipakai lampiran lain di pengajuan ini.'));
         }
 
         $attachment->update($data);
 
-        return back()->with('status', 'Jenis dokumen lampiran berhasil disimpan.');
+        return back()->with('status', __('Jenis dokumen lampiran berhasil disimpan.'));
     }
 
     public function pdf(ReimbursementRequest $reimbursement)

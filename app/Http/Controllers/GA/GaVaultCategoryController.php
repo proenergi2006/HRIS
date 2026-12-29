@@ -24,7 +24,7 @@ class GaVaultCategoryController extends Controller
 
         VaultDocumentCategory::create($data);
 
-        return back()->with('status', 'Kategori berhasil ditambahkan.');
+        return back()->with('status', __('Kategori berhasil ditambahkan.'));
     }
 
     public function update(Request $request, VaultDocumentCategory $category)
@@ -37,16 +37,16 @@ class GaVaultCategoryController extends Controller
 
         $category->update($data);
 
-        return back()->with('status', 'Kategori berhasil diperbarui.');
+        return back()->with('status', __('Kategori berhasil diperbarui.'));
     }
 
     public function destroy(VaultDocumentCategory $category)
     {
         if ($category->documents()->exists()) {
-            return back()->with('error', 'Kategori tidak bisa dihapus karena masih dipakai oleh dokumen.');
+            return back()->with('error', __('Kategori tidak bisa dihapus karena masih dipakai oleh dokumen.'));
         }
 
         $category->delete();
-        return back()->with('status', 'Kategori berhasil dihapus.');
+        return back()->with('status', __('Kategori berhasil dihapus.'));
     }
 }

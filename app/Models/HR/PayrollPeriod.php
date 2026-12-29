@@ -21,8 +21,8 @@ class PayrollPeriod extends Model
 
     public function getPeriodLabelAttribute(): string
     {
-        $months = ['', 'Januari','Februari','Maret','April','Mei','Juni',
-                   'Juli','Agustus','September','Oktober','November','Desember'];
+        $months = ['', __('Januari'),__('Februari'),__('Maret'),__('April'),__('Mei'),__('Juni'),
+                   __('Juli'),__('Agustus'),__('September'),__('Oktober'),__('November'),__('Desember')];
         return ($months[$this->month] ?? $this->month) . ' ' . $this->year;
     }
 

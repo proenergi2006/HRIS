@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formulir Lamaran Kerja ProEnergi</title>
+<title>{{ __('Formulir Lamaran Kerja ProEnergi') }}</title>
 <meta name="description" content="Bergabung bersama ProEnergi. Isi formulir lamaran kerja online berikut dan tim HRD kami akan menghubungi Anda.">
 <link rel="icon" type="image/png" href="{{ asset('img/propeople-icon.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="{{ asset('css/propeople-fonts.css') }}" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -19,15 +19,13 @@
     --r:14px;
   }
   html { scroll-behavior:smooth; }
-  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  body { font-family:'IBM Plex Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
 
   /* ── Hero ── */
   .hero { position:relative; overflow:hidden; color:#fff; text-align:center; padding:44px 20px 112px;
-    background:radial-gradient(1200px 400px at 85% -10%, rgba(242,169,0,.22), transparent 60%),
-               radial-gradient(900px 500px at -10% 110%, rgba(39,73,140,.9), transparent 60%),
-               linear-gradient(135deg,var(--navy),var(--navy2)); }
+    background:var(--navy); }
   .hero::after { content:''; position:absolute; inset:0; opacity:.5; pointer-events:none;
-    background-image:radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px); background-size:22px 22px; }
+     }
   .hero > * { position:relative; z-index:1; }
   .logo { display:inline-flex; align-items:center; justify-content:center; background:#fff; border-radius:14px; padding:10px 18px; margin-bottom:22px; box-shadow:0 8px 28px rgba(0,0,0,.25); }
   .logo img { height:34px; display:block; }
@@ -46,7 +44,7 @@
   .stepper { background:#fff; border-radius:var(--r); box-shadow:0 10px 40px rgba(11,36,71,.14); padding:18px 22px 20px; margin-bottom:18px; }
   .steps { display:flex; justify-content:space-between; position:relative; }
   .steps::before { content:''; position:absolute; top:18px; left:25%; right:25%; height:3px; background:var(--line); border-radius:3px; }
-  .steps .fill { position:absolute; top:18px; left:25%; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:3px; width:0; transition:width .4s ease; }
+  .steps .fill { position:absolute; top:18px; left:25%; height:3px; background:var(--accent); border-radius:3px; width:0; transition:width .4s ease; }
   .step { flex:1; text-align:center; position:relative; z-index:1; cursor:default; }
   .step .dot { width:38px; height:38px; margin:0 auto 7px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     background:#fff; border:3px solid var(--line); color:var(--muted); font-weight:700; font-size:.88rem; transition:all .25s; }
@@ -87,11 +85,11 @@
   .btn:active { transform:scale(.98); }
   .btn-add { width:100%; background:#fff; border:2px dashed var(--navy3); color:var(--navy3); }
   .btn-add:hover { background:#f0f5ff; }
-  .btn-next { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--navy); box-shadow:0 6px 18px rgba(242,169,0,.35); }
+  .btn-next { background:var(--accent); color:var(--navy); box-shadow:0 6px 18px rgba(242,169,0,.35); }
   .btn-next:hover { box-shadow:0 8px 24px rgba(242,169,0,.5); }
   .btn-back { background:#fff; color:var(--navy2); border:1.5px solid var(--line); }
   .btn-back:hover { background:var(--soft); }
-  .btn-submit { background:linear-gradient(135deg,var(--navy),var(--navy3)); color:#fff; box-shadow:0 6px 18px rgba(11,36,71,.35); }
+  .btn-submit { background:var(--navy); color:#fff; box-shadow:0 6px 18px rgba(11,36,71,.35); }
   .btn[disabled] { opacity:.65; cursor:wait; }
   .nav { display:flex; justify-content:space-between; gap:12px; margin-top:6px; }
   .nav .btn { min-width:130px; }
@@ -134,7 +132,7 @@
   @keyframes fade { from { opacity:0; } to { opacity:1; } }
   .dlg { background:#fff; border-radius:20px; width:100%; max-width:560px; max-height:calc(100vh - 32px); overflow:auto; box-shadow:0 24px 70px rgba(0,0,0,.4); animation:pop .35s cubic-bezier(.2,1.2,.3,1); }
   @keyframes pop { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
-  .dlg-head { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; padding:24px 26px 20px; border-radius:20px 20px 0 0; }
+  .dlg-head { background:var(--navy); color:#fff; padding:24px 26px 20px; border-radius:20px 20px 0 0; }
   .dlg-head h3 { font-size:1.2rem; font-weight:800; }
   .dlg-head p { font-size:.85rem; color:rgba(255,255,255,.78); margin-top:4px; }
   .dlg-body { padding:22px 26px 6px; }
@@ -166,37 +164,37 @@
 <body>
 
 <header class="hero">
-  <div class="logo"><img src="{{ asset('img/logo-pe.png') }}" alt="ProEnergi" onerror="this.parentNode.style.display='none'"></div>
-  <div class="badge">Karir di ProEnergi</div>
-  <h1>Formulir Lamaran Kerja</h1>
-  <p class="lead">Tertarik bergabung? Lengkapi formulir ini dan tim HRD kami akan menghubungi Anda untuk proses selanjutnya.</p>
+  <div class="logo"><img src="{{ asset('img/logo-pe.png') }}" alt="{{ __('ProEnergi') }}" onerror="this.parentNode.style.display='none'"></div>
+  <div class="badge">{{ __('Karir di ProEnergi') }}</div>
+  <h1>{{ __('Formulir Lamaran Kerja') }}</h1>
+  <p class="lead">{{ __('Tertarik bergabung? Lengkapi formulir ini dan tim HRD kami akan menghubungi Anda untuk proses selanjutnya.') }}</p>
   <div class="chips">
-    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>± 10 menit</span>
-    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Data KTP terenkripsi</span>
-    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>2 langkah mudah</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ __('± 10 menit') }}</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>{{ __('Data KTP terenkripsi') }}</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>{{ __('2 langkah mudah') }}</span>
   </div>
-  <button type="button" class="help" id="guideOpen">Lihat tata cara pengisian</button>
+  <button type="button" class="help" id="guideOpen">{{ __('Lihat tata cara pengisian') }}</button>
 </header>
 
 
 <div class="modal" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="dlg">
     <div class="dlg-head">
-      <h3 id="guideTitle">Tata Cara Mengisi Formulir</h3>
-      <p>Baca sebentar supaya proses pengisian lebih lancar.</p>
+      <h3 id="guideTitle">{{ __('Tata Cara Mengisi Formulir') }}</h3>
+      <p>{{ __('Baca sebentar supaya proses pengisian lebih lancar.') }}</p>
     </div>
     <div class="dlg-body">
       <ol class="how">
-        <li><div><b>Data Diri</b><span>Pilih lowongan atau tulis posisi yang dilamar, lalu isi data pribadi dan alamat sesuai KTP.</span></div></li>
-        <li><div><b>Keluarga &amp; Riwayat</b><span>Isi latar belakang keluarga, pendidikan, pengalaman kerja, dan <b style="display:inline">2 kontak darurat</b> (wajib). Lalu centang pernyataan dan klik <b style="display:inline">Kirim Lamaran</b>.</span></div></li>
+        <li><div><b>{{ __('Data Diri') }}</b><span>{{ __('Pilih lowongan atau tulis posisi yang dilamar, lalu isi data pribadi dan alamat sesuai KTP.') }}</span></div></li>
+        <li><div><b>{!! __('Keluarga &amp; Riwayat') !!}</b><span>{{ __('Isi latar belakang keluarga, pendidikan, pengalaman kerja, dan') }} <b style="display:inline">{{ __('2 kontak darurat') }}</b> {{ __('(wajib). Lalu centang pernyataan dan klik') }} <b style="display:inline">{{ __('Kirim Lamaran') }}</b>.</span></div></li>
       </ol>
       <div class="prep">
-        <b>Siapkan sebelum mulai:</b> No. KTP (16 digit) serta data keluarga Anda (nama, tempat &amp; tanggal lahir, pendidikan, pekerjaan).<br>
-        Tidak perlu mengunggah dokumen — KTP dan dokumen pendukung diminta nanti setelah Anda dinyatakan diterima.<br>
-        Kolom bertanda <b style="color:var(--danger)">*</b> wajib diisi. Gunakan email dan nomor WhatsApp yang aktif agar kami mudah menghubungi Anda.
+        <b>{{ __('Siapkan sebelum mulai:') }}</b> {!! __('No. KTP (16 digit) serta data keluarga Anda (nama, tempat &amp; tanggal lahir, pendidikan, pekerjaan).') !!}<br>
+        {{ __('Tidak perlu mengunggah dokumen — KTP dan dokumen pendukung diminta nanti setelah Anda dinyatakan diterima.') }}<br>
+        {{ __('Kolom bertanda') }} <b style="color:var(--danger)">*</b> {{ __('wajib diisi. Gunakan email dan nomor WhatsApp yang aktif agar kami mudah menghubungi Anda.') }}
       </div>
     </div>
-    <div class="dlg-foot"><button type="button" class="btn btn-next" id="guideClose">Mengerti, Mulai Mengisi</button></div>
+    <div class="dlg-foot"><button type="button" class="btn btn-next" id="guideClose">{{ __('Mengerti, Mulai Mengisi') }}</button></div>
   </div>
 </div>
 
@@ -204,17 +202,17 @@
   <div class="stepper">
     <div class="steps" id="steps">
       <div class="fill" id="fill"></div>
-      <div class="step" data-s="1"><div class="dot"><span>1</span></div><div class="lbl">Data Diri</div></div>
-      <div class="step" data-s="2"><div class="dot"><span>2</span></div><div class="lbl">Keluarga & Riwayat</div></div>
+      <div class="step" data-s="1"><div class="dot"><span>1</span></div><div class="lbl">{{ __('Data Diri') }}</div></div>
+      <div class="step" data-s="2"><div class="dot"><span>2</span></div><div class="lbl">{{ __('Keluarga & Riwayat') }}</div></div>
     </div>
   </div>
 
   <form method="POST" action="{{ route('lamaran.store') }}" id="applyForm" novalidate>
     @csrf
-    <div class="hp"><label>Website</label><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="hp"><label>{{ __('Website') }}</label><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 
     @if($errors->any())
-      <div class="alert"><strong>Formulir belum lengkap.</strong> Periksa kolom yang ditandai merah — kami sudah membawa Anda ke langkah yang perlu diperbaiki.</div>
+      <div class="alert"><strong>{{ __('Formulir belum lengkap.') }}</strong> {{ __('Periksa kolom yang ditandai merah — kami sudah membawa Anda ke langkah yang perlu diperbaiki.') }}</div>
     @endif
 
     @php
@@ -244,13 +242,13 @@
     {{-- ══ LANGKAH 1 ══ --}}
     <section class="panel" data-p="1">
       <div class="card">
-        <h2>{!! $icon('brief') !!} Posisi yang Dilamar</h2>
-        <p class="sub">Pilih lowongan yang tersedia, atau tuliskan posisi yang Anda minati.</p>
+        <h2>{!! $icon('brief') !!} {{ __('Posisi yang Dilamar') }}</h2>
+        <p class="sub">{{ __('Pilih lowongan yang tersedia, atau tuliskan posisi yang Anda minati.') }}</p>
         <div class="grid">
           <div class="full">
-            <label for="job_requisition_id">Lowongan Tersedia</label>
+            <label for="job_requisition_id">{{ __('Lowongan Tersedia') }}</label>
             <select id="job_requisition_id" name="job_requisition_id">
-              <option value="">-- Pilih lowongan (atau isi posisi di bawah) --</option>
+              <option value="">{{ __('-- Pilih lowongan (atau isi posisi di bawah) --') }}</option>
               @foreach($requisitions as $r)
                 <option value="{{ $r->id }}" {{ old('job_requisition_id') == $r->id ? 'selected' : '' }}>
                   {{ $r->title }}@if($r->company) — {{ $r->company->short_name ?? $r->company->name }}@endif
@@ -265,38 +263,38 @@
       </div>
 
       <div class="card">
-        <h2>{!! $icon('user') !!} Data Pribadi</h2>
-        <p class="sub">Isi sesuai KTP.</p>
+        <h2>{!! $icon('user') !!} {{ __('Data Pribadi') }}</h2>
+        <p class="sub">{{ __('Isi sesuai KTP.') }}</p>
         <div class="grid">
           @php $f('name', 'Nama Lengkap', ['required' => true, 'class' => 'full']); @endphp
           @php $f('email', 'Email', ['required' => true, 'type' => 'email', 'ph' => 'nama@email.com']); @endphp
           @php $f('phone', 'No. HP / WhatsApp', ['required' => true, 'inputmode' => 'tel', 'ph' => '08xxxxxxxxxx']); @endphp
           <div>
-            <label for="gender" class="req">Jenis Kelamin</label>
+            <label for="gender" class="req">{{ __('Jenis Kelamin') }}</label>
             <select id="gender" name="gender" data-req="1" class="{{ $errors->has('gender') ? 'bad' : '' }}">
-              <option value="">-- Pilih --</option>
-              <option value="L" {{ old('gender') === 'L' ? 'selected' : '' }}>Laki-laki</option>
-              <option value="P" {{ old('gender') === 'P' ? 'selected' : '' }}>Perempuan</option>
+              <option value="">{{ __('-- Pilih --') }}</option>
+              <option value="L" {{ old('gender') === 'L' ? 'selected' : '' }}>{{ __('Laki-laki') }}</option>
+              <option value="P" {{ old('gender') === 'P' ? 'selected' : '' }}>{{ __('Perempuan') }}</option>
             </select>
             @error('gender')<div class="err">{{ $message }}</div>@enderror
           </div>
           @php $f('birth_place', 'Tempat Lahir', ['required' => true]); @endphp
           @php $f('birth_date', 'Tanggal Lahir', ['required' => true, 'type' => 'date']); @endphp
           <div>
-            <label for="marital_status_id">Status Pernikahan</label>
-            <select id="marital_status_id" name="marital_status_id"><option value="">-- Pilih --</option>
+            <label for="marital_status_id">{{ __('Status Pernikahan') }}</label>
+            <select id="marital_status_id" name="marital_status_id"><option value="">{{ __('-- Pilih --') }}</option>
               @foreach($maritalStatuses as $m)<option value="{{ $m->id }}" {{ old('marital_status_id') == $m->id ? 'selected' : '' }}>{{ $m->name }}</option>@endforeach
             </select>
           </div>
           <div>
-            <label for="religion_id">Agama</label>
-            <select id="religion_id" name="religion_id"><option value="">-- Pilih --</option>
+            <label for="religion_id">{{ __('Agama') }}</label>
+            <select id="religion_id" name="religion_id"><option value="">{{ __('-- Pilih --') }}</option>
               @foreach($religions as $m)<option value="{{ $m->id }}" {{ old('religion_id') == $m->id ? 'selected' : '' }}>{{ $m->name }}</option>@endforeach
             </select>
           </div>
           <div>
-            <label for="blood_type_id">Golongan Darah</label>
-            <select id="blood_type_id" name="blood_type_id"><option value="">-- Pilih --</option>
+            <label for="blood_type_id">{{ __('Golongan Darah') }}</label>
+            <select id="blood_type_id" name="blood_type_id"><option value="">{{ __('-- Pilih --') }}</option>
               @foreach($bloodTypes as $m)<option value="{{ $m->id }}" {{ old('blood_type_id') == $m->id ? 'selected' : '' }}>{{ $m->name }}</option>@endforeach
             </select>
           </div>
@@ -306,8 +304,8 @@
       </div>
 
       <div class="card">
-        <h2>{!! $icon('pin') !!} Alamat</h2>
-        <p class="sub">Alamat domisili boleh dikosongkan jika sama dengan KTP.</p>
+        <h2>{!! $icon('pin') !!} {{ __('Alamat') }}</h2>
+        <p class="sub">{{ __('Alamat domisili boleh dikosongkan jika sama dengan KTP.') }}</p>
         <div class="grid">
           @php $f('ktp_address', 'Alamat Sesuai KTP', ['required' => true, 'class' => 'full']); @endphp
           @php $f('ktp_city', 'Kota Sesuai KTP', ['required' => true]); @endphp
@@ -316,7 +314,7 @@
           @php $f('domicile_city', 'Kota Domisili'); @endphp
         </div>
       </div>
-      <div class="nav"><span></span><button type="button" class="btn btn-next" data-next>Lanjut →</button></div>
+      <div class="nav"><span></span><button type="button" class="btn btn-next" data-next>{{ __('Lanjut →') }}</button></div>
     </section>
 
     {{-- ══ LANGKAH 2 ══ --}}
@@ -330,8 +328,8 @@
         ];
       @endphp
       <div class="card">
-        <h2>{!! $icon('user') !!} Latar Belakang Keluarga</h2>
-        <p class="sub">Isi sesuai format HR. Baris yang tidak relevan boleh dikosongkan.</p>
+        <h2>{!! $icon('user') !!} {{ __('Latar Belakang Keluarga') }}</h2>
+        <p class="sub">{{ __('Isi sesuai format HR. Baris yang tidak relevan boleh dikosongkan.') }}</p>
         @foreach($famGroups as $gTitle => $g)
           <div class="fam-group">{{ $gTitle }}</div>
           <p class="fam-note">{{ $g['sub'] }}</p>
@@ -345,59 +343,59 @@
             <div class="fam-row" data-grp="{{ $grp }}" @if($optional && ! $filled) data-opt hidden @endif>
               <div class="fam-title">{{ $lbl }}</div>
               <div class="fam-grid">
-                <div class="c6"><label>Nama</label><input name="family[{{ $code }}][name]" value="{{ old("family.$code.name") }}"></div>
-                <div class="c2"><label>Tempat Lahir</label><input name="family[{{ $code }}][birth_place]" value="{{ old("family.$code.birth_place") }}"></div>
-                <div class="c2"><label>Tanggal Lahir</label><input type="date" name="family[{{ $code }}][birth_date]" value="{{ old("family.$code.birth_date") }}"></div>
-                <div class="c2"><label>Jenis Kelamin</label>
+                <div class="c6"><label>{{ __('Nama') }}</label><input name="family[{{ $code }}][name]" value="{{ old("family.$code.name") }}"></div>
+                <div class="c2"><label>{{ __('Tempat Lahir') }}</label><input name="family[{{ $code }}][birth_place]" value="{{ old("family.$code.birth_place") }}"></div>
+                <div class="c2"><label>{{ __('Tanggal Lahir') }}</label><input type="date" name="family[{{ $code }}][birth_date]" value="{{ old("family.$code.birth_date") }}"></div>
+                <div class="c2"><label>{{ __('Jenis Kelamin') }}</label>
                   <select name="family[{{ $code }}][gender]"><option value="">--</option>
-                    <option value="L" {{ old("family.$code.gender") === 'L' ? 'selected' : '' }}>Laki-laki</option>
-                    <option value="P" {{ old("family.$code.gender") === 'P' ? 'selected' : '' }}>Perempuan</option>
+                    <option value="L" {{ old("family.$code.gender") === 'L' ? 'selected' : '' }}>{{ __('Laki-laki') }}</option>
+                    <option value="P" {{ old("family.$code.gender") === 'P' ? 'selected' : '' }}>{{ __('Perempuan') }}</option>
                   </select>
                 </div>
-                <div class="c3"><label>Pendidikan</label>
-                  <select name="family[{{ $code }}][education]"><option value="">-- Pilih --</option>
+                <div class="c3"><label>{{ __('Pendidikan') }}</label>
+                  <select name="family[{{ $code }}][education]"><option value="">{{ __('-- Pilih --') }}</option>
                     @foreach($eduLevels as $el)<option {{ old("family.$code.education") === $el->name ? 'selected' : '' }}>{{ $el->name }}</option>@endforeach
                   </select>
                 </div>
-                <div class="c3"><label>Pekerjaan</label><input name="family[{{ $code }}][occupation]" value="{{ old("family.$code.occupation") }}"></div>
+                <div class="c3"><label>{{ __('Pekerjaan') }}</label><input name="family[{{ $code }}][occupation]" value="{{ old("family.$code.occupation") }}"></div>
               </div>
             </div>
           @endforeach
           @if($gTitle === 'Keluarga Asal (Termasuk Diri Anda)')
-            <button type="button" class="btn btn-add" data-more="sib">+ Tambah Anak Ke-N</button>
+            <button type="button" class="btn btn-add" data-more="sib">{{ __('+ Tambah Anak Ke-N') }}</button>
           @else
-            <button type="button" class="btn btn-add" data-more="chd">+ Tambah Anak</button>
+            <button type="button" class="btn btn-add" data-more="chd">{{ __('+ Tambah Anak') }}</button>
           @endif
         @endforeach
       </div>
 
       <div class="card">
-        <h2>{!! $icon('cap') !!} Pendidikan</h2>
-        <p class="sub">Mulai dari pendidikan terakhir.</p>
+        <h2>{!! $icon('cap') !!} {{ __('Pendidikan') }}</h2>
+        <p class="sub">{{ __('Mulai dari pendidikan terakhir.') }}</p>
         <div id="eduList"></div>
-        <button type="button" class="btn btn-add" id="addEdu">+ Tambah Pendidikan</button>
+        <button type="button" class="btn btn-add" id="addEdu">{{ __('+ Tambah Pendidikan') }}</button>
       </div>
       <div class="card">
-        <h2>{!! $icon('work') !!} Pengalaman Kerja</h2>
-        <p class="sub">Lewati jika Anda fresh graduate.</p>
+        <h2>{!! $icon('work') !!} {{ __('Pengalaman Kerja') }}</h2>
+        <p class="sub">{{ __('Lewati jika Anda fresh graduate.') }}</p>
         <div id="expList"></div>
-        <button type="button" class="btn btn-add" id="addExp">+ Tambah Pengalaman</button>
+        <button type="button" class="btn btn-add" id="addExp">{{ __('+ Tambah Pengalaman') }}</button>
       </div>
       <div class="card">
-        <h2>{!! $icon('star') !!} Keahlian</h2>
-        <p class="sub">Tuliskan keahlian utama Anda, pisahkan dengan koma.</p>
-        <textarea id="skills" name="skills" rows="2" placeholder="mis. Microsoft Excel, Negosiasi, Bahasa Inggris">{{ old('skills') }}</textarea>
+        <h2>{!! $icon('star') !!} {{ __('Keahlian') }}</h2>
+        <p class="sub">{{ __('Tuliskan keahlian utama Anda, pisahkan dengan koma.') }}</p>
+        <textarea id="skills" name="skills" rows="2" placeholder="{{ __('mis. Microsoft Excel, Negosiasi, Bahasa Inggris') }}">{{ old('skills') }}</textarea>
       </div>
       <div class="card">
-        <h2>{!! $icon('phone') !!} Kontak Darurat</h2>
-        <p class="sub">Wajib mengisi <strong>2 orang</strong> yang dapat kami hubungi dalam keadaan darurat (bukan Anda sendiri).</p>
-        <div class="fam-group">Kontak Darurat 1</div>
+        <h2>{!! $icon('phone') !!} {{ __('Kontak Darurat') }}</h2>
+        <p class="sub">{{ __('Wajib mengisi') }} <strong>{{ __('2 orang') }}</strong> {{ __('yang dapat kami hubungi dalam keadaan darurat (bukan Anda sendiri).') }}</p>
+        <div class="fam-group">{{ __('Kontak Darurat 1') }}</div>
         <div class="grid" style="margin-bottom:16px">
           @php $f('emergency_contact_name', 'Nama', ['required' => true]); @endphp
           @php $f('emergency_contact_relation', 'Hubungan', ['required' => true, 'ph' => 'mis. Ayah, Istri']); @endphp
           @php $f('emergency_contact_phone', 'No. HP', ['required' => true, 'inputmode' => 'tel', 'class' => 'full']); @endphp
         </div>
-        <div class="fam-group">Kontak Darurat 2</div>
+        <div class="fam-group">{{ __('Kontak Darurat 2') }}</div>
         <div class="grid">
           @php $f('emergency_contact2_name', 'Nama', ['required' => true]); @endphp
           @php $f('emergency_contact2_relation', 'Hubungan', ['required' => true, 'ph' => 'mis. Kakak, Teman']); @endphp
@@ -405,8 +403,8 @@
         </div>
       </div>
       <div class="card">
-        <h2>{!! $icon('phone') !!} Penjamin</h2>
-        <p class="sub">Orang yang bersedia menjamin Anda (bukan Anda sendiri dan sebaiknya bukan kontak darurat).</p>
+        <h2>{!! $icon('phone') !!} {{ __('Penjamin') }}</h2>
+        <p class="sub">{{ __('Orang yang bersedia menjamin Anda (bukan Anda sendiri dan sebaiknya bukan kontak darurat).') }}</p>
         <div class="grid">
           @php $f('guarantor_name', 'Nama Penjamin'); @endphp
           @php $f('guarantor_relation', 'Hubungan', ['ph' => 'mis. Orang Tua, Kakak']); @endphp
@@ -417,15 +415,15 @@
       <div class="card">
         <label class="check">
           <input type="checkbox" name="declaration" value="1" {{ old('declaration') ? 'checked' : '' }}>
-          <span>Saya menyatakan bahwa seluruh data yang saya isi adalah benar, dan bersedia datanya diproses oleh ProEnergi untuk keperluan rekrutmen.</span>
+          <span>{{ __('Saya menyatakan bahwa seluruh data yang saya isi adalah benar, dan bersedia datanya diproses oleh ProEnergi untuk keperluan rekrutmen.') }}</span>
         </label>
         @error('declaration')<div class="err">{{ $message }}</div>@enderror
         <div class="secure">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          Data Anda hanya digunakan untuk proses rekrutmen. No. KTP dan NPWP disimpan terenkripsi. Dokumen (KTP, dll.) baru diminta setelah Anda dinyatakan diterima.
+          {{ __('Data Anda hanya digunakan untuk proses rekrutmen. No. KTP dan NPWP disimpan terenkripsi. Dokumen (KTP, dll.) baru diminta setelah Anda dinyatakan diterima.') }}
         </div>
       </div>
-      <div class="nav"><button type="button" class="btn btn-back" data-prev>← Kembali</button><button type="submit" class="btn btn-submit" id="submitBtn">Kirim Lamaran ✓</button></div>
+      <div class="nav"><button type="button" class="btn btn-back" data-prev>{{ __('← Kembali') }}</button><button type="submit" class="btn btn-submit" id="submitBtn">{{ __('Kirim Lamaran ✓') }}</button></div>
     </section>
   </form>
 </main>

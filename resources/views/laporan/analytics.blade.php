@@ -1,72 +1,72 @@
 @extends('layouts.grain')
-@section('title', 'HR Analytics')
+@section('title', __('HR Analytics'))
 
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-0">Laporan & Rekap</div>
+<div class="h3 mb-0">{{ __('Laporan & Rekap') }}</div>
 
 <ul class="nav nav-pills my-4">
-  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.index') }}">Rekap Umum</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.attendance-leave') }}">Absensi & Cuti</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.payroll') }}">Payroll Summary</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.headcount') }}">Headcount</a></li>
-  <li class="nav-item"><a class="nav-link active" href="{{ route('laporan.analytics') }}">HR Analytics</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.report-builder') }}">Report Builder</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.index') }}">{{ __('Rekap Umum') }}</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.attendance-leave') }}">{{ __('Absensi & Cuti') }}</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.payroll') }}">{{ __('Payroll Summary') }}</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.headcount') }}">{{ __('Headcount') }}</a></li>
+  <li class="nav-item"><a class="nav-link active" href="{{ route('laporan.analytics') }}">{{ __('HR Analytics') }}</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ route('laporan.report-builder') }}">{{ __('Report Builder') }}</a></li>
 </ul>
 
 <div class="card mb-3">
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Perusahaan</label>
+        <label class="small font-weight-bold">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
-          <option value="">Semua — Konsolidasi Grup</option>
+          <option value="">{{ __('Semua — Konsolidasi Grup') }}</option>
           @foreach($companies as $c)<option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>@endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold">Tahun</label>
+        <label class="small font-weight-bold">{{ __('Tahun') }}</label>
         <input type="number" name="year" class="form-control form-control-sm" value="{{ $year }}" onchange="this.form.submit()">
       </div>
       <div class="form-group col-auto mb-0">
         <a href="{{ route('laporan.analytics.pdf', ['company_id' => $companyId, 'year' => $year]) }}" class="btn btn-outline-danger btn-sm">
-          <i class="gd-file mr-1"></i> Download PDF
+          <i class="gd-file mr-1"></i> {{ __('Download PDF') }}
         </a>
       </div>
     </form>
-    <div class="small text-muted mt-1">Rasio turnover pakai headcount aktif saat ini sebagai penyebut (aproksimasi — data headcount historis per bulan tidak disimpan).</div>
+    <div class="small text-muted mt-1">{{ __('Rasio turnover pakai headcount aktif saat ini sebagai penyebut (aproksimasi — data headcount historis per bulan tidak disimpan).') }}</div>
   </div>
 </div>
 
 <div class="row mb-4">
   <div class="col-6 col-md-3 mb-3">
     <div class="card h-100" style="border-left:4px solid #ef4444"><div class="card-body py-3">
-      <div class="small text-muted font-weight-bold mb-1">Turnover Rate {{ $year }}</div>
+      <div class="small text-muted font-weight-bold mb-1">{{ __('Turnover Rate :year', ['year' => $year]) }}</div>
       <div class="h3 mb-0 font-weight-bold">{{ $data['turnover']['rate'] !== null ? $data['turnover']['rate'] . '%' : '—' }}</div>
-      <div class="small text-muted">{{ $data['turnover']['total'] }} keluar / {{ $data['turnover']['avg_headcount'] }} headcount</div>
+      <div class="small text-muted">{{ __(':total keluar / :avg_headcount headcount', ['total' => $data['turnover']['total'], 'avg_headcount' => $data['turnover']['avg_headcount']]) }}</div>
     </div></div>
   </div>
   <div class="col-6 col-md-3 mb-3">
     <div class="card h-100" style="border-left:4px solid #f59e0b"><div class="card-body py-3">
-      <div class="small text-muted font-weight-bold mb-1">Absenteeism Rate {{ $year }}</div>
+      <div class="small text-muted font-weight-bold mb-1">{{ __('Absenteeism Rate :year', ['year' => $year]) }}</div>
       <div class="h3 mb-0 font-weight-bold">{{ $data['absenteeism']['rate'] !== null ? $data['absenteeism']['rate'] . '%' : '—' }}</div>
-      <div class="small text-muted">{{ $data['absenteeism']['alpha_days'] }} alpha / {{ $data['absenteeism']['total_records'] }} record absensi</div>
+      <div class="small text-muted">{{ __(':alpha_days alpha / :total_records record absensi', ['alpha_days' => $data['absenteeism']['alpha_days'], 'total_records' => $data['absenteeism']['total_records']]) }}</div>
     </div></div>
   </div>
   <div class="col-6 col-md-3 mb-3">
     <div class="card h-100" style="border-left:4px solid #2563eb"><div class="card-body py-3">
-      <div class="small text-muted font-weight-bold mb-1">Cost per Hire {{ $year }}</div>
+      <div class="small text-muted font-weight-bold mb-1">{{ __('Cost per Hire :year', ['year' => $year]) }}</div>
       <div class="h3 mb-0 font-weight-bold">{{ $data['cost_per_hire']['cost_per_hire'] !== null ? 'Rp' . number_format($data['cost_per_hire']['cost_per_hire'], 0, ',', '.') : '—' }}</div>
       <div class="small text-muted">{{ $data['cost_per_hire']['hires'] }} hire, total biaya Rp {{ number_format($data['cost_per_hire']['total_cost'], 0, ',', '.') }}
-        <a href="{{ route('recruitment.costs.index', ['company_id' => $companyId]) }}">catat biaya</a></div>
+        <a href="{{ route('recruitment.costs.index', ['company_id' => $companyId]) }}">{{ __('catat biaya') }}</a></div>
     </div></div>
   </div>
   <div class="col-6 col-md-3 mb-3">
     <div class="card h-100" style="border-left:4px solid #22c55e"><div class="card-body py-3">
-      <div class="small text-muted font-weight-bold mb-1">Efektivitas Training {{ $year }}</div>
+      <div class="small text-muted font-weight-bold mb-1">{{ __('Efektivitas Training :year', ['year' => $year]) }}</div>
       <div class="h3 mb-0 font-weight-bold">{{ $data['training']['rate'] !== null ? $data['training']['rate'] . '%' : '—' }}</div>
-      <div class="small text-muted">{{ $data['training']['completed'] }}/{{ $data['training']['total'] }} selesai
+      <div class="small text-muted">{{ __(':completed/:total selesai', ['completed' => $data['training']['completed'], 'total' => $data['training']['total']]) }}
         @if($data['training']['avg_score'] !== null) &bull; rata skor {{ $data['training']['avg_score'] }} @endif
       </div>
     </div></div>
@@ -76,41 +76,41 @@
 <div class="row">
   <div class="col-md-6 mb-4">
     <div class="card h-100">
-      <div class="card-header font-weight-bold">Turnover — Voluntary vs Involuntary</div>
+      <div class="card-header font-weight-bold">{{ __('Turnover — Voluntary vs Involuntary') }}</div>
       <div class="card-body"><canvas id="chart-turnover-type" height="180"></canvas></div>
     </div>
   </div>
   <div class="col-md-6 mb-4">
     <div class="card h-100">
-      <div class="card-header font-weight-bold">Turnover per Departemen</div>
+      <div class="card-header font-weight-bold">{{ __('Turnover per Departemen') }}</div>
       <div class="card-body">
-        @if($data['turnover']['by_department']->isNotEmpty())<canvas id="chart-turnover-dept" height="180"></canvas>@else<p class="text-muted small mb-0">Tidak ada data.</p>@endif
+        @if($data['turnover']['by_department']->isNotEmpty())<canvas id="chart-turnover-dept" height="180"></canvas>@else<p class="text-muted small mb-0">{{ __('Tidak ada data.') }}</p>@endif
       </div>
     </div>
   </div>
   <div class="col-md-6 mb-4">
     <div class="card h-100">
-      <div class="card-header font-weight-bold">Absenteeism Rate Bulanan</div>
+      <div class="card-header font-weight-bold">{{ __('Absenteeism Rate Bulanan') }}</div>
       <div class="card-body"><canvas id="chart-absen-monthly" height="180"></canvas></div>
     </div>
   </div>
   <div class="col-md-6 mb-4">
     <div class="card h-100">
-      <div class="card-header font-weight-bold">Absenteeism per Departemen</div>
+      <div class="card-header font-weight-bold">{{ __('Absenteeism per Departemen') }}</div>
       <div class="card-body">
-        @if($data['absenteeism']['by_department']->isNotEmpty())<canvas id="chart-absen-dept" height="180"></canvas>@else<p class="text-muted small mb-0">Tidak ada data.</p>@endif
+        @if($data['absenteeism']['by_department']->isNotEmpty())<canvas id="chart-absen-dept" height="180"></canvas>@else<p class="text-muted small mb-0">{{ __('Tidak ada data.') }}</p>@endif
       </div>
     </div>
   </div>
   <div class="col-md-12 mb-4">
     <div class="card">
-      <div class="card-header font-weight-bold">Efektivitas Training per Program</div>
+      <div class="card-header font-weight-bold">{{ __('Efektivitas Training per Program') }}</div>
       <div class="card-body p-0">
         @if($data['training']['by_program']->isEmpty())
-          <p class="text-muted small mb-0 p-3">Tidak ada data training tahun ini.</p>
+          <p class="text-muted small mb-0 p-3">{{ __('Tidak ada data training tahun ini.') }}</p>
         @else
           <table class="table table-sm mb-0">
-            <thead class="thead-light"><tr><th>Program</th><th class="text-center">Peserta</th><th class="text-center">Selesai</th><th class="text-center">Completion Rate</th></tr></thead>
+            <thead class="thead-light"><tr><th>{{ __('Program') }}</th><th class="text-center">{{ __('Peserta') }}</th><th class="text-center">{{ __('Selesai') }}</th><th class="text-center">{{ __('Completion Rate') }}</th></tr></thead>
             <tbody>
             @foreach($data['training']['by_program'] as $prog => $row)
               <tr>

@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('approval.hr-request.index', $kind) }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('approval.hr-request.index', $kind) }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="row">
   <div class="col-lg-7">
@@ -15,7 +15,7 @@
       </div>
       <div class="card-body">
         <dl class="row mb-3">
-          <dt class="col-sm-4 text-muted">Karyawan</dt><dd class="col-sm-8">{{ $row->employee?->name }}</dd>
+          <dt class="col-sm-4 text-muted">{{ __('Karyawan') }}</dt><dd class="col-sm-8">{{ $row->employee?->name }}</dd>
         </dl>
         <div class="small">
           @foreach($row->getAttributes() as $k => $v)
@@ -28,13 +28,13 @@
         @if($row->status === 'draft')
           <hr>
           <form method="POST" action="{{ route('approval.hr-request.submit', [$kind, $row->id]) }}">@csrf
-            <button class="btn btn-success">Ajukan untuk Persetujuan</button>
-            <a href="{{ route('approval.hr-request.edit', [$kind, $row->id]) }}" class="btn btn-outline-secondary">Edit</a>
+            <button class="btn btn-success">{{ __('Ajukan untuk Persetujuan') }}</button>
+            <a href="{{ route('approval.hr-request.edit', [$kind, $row->id]) }}" class="btn btn-outline-secondary">{{ __('Edit') }}</a>
           </form>
         @endif
         @if(in_array($row->status, ['draft','rejected','cancelled']))
-          <form method="POST" action="{{ route('approval.hr-request.destroy', [$kind, $row->id]) }}" class="mt-2" onsubmit="return confirm('Hapus pengajuan?')">
-            @csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Hapus</button>
+          <form method="POST" action="{{ route('approval.hr-request.destroy', [$kind, $row->id]) }}" class="mt-2" onsubmit="return confirm('{{ __('Hapus pengajuan?') }}')">
+            @csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">{{ __('Hapus') }}</button>
           </form>
         @endif
       </div>
@@ -43,11 +43,11 @@
 
   <div class="col-lg-5">
     <div class="card">
-      <div class="card-header font-weight-bold">Alur Persetujuan</div>
+      <div class="card-header font-weight-bold">{{ __('Alur Persetujuan') }}</div>
       <div class="card-body">
         @php $ar = $row->approvalRequest; @endphp
         @if(!$ar)
-          <p class="text-muted small mb-0">Belum diajukan.</p>
+          <p class="text-muted small mb-0">{{ __('Belum diajukan.') }}</p>
         @else
           <ol class="list-unstyled mb-0">
             @foreach($ar->steps as $s)
@@ -59,7 +59,7 @@
                   @else<i class="gd-time text-warning"></i>@endif
                 </span>
                 <div>
-                  <div class="font-weight-bold small">Step {{ $s->step_order }} — {{ $s->approver_label }}</div>
+                  <div class="font-weight-bold small">{{ __('Step :step_order — :approver_label', ['step_order' => $s->step_order, 'approver_label' => $s->approver_label]) }}</div>
                   <div class="small text-muted">{{ $s->approver?->name ?? '—' }}
                     @if($s->acted_at) · {{ ucfirst($s->status) }} {{ $s->acted_at->format('d/m/Y H:i') }}@endif</div>
                   @if($s->notes)<div class="small font-italic">"{{ $s->notes }}"</div>@endif

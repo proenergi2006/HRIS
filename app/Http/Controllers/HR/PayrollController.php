@@ -55,7 +55,7 @@ class PayrollController extends Controller
         );
 
         return redirect()->route('hr.payroll.show', $period)
-            ->with('success', 'Periode penggajian berhasil dibuat.');
+            ->with('success', __('Periode penggajian berhasil dibuat.'));
     }
 
     // ── Slips ─────────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ class PayrollController extends Controller
 
     public function generate(Request $request, PayrollPeriod $period)
     {
-        abort_if($period->status === 'closed', 422, 'Periode sudah ditutup.');
+        abort_if($period->status === 'closed', 422, __('Periode sudah ditutup.'));
 
         $employeeIds = $request->input('employee_ids', []);
         if (empty($employeeIds)) {
@@ -210,7 +210,7 @@ class PayrollController extends Controller
         });
 
         return redirect()->route('hr.payroll.show', $period)
-            ->with('success', 'Slip gaji berhasil digenerate untuk ' . count($employeeIds) . ' karyawan.');
+            ->with('success', __('Slip gaji berhasil digenerate untuk :count karyawan.', ['count' => count($employeeIds)]));
     }
 
     // ── ESS — karyawan lihat slip gaji sendiri (PRD Bab 4: "lihat slip gaji") ──────
@@ -218,7 +218,7 @@ class PayrollController extends Controller
     public function mySlips(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $slips = PayrollSlip::where('employee_id', $employee->id)
             ->with('period')
@@ -234,7 +234,7 @@ class PayrollController extends Controller
     {
         $employee = $request->user()->employee;
         abort_unless($employee && $slip->employee_id === $employee->id, 403);
-        abort_unless($slip->period?->status === 'closed', 403, 'Slip belum final.');
+        abort_unless($slip->period?->status === 'closed', 403, __('Slip belum final.'));
 
         return $this->renderSlipPdf($slip, $slip->period);
     }
@@ -321,7 +321,7 @@ class PayrollController extends Controller
             ->whereDoesntHave('installments', fn ($q) => $q->where('status', 'pending'))
             ->update(['status' => 'completed']);
 
-        return back()->with('success', 'Periode penggajian berhasil ditutup.');
+        return back()->with('success', __('Periode penggajian berhasil ditutup.'));
     }
 
     // ── Salary structure ──────────────────────────────────────────────────
@@ -394,7 +394,7 @@ class PayrollController extends Controller
         }
 
         return redirect()->route('hr.payroll.salary.index', ['company_id' => $employee->company_id])
-            ->with('success', 'Komponen gaji ' . $employee->name . ' berhasil diperbarui.');
+            ->with('success', __('Komponen gaji :name berhasil diperbarui.', ['name' => $employee->name]));
     }
 
     // ── Salary Components Master ──────────────────────────────────────────
@@ -424,12 +424,12 @@ class PayrollController extends Controller
         // (persen gaji, keterlambatan, medical claim, gross-up PPh21) hanya
         // untuk komponen bawaan sistem yang sudah di-seed.
         SalaryComponent::create($data + ['is_taxable' => $request->boolean('is_taxable'), 'calculation_type' => 'manual']);
-        return back()->with('success', 'Komponen gaji berhasil ditambahkan.');
+        return back()->with('success', __('Komponen gaji berhasil ditambahkan.'));
     }
 
     public function updateComponentRate(Request $request, SalaryComponent $component)
     {
-        abort_unless($component->calculation_type === 'percent_of_base', 422, 'Komponen ini tidak memakai skema persentase.');
+        abort_unless($component->calculation_type === 'percent_of_base', 422, __('Komponen ini tidak memakai skema persentase.'));
 
         $data = $request->validate([
             'rate_percent' => 'required|numeric|min:0|max:100',
@@ -441,13 +441,13 @@ class PayrollController extends Controller
             'salary_cap'   => $data['salary_cap'] ?: null,
         ]);
 
-        return back()->with('success', 'Tarif ' . $component->name . ' berhasil diperbarui.');
+        return back()->with('success', __('Tarif :name berhasil diperbarui.', ['name' => $component->name]));
     }
 
     public function destroyComponent(SalaryComponent $component)
     {
         $component->delete();
-        return back()->with('success', 'Komponen gaji berhasil dihapus.');
+        return back()->with('success', __('Komponen gaji berhasil dihapus.'));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────

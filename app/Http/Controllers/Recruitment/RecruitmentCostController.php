@@ -38,13 +38,13 @@ class RecruitmentCostController extends Controller
 
         RecruitmentCost::create($data);
 
-        return back()->with('status', 'Biaya rekrutmen dicatat.');
+        return back()->with('status', __('Biaya rekrutmen dicatat.'));
     }
 
     public function destroy(RecruitmentCost $recruitmentCost)
     {
         $recruitmentCost->delete();
 
-        return back()->with('status', 'Biaya rekrutmen dihapus.');
+        return back()->with('status', __('Biaya rekrutmen dihapus.'));
     }
 }

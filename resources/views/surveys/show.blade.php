@@ -4,12 +4,12 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('surveys.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('surveys.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="card">
   <div class="card-body">
     <h3>{{ $survey->title }}</h3>
-    @if($survey->is_anonymous)<p class="small text-muted"><i class="gd-shield mr-1"></i> Jawaban Anda anonim.</p>@endif
+    @if($survey->is_anonymous)<p class="small text-muted"><i class="gd-shield mr-1"></i> {{ __('Jawaban Anda anonim.') }}</p>@endif
     <p class="text-muted">{{ $survey->description }}</p>
 
     <form method="POST" action="{{ route('surveys.submit', $survey) }}">
@@ -46,7 +46,7 @@
         </div>
       @endforeach
 
-      <button type="submit" class="btn btn-primary">Kirim Jawaban</button>
+      <button type="submit" class="btn btn-primary">{{ __('Kirim Jawaban') }}</button>
     </form>
   </div>
 </div>

@@ -21,7 +21,7 @@ class LetterRequestController extends Controller
         $query = LetterRequest::with(['employee', 'requestedBy', 'issuedLetter']);
         if (! $isHr) {
             $employee = $request->user()->employee;
-            abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+            abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
             $query->where('employee_id', $employee->id);
         }
 
@@ -33,7 +33,7 @@ class LetterRequestController extends Controller
     public function create(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $templates = LetterTemplate::where('is_active', true)->where('self_service', true)
             ->where(fn ($q) => $q->whereNull('company_id')->orWhere('company_id', $employee->company_id))
@@ -45,7 +45,7 @@ class LetterRequestController extends Controller
     public function store(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'letter_template_id' => 'required|exists:letter_templates,id',
@@ -59,7 +59,7 @@ class LetterRequestController extends Controller
         LetterRequest::create($data);
 
         return redirect()->route('appraisal.letter-requests.index')
-            ->with('status', 'Permintaan surat dikirim ke HR.');
+            ->with('status', __('Permintaan surat dikirim ke HR.'));
     }
 
     public function cancel(Request $request, LetterRequest $letterRequest)
@@ -69,7 +69,7 @@ class LetterRequestController extends Controller
 
         $letterRequest->update(['status' => 'cancelled']);
 
-        return back()->with('status', 'Permintaan surat dibatalkan.');
+        return back()->with('status', __('Permintaan surat dibatalkan.'));
     }
 
     /** HR: arahkan ke form terbitkan surat, prefilled dari request. */
@@ -99,7 +99,7 @@ class LetterRequestController extends Controller
             'handled_at'      => now(),
         ]);
 
-        return back()->with('status', 'Permintaan surat ditolak.');
+        return back()->with('status', __('Permintaan surat ditolak.'));
     }
 
     private function authorizeOwn(Request $request, LetterRequest $letterRequest): void

@@ -1,26 +1,26 @@
 @extends('layouts.grain')
-@section('title', 'Input Lembur')
+@section('title', __('Input Lembur'))
 
 @section('content')
 @include('components.notification')
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('hr.overtime.index', ['company_id' => $companyId]) }}">Rekap Lembur</a></li>
-    <li class="breadcrumb-item active">Input</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hr.overtime.index', ['company_id' => $companyId]) }}">{{ __('Rekap Lembur') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Input') }}</li>
   </ol>
 </nav>
 
 <div class="mb-3">
-  <div class="h3 mb-0">Input Lembur</div>
+  <div class="h3 mb-0">{{ __('Input Lembur') }}</div>
 </div>
 
 <div class="card mb-3">
   <div class="card-body">
     <form method="GET" class="form-row align-items-end mb-0" id="filterForm">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Perusahaan</label>
+        <label class="small font-weight-bold">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
           @foreach($companies as $c)
             <option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
@@ -28,7 +28,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <label class="small font-weight-bold">Tanggal</label>
+        <label class="small font-weight-bold">{{ __('Tanggal') }}</label>
         <input type="date" name="date" class="form-control form-control-sm" value="{{ $date }}" onchange="this.form.submit()">
       </div>
     </form>
@@ -36,7 +36,7 @@
 </div>
 
 @if($employees->isEmpty())
-  <div class="alert alert-warning">Belum ada karyawan aktif untuk perusahaan ini.</div>
+  <div class="alert alert-warning">{{ __('Belum ada karyawan aktif untuk perusahaan ini.') }}</div>
 @else
 <form method="POST" action="{{ route('hr.overtime.store') }}">
   @csrf
@@ -52,8 +52,8 @@
         <table class="table table-sm mb-0">
           <thead class="thead-light">
             <tr>
-              <th>Nama</th>
-              <th style="width:160px">Jam Lembur</th>
+              <th>{{ __('Nama') }}</th>
+              <th style="width:160px">{{ __('Jam Lembur') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -79,7 +79,7 @@
     </div>
     <div class="card-footer d-flex justify-content-between align-items-center">
       <small class="text-muted">{{ $employees->count() }} karyawan — kosongkan/isi 0 jika tidak lembur</small>
-      <button type="submit" class="btn btn-primary">Simpan Lembur</button>
+      <button type="submit" class="btn btn-primary">{{ __('Simpan Lembur') }}</button>
     </div>
   </div>
 </form>

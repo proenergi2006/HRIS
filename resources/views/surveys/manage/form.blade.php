@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('surveys.manage.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('surveys.manage.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 <div class="h3 mb-4">{{ $survey->exists ? 'Edit Survey' : 'Survey Baru' }}</div>
 
 @if($survey->exists && $survey->status !== 'draft')
@@ -20,11 +20,11 @@
 
       <div class="form-row">
         <div class="form-group col-md-4">
-          <label>Judul <span class="text-danger">*</span></label>
+          <label>{{ __('Judul') }} <span class="text-danger">*</span></label>
           <input type="text" name="title" class="form-control" value="{{ old('title', $survey->title) }}" required>
         </div>
         <div class="form-group col-md-2">
-          <label>Tipe</label>
+          <label>{{ __('Tipe') }}</label>
           <select name="type" class="form-control">
             @foreach(\App\Models\Survey\Survey::$typeLabels as $k => $lbl)
               <option value="{{ $k }}" @selected(old('type', $survey->type ?? 'standard') === $k)>{{ $lbl }}</option>
@@ -32,7 +32,7 @@
           </select>
         </div>
         <div class="form-group col-md-2">
-          <label>Perulangan</label>
+          <label>{{ __('Perulangan') }}</label>
           <select name="recurrence" class="form-control">
             @foreach(\App\Models\Survey\Survey::$recurrenceLabels as $k => $lbl)
               <option value="{{ $k }}" @selected(old('recurrence', $survey->recurrence ?? 'none') === $k)>{{ $lbl }}</option>
@@ -40,17 +40,17 @@
           </select>
         </div>
         <div class="form-group col-md-2">
-          <label>Perusahaan</label>
+          <label>{{ __('Perusahaan') }}</label>
           <select name="company_id" class="form-control">
-            <option value="">Semua PT</option>
+            <option value="">{{ __('Semua PT') }}</option>
             @foreach($companies as $c)<option value="{{ $c->id }}" @selected(old('company_id', $survey->company_id) == $c->id)>{{ $c->short_name ?? $c->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-md-2">
-          <label class="d-block">&nbsp;</label>
+          <label class="d-block">{!! __('&nbsp;') !!}</label>
           <div class="custom-control custom-checkbox mt-2">
             <input type="checkbox" class="custom-control-input" id="anon" name="is_anonymous" value="1" @checked(old('is_anonymous', $survey->is_anonymous ?? true))>
-            <label class="custom-control-label" for="anon">Anonim</label>
+            <label class="custom-control-label" for="anon">{{ __('Anonim') }}</label>
           </div>
         </div>
       </div>
@@ -70,30 +70,30 @@
         })();
       </script>
       <div class="form-group">
-        <label>Deskripsi</label>
+        <label>{{ __('Deskripsi') }}</label>
         <textarea name="description" rows="2" class="form-control">{{ old('description', $survey->description) }}</textarea>
       </div>
       <div class="form-row">
         <div class="form-group col-md-3">
-          <label>Mulai</label>
+          <label>{{ __('Mulai') }}</label>
           <input type="date" name="opens_at" class="form-control" value="{{ old('opens_at', $survey->opens_at?->format('Y-m-d')) }}">
         </div>
         <div class="form-group col-md-3">
-          <label>Selesai</label>
+          <label>{{ __('Selesai') }}</label>
           <input type="date" name="closes_at" class="form-control" value="{{ old('closes_at', $survey->closes_at?->format('Y-m-d')) }}">
         </div>
       </div>
 
       <hr>
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <strong>Pertanyaan</strong>
-        <button type="button" id="add-q" class="btn btn-sm btn-outline-primary"><i class="gd-plus mr-1"></i> Tambah Pertanyaan</button>
+        <strong>{{ __('Pertanyaan') }}</strong>
+        <button type="button" id="add-q" class="btn btn-sm btn-outline-primary"><i class="gd-plus mr-1"></i> {{ __('Tambah Pertanyaan') }}</button>
       </div>
       <div id="q-wrap"></div>
 
       <div class="d-flex justify-content-between mt-3">
-        <a href="{{ route('surveys.manage.index') }}" class="btn btn-secondary">Batal</a>
-        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a href="{{ route('surveys.manage.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
+        <button type="submit" class="btn btn-primary">{{ __('Simpan') }}</button>
       </div>
     </form>
   </div>
@@ -103,31 +103,31 @@
   <div class="border rounded p-3 mb-2 q-row">
     <div class="form-row">
       <div class="form-group col-md-6 mb-2">
-        <label class="small mb-1">Pertanyaan</label>
-        <input type="text" class="form-control form-control-sm q-text" placeholder="Tulis pertanyaan...">
+        <label class="small mb-1">{{ __('Pertanyaan') }}</label>
+        <input type="text" class="form-control form-control-sm q-text" placeholder="{{ __('Tulis pertanyaan...') }}">
       </div>
       <div class="form-group col-md-3 mb-2">
-        <label class="small mb-1">Tipe</label>
+        <label class="small mb-1">{{ __('Tipe') }}</label>
         <select class="form-control form-control-sm q-type">
-          <option value="scale">Skala 0-10</option>
-          <option value="text">Teks Bebas</option>
-          <option value="single">Pilihan Tunggal</option>
-          <option value="multi">Pilihan Ganda</option>
+          <option value="scale">{{ __('Skala 0-10') }}</option>
+          <option value="text">{{ __('Teks Bebas') }}</option>
+          <option value="single">{{ __('Pilihan Tunggal') }}</option>
+          <option value="multi">{{ __('Pilihan Ganda') }}</option>
         </select>
       </div>
       <div class="form-group col-md-3 mb-2">
-        <label class="small mb-1">&nbsp;</label>
+        <label class="small mb-1">{!! __('&nbsp;') !!}</label>
         <div class="custom-control custom-checkbox mt-1">
           <input type="checkbox" class="custom-control-input q-required" checked>
-          <label class="custom-control-label small">Wajib</label>
+          <label class="custom-control-label small">{{ __('Wajib') }}</label>
         </div>
       </div>
     </div>
     <div class="form-group mb-2 q-options-wrap" style="display:none">
-      <label class="small mb-1">Pilihan (pisahkan koma)</label>
-      <input type="text" class="form-control form-control-sm q-options" placeholder="Sangat Puas, Puas, Kurang Puas">
+      <label class="small mb-1">{{ __('Pilihan (pisahkan koma)') }}</label>
+      <input type="text" class="form-control form-control-sm q-options" placeholder="{{ __('Sangat Puas, Puas, Kurang Puas') }}">
     </div>
-    <button type="button" class="btn btn-xs btn-outline-danger q-remove">Hapus Pertanyaan</button>
+    <button type="button" class="btn btn-xs btn-outline-danger q-remove">{{ __('Hapus Pertanyaan') }}</button>
   </div>
 </template>
 

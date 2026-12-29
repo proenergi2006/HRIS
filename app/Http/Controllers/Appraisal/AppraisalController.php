@@ -68,7 +68,7 @@ class AppraisalController extends Controller implements HasMiddleware
             $myEmployee = $user->employee;
             if (! $myEmployee) {
                 return redirect()->route('appraisal.appraisals.index')
-                    ->with('error', 'Akun Anda belum dihubungkan ke data karyawan. Hubungi Admin HRD.');
+                    ->with('error', __('Akun Anda belum dihubungkan ke data karyawan. Hubungi Admin HRD.'));
             }
             $employees = collect([$myEmployee]);
         } else {
@@ -91,7 +91,7 @@ class AppraisalController extends Controller implements HasMiddleware
             $myEmployee = $user->employee;
             if (! $myEmployee) {
                 return redirect()->route('appraisal.appraisals.index')
-                    ->with('error', 'Akun Anda belum dihubungkan ke data karyawan.');
+                    ->with('error', __('Akun Anda belum dihubungkan ke data karyawan.'));
             }
             $request->merge(['employee_id' => $myEmployee->id]);
         }
@@ -108,7 +108,7 @@ class AppraisalController extends Controller implements HasMiddleware
 
         if ($exists) {
             return back()
-                ->withErrors(['employee_id' => 'Penilaian untuk karyawan ini pada periode tersebut sudah ada.'])
+                ->withErrors(['employee_id' => __('Penilaian untuk karyawan ini pada periode tersebut sudah ada.')])
                 ->withInput();
         }
 
@@ -148,7 +148,7 @@ class AppraisalController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('appraisal.appraisals.edit', $appraisal)
-            ->with('status', 'Penilaian berhasil dibuat. Silakan isi KPI/objective.');
+            ->with('status', __('Penilaian berhasil dibuat. Silakan isi KPI/objective.'));
     }
 
     public function edit(Appraisal $appraisal)
@@ -157,7 +157,7 @@ class AppraisalController extends Controller implements HasMiddleware
 
         if (! $appraisal->isDraft()) {
             return redirect()->route('appraisal.appraisals.show', $appraisal)
-                ->with('error', 'Penilaian ini tidak dapat diedit karena sudah disubmit.');
+                ->with('error', __('Penilaian ini tidak dapat diedit karena sudah disubmit.'));
         }
 
         $appraisal->load(['employee.level', 'employee.position', 'employee.department', 'period', 'template.gradeBands', 'objectives']);
@@ -171,7 +171,7 @@ class AppraisalController extends Controller implements HasMiddleware
 
         if (! $appraisal->isDraft()) {
             return redirect()->route('appraisal.appraisals.show', $appraisal)
-                ->with('error', 'Penilaian ini tidak dapat diedit.');
+                ->with('error', __('Penilaian ini tidak dapat diedit.'));
         }
 
         $request->validate([
@@ -247,7 +247,7 @@ class AppraisalController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('appraisal.appraisals.edit', $appraisal)
-            ->with('status', 'Draft penilaian berhasil disimpan.');
+            ->with('status', __('Draft penilaian berhasil disimpan.'));
     }
 
     public function submit(Appraisal $appraisal)
@@ -257,7 +257,7 @@ class AppraisalController extends Controller implements HasMiddleware
 
         $appraisal->load('objectives');
         if (! $appraisal->isReadyToSubmit()) {
-            return back()->with('error', 'Total bobot KPI harus 100% dan semua KPI harus diisi capaian sebelum disubmit.');
+            return back()->with('error', __('Total bobot KPI harus 100% dan semua KPI harus diisi capaian sebelum disubmit.'));
         }
 
         $appraisal->update(['status' => 'pending', 'submitted_at' => now()]);
@@ -268,7 +268,7 @@ class AppraisalController extends Controller implements HasMiddleware
         }
 
         return redirect()->route('appraisal.appraisals.show', $appraisal)
-            ->with('status', 'Penilaian berhasil disubmit dan menunggu persetujuan.');
+            ->with('status', __('Penilaian berhasil disubmit dan menunggu persetujuan.'));
     }
 
     public function show(Appraisal $appraisal)
@@ -303,13 +303,13 @@ class AppraisalController extends Controller implements HasMiddleware
         $this->authorizeOwnerOrAdmin($appraisal);
 
         if (! $appraisal->isDraft()) {
-            return back()->with('error', 'Hanya penilaian berstatus draft yang dapat dihapus.');
+            return back()->with('error', __('Hanya penilaian berstatus draft yang dapat dihapus.'));
         }
 
         $appraisal->delete();
 
         return redirect()->route('appraisal.appraisals.index')
-            ->with('status', 'Penilaian berhasil dihapus.');
+            ->with('status', __('Penilaian berhasil dihapus.'));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
@@ -318,7 +318,7 @@ class AppraisalController extends Controller implements HasMiddleware
     {
         $user = auth()->user();
         if (! $user->hasAnyRole(['admin', 'evaluator', 'karyawan'])) {
-            abort(403, 'Hanya evaluator, admin, atau karyawan yang dapat membuat penilaian.');
+            abort(403, __('Hanya evaluator, admin, atau karyawan yang dapat membuat penilaian.'));
         }
     }
 
@@ -328,6 +328,6 @@ class AppraisalController extends Controller implements HasMiddleware
         if ($user->hasRole('admin')) return;
         if ($appraisal->evaluator_id === $user->id) return;
         if ($user->hasRole('karyawan') && $appraisal->employee->user_id === $user->id) return;
-        abort(403, 'Anda tidak memiliki akses ke penilaian ini.');
+        abort(403, __('Anda tidak memiliki akses ke penilaian ini.'));
     }
 }

@@ -60,12 +60,12 @@ class PositionCompetencyController extends Controller implements HasMiddleware
         ]);
 
         if ($position->competencyRequirements()->where('competency_id', $data['competency_id'])->exists()) {
-            return back()->with('error', 'Kompetensi itu sudah ada di profil jabatan ini.');
+            return back()->with('error', __('Kompetensi itu sudah ada di profil jabatan ini.'));
         }
 
         $position->competencyRequirements()->create($data);
 
-        return back()->with('status', 'Kompetensi ditambahkan ke profil jabatan.');
+        return back()->with('status', __('Kompetensi ditambahkan ke profil jabatan.'));
     }
 
     public function update(Request $request, Position $position, int $requirement)
@@ -77,13 +77,13 @@ class PositionCompetencyController extends Controller implements HasMiddleware
             'notes'          => 'nullable|string|max:255',
         ]));
 
-        return back()->with('status', 'Profil kompetensi jabatan diperbarui.');
+        return back()->with('status', __('Profil kompetensi jabatan diperbarui.'));
     }
 
     public function destroy(Position $position, int $requirement)
     {
         $position->competencyRequirements()->findOrFail($requirement)->delete();
 
-        return back()->with('status', 'Kompetensi dihapus dari profil jabatan.');
+        return back()->with('status', __('Kompetensi dihapus dari profil jabatan.'));
     }
 }

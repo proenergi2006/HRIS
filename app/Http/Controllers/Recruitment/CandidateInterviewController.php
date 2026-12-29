@@ -51,7 +51,7 @@ class CandidateInterviewController extends Controller
         $data = $this->validated($request);
         $candidate->interviews()->create($data);
 
-        return back()->with('success', 'Jadwal interview ditambahkan.');
+        return back()->with('success', __('Jadwal interview ditambahkan.'));
     }
 
     public function update(Request $request, Candidate $candidate, CandidateInterview $interview)
@@ -59,7 +59,7 @@ class CandidateInterviewController extends Controller
         abort_if($interview->candidate_id !== $candidate->id, 404);
         $interview->update($this->validated($request));
 
-        return back()->with('success', 'Interview diperbarui.');
+        return back()->with('success', __('Interview diperbarui.'));
     }
 
     public function destroy(Candidate $candidate, CandidateInterview $interview)
@@ -67,7 +67,7 @@ class CandidateInterviewController extends Controller
         abort_if($interview->candidate_id !== $candidate->id, 404);
         $interview->delete();
 
-        return back()->with('success', 'Interview dihapus.');
+        return back()->with('success', __('Interview dihapus.'));
     }
 
     private function validated(Request $request): array

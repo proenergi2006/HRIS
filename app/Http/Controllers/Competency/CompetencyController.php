@@ -33,25 +33,25 @@ class CompetencyController extends Controller implements HasMiddleware
     {
         Competency::create($this->validated($request));
 
-        return back()->with('status', 'Kompetensi berhasil ditambahkan.');
+        return back()->with('status', __('Kompetensi berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Competency $competency)
     {
         $competency->update($this->validated($request, $competency->id));
 
-        return back()->with('status', 'Kompetensi berhasil diperbarui.');
+        return back()->with('status', __('Kompetensi berhasil diperbarui.'));
     }
 
     public function destroy(Competency $competency)
     {
         if ($competency->positionCompetencies()->exists() || $competency->employeeCompetencies()->exists()) {
-            return back()->with('error', 'Kompetensi tidak bisa dihapus karena masih dipakai profil jabatan / penilaian karyawan.');
+            return back()->with('error', __('Kompetensi tidak bisa dihapus karena masih dipakai profil jabatan / penilaian karyawan.'));
         }
 
         $competency->delete();
 
-        return back()->with('status', 'Kompetensi berhasil dihapus.');
+        return back()->with('status', __('Kompetensi berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

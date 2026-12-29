@@ -42,21 +42,21 @@ class TrainingParticipantController extends Controller
             'gd-book'
         ));
 
-        return back()->with('status', 'Peserta training berhasil ditambahkan.');
+        return back()->with('status', __('Peserta training berhasil ditambahkan.'));
     }
 
     public function update(Request $request, TrainingParticipant $participant)
     {
         $participant->update($this->validated($request));
 
-        return back()->with('status', 'Data peserta training berhasil diperbarui.');
+        return back()->with('status', __('Data peserta training berhasil diperbarui.'));
     }
 
     public function destroy(TrainingParticipant $participant)
     {
         $participant->delete();
 
-        return back()->with('status', 'Peserta training berhasil dihapus.');
+        return back()->with('status', __('Peserta training berhasil dihapus.'));
     }
 
     private function validated(Request $request): array

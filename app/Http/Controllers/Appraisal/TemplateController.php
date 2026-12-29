@@ -51,7 +51,7 @@ class TemplateController extends Controller implements HasMiddleware
             $this->syncObjectivesAndBands($template, $request);
         });
 
-        return redirect()->route('appraisal.templates.index')->with('status', 'Template berhasil dibuat.');
+        return redirect()->route('appraisal.templates.index')->with('status', __('Template berhasil dibuat.'));
     }
 
     public function edit(AppraisalTemplate $template)
@@ -78,17 +78,17 @@ class TemplateController extends Controller implements HasMiddleware
             $this->syncObjectivesAndBands($template, $request);
         });
 
-        return redirect()->route('appraisal.templates.index')->with('status', 'Template berhasil diperbarui.');
+        return redirect()->route('appraisal.templates.index')->with('status', __('Template berhasil diperbarui.'));
     }
 
     public function destroy(AppraisalTemplate $template)
     {
         if ($template->appraisals()->count() > 0) {
-            return back()->with('error', 'Template tidak bisa dihapus karena sudah digunakan oleh data penilaian.');
+            return back()->with('error', __('Template tidak bisa dihapus karena sudah digunakan oleh data penilaian.'));
         }
 
         $template->delete();
-        return redirect()->route('appraisal.templates.index')->with('status', 'Template berhasil dihapus.');
+        return redirect()->route('appraisal.templates.index')->with('status', __('Template berhasil dihapus.'));
     }
 
     private function syncObjectivesAndBands(AppraisalTemplate $template, Request $request): void

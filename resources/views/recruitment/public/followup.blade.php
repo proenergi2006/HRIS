@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Lengkapi Data Karyawan — ProEnergi</title>
+<title>{{ __('Lengkapi Data Karyawan — ProEnergi') }}</title>
 <link rel="icon" type="image/png" href="{{ asset('img/propeople-icon.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="{{ asset('css/propeople-fonts.css') }}" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
   :root { --navy:#0b2447; --navy2:#19376d; --navy3:#27498c; --accent:#f2a900; --accent2:#ffc83d; --text:#1b2638; --muted:#64748b; --line:#dbe3ee; --soft:#f4f7fb; --bg:#eef2f8; --danger:#d92d20; --ok:#12805c; --r:14px; }
-  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  body { font-family:'IBM Plex Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
   .hero { color:#fff; text-align:center; padding:38px 20px 96px;
-    background:radial-gradient(1000px 360px at 85% -10%, rgba(242,169,0,.22), transparent 60%), linear-gradient(135deg,var(--navy),var(--navy2)); }
+    background:var(--navy); }
   .logo { display:inline-flex; background:#fff; border-radius:14px; padding:10px 18px; margin-bottom:18px; box-shadow:0 8px 28px rgba(0,0,0,.25); }
   .logo img { height:32px; display:block; }
   .hero h1 { font-size:clamp(1.5rem,4.2vw,2.2rem); font-weight:800; letter-spacing:-.02em; }
@@ -37,7 +37,7 @@
   .check { display:flex; gap:12px; align-items:flex-start; font-size:.88rem; background:var(--soft); border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; }
   .check input { width:20px; height:20px; flex:none; margin-top:1px; accent-color:var(--navy2); padding:0; }
   .btn { border:0; border-radius:11px; padding:14px 22px; font:inherit; font-size:1rem; font-weight:700; cursor:pointer; width:100%; margin-top:16px;
-    background:linear-gradient(135deg,var(--navy),var(--navy3)); color:#fff; box-shadow:0 6px 18px rgba(11,36,71,.35); }
+    background:var(--navy); color:#fff; box-shadow:0 6px 18px rgba(11,36,71,.35); }
   .btn[disabled] { opacity:.65; cursor:wait; }
   .secure { font-size:.78rem; color:var(--muted); margin-top:12px; }
   @media (max-width:640px) { .grid { grid-template-columns:1fr; } .card { padding:20px 16px; } }
@@ -45,19 +45,19 @@
 </head>
 <body>
 <header class="hero">
-  <div class="logo"><img src="{{ asset('img/logo-pe.png') }}" alt="ProEnergi" onerror="this.parentNode.style.display='none'"></div>
-  <h1>Lengkapi Data Karyawan</h1>
-  <p>Selamat bergabung! Mohon lengkapi data dan unggah dokumen berikut agar proses administrasi Anda dapat segera kami selesaikan.</p>
+  <div class="logo"><img src="{{ asset('img/logo-pe.png') }}" alt="{{ __('ProEnergi') }}" onerror="this.parentNode.style.display='none'"></div>
+  <h1>{{ __('Lengkapi Data Karyawan') }}</h1>
+  <p>{{ __('Selamat bergabung! Mohon lengkapi data dan unggah dokumen berikut agar proses administrasi Anda dapat segera kami selesaikan.') }}</p>
 </header>
 
 <main class="wrap">
   <div class="card hello">
-    <h2>Halo, {{ $employee->name }}</h2>
-    <p class="sub" style="margin-bottom:0">Link ini berlaku sampai <strong>{{ $form->expires_at->translatedFormat('d F Y') }}</strong> dan hanya bisa dikirim satu kali. Pastikan semua data sudah benar sebelum mengirim.</p>
+    <h2>{{ __('Halo, :name', ['name' => $employee->name]) }}</h2>
+    <p class="sub" style="margin-bottom:0">{{ __('Link ini berlaku sampai') }} <strong>{{ $form->expires_at->translatedFormat('d F Y') }}</strong> {{ __('dan hanya bisa dikirim satu kali. Pastikan semua data sudah benar sebelum mengirim.') }}</p>
   </div>
 
   @if($errors->any())
-    <div class="alert"><strong>Formulir belum lengkap.</strong> Periksa kolom yang ditandai di bawah.</div>
+    <div class="alert"><strong>{{ __('Formulir belum lengkap.') }}</strong> {{ __('Periksa kolom yang ditandai di bawah.') }}</div>
   @endif
 
   <form method="POST" action="{{ route('lengkapi.store', $form->token) }}" enctype="multipart/form-data" id="fuForm">
@@ -76,8 +76,8 @@
     @endphp
 
     <div class="card">
-      <h2>Identitas</h2>
-      <p class="sub">Sesuai KTP.</p>
+      <h2>{{ __('Identitas') }}</h2>
+      <p class="sub">{{ __('Sesuai KTP.') }}</p>
       <div class="grid">
         @php $in('ktp_number', 'No. KTP', $employee->ktp_number, ['required' => true, 'inputmode' => 'numeric', 'maxlength' => 16, 'hint' => '(16 digit)']); @endphp
         @php $in('npwp_number', 'NPWP', $employee->npwp_number, ['hint' => '(opsional)', 'inputmode' => 'numeric']); @endphp
@@ -92,12 +92,12 @@
     </div>
 
     <div class="card">
-      <h2>Rekening Bank & BPJS</h2>
-      <p class="sub">Untuk keperluan penggajian dan kepesertaan. Boleh dikosongkan jika belum ada.</p>
+      <h2>{{ __('Rekening Bank & BPJS') }}</h2>
+      <p class="sub">{{ __('Untuk keperluan penggajian dan kepesertaan. Boleh dikosongkan jika belum ada.') }}</p>
       <div class="grid">
         <div>
-          <label for="bank_id">Bank</label>
-          <select id="bank_id" name="bank_id"><option value="">-- Pilih --</option>
+          <label for="bank_id">{{ __('Bank') }}</label>
+          <select id="bank_id" name="bank_id"><option value="">{{ __('-- Pilih --') }}</option>
             @foreach($banks as $b)<option value="{{ $b->id }}" {{ (string) old('bank_id', $acc?->bank_id) === (string) $b->id ? 'selected' : '' }}>{{ $b->name }}</option>@endforeach
           </select>
         </div>
@@ -109,8 +109,8 @@
     </div>
 
     <div class="card">
-      <h2>Upload Dokumen</h2>
-      <p class="sub">PDF, JPG, atau PNG — maksimal 5 MB per file. Foto/scan harus jelas dan terbaca.</p>
+      <h2>{{ __('Upload Dokumen') }}</h2>
+      <p class="sub">{{ __('PDF, JPG, atau PNG — maksimal 5 MB per file. Foto/scan harus jelas dan terbaca.') }}</p>
       <div class="grid">
         @foreach($docs as $field => [$type, $title, $required])
           <div>
@@ -120,7 +120,7 @@
           </div>
         @endforeach
         <div>
-          <label for="photo">Pas Foto <small>(JPG/PNG, maks 3 MB)</small></label>
+          <label for="photo">{{ __('Pas Foto') }} <small>{{ __('(JPG/PNG, maks 3 MB)') }}</small></label>
           <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png">
           @error('photo')<div class="err">{{ $message }}</div>@enderror
         </div>
@@ -130,11 +130,11 @@
     <div class="card">
       <label class="check">
         <input type="checkbox" name="declaration" value="1" {{ old('declaration') ? 'checked' : '' }}>
-        <span>Saya menyatakan bahwa data dan dokumen yang saya kirimkan adalah benar dan sah.</span>
+        <span>{{ __('Saya menyatakan bahwa data dan dokumen yang saya kirimkan adalah benar dan sah.') }}</span>
       </label>
       @error('declaration')<div class="err">{{ $message }}</div>@enderror
-      <div class="secure">🔒 Data Anda hanya digunakan untuk administrasi kepegawaian. No. KTP dan NPWP disimpan terenkripsi.</div>
-      <button type="submit" class="btn" id="fuBtn">Kirim Data &amp; Dokumen ✓</button>
+      <div class="secure">{{ __('🔒 Data Anda hanya digunakan untuk administrasi kepegawaian. No. KTP dan NPWP disimpan terenkripsi.') }}</div>
+      <button type="submit" class="btn" id="fuBtn">{!! __('Kirim Data &amp; Dokumen ✓') !!}</button>
     </div>
   </form>
 </main>

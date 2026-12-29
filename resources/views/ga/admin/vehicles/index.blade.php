@@ -1,13 +1,13 @@
 @extends('layouts.grain')
-@section('title', 'Kendaraan GA')
+@section('title', __('Kendaraan GA'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
-  <div class="h3 mb-0">Kendaraan</div>
+  <div class="h3 mb-0">{{ __('Kendaraan') }}</div>
   <a href="{{ route('ga.admin.vehicles.create') }}" class="btn btn-primary">
-    <i class="gd-plus mr-1"></i> Tambah Kendaraan
+    <i class="gd-plus mr-1"></i> {{ __('Tambah Kendaraan') }}
   </a>
 </div>
 
@@ -17,12 +17,12 @@
     <table id="dt-vehicles" class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th>Kendaraan</th>
-          <th>No. Polisi</th>
-          <th>Tipe</th>
-          <th class="text-center">Status</th>
-          <th class="text-center">Total Trip</th>
-          <th class="text-center">Aktif</th>
+          <th>{{ __('Kendaraan') }}</th>
+          <th>{{ __('No. Polisi') }}</th>
+          <th>{{ __('Tipe') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
+          <th class="text-center">{{ __('Total Trip') }}</th>
+          <th class="text-center">{{ __('Aktif') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -39,18 +39,18 @@
           <td>{{ $v->type ?? '-' }}</td>
           <td class="text-center">
             @if($v->active_count)
-              <span class="badge badge-warning">Digunakan</span>
+              <span class="badge badge-warning">{{ __('Digunakan') }}</span>
             @else
-              <span class="badge badge-success">Tersedia</span>
+              <span class="badge badge-success">{{ __('Tersedia') }}</span>
             @endif
           </td>
           <td class="text-center">{{ $v->usages_count }}</td>
           <td class="text-center">
-            @if($v->is_active) <span class="badge badge-success">Ya</span>
-            @else <span class="badge badge-secondary">Non-aktif</span> @endif
+            @if($v->is_active) <span class="badge badge-success">{{ __('Ya') }}</span>
+            @else <span class="badge badge-secondary">{{ __('Non-aktif') }}</span> @endif
           </td>
           <td class="text-right" style="white-space:nowrap">
-            <a href="{{ route('ga.admin.vehicles.qrcode', $v) }}" class="btn btn-xs btn-outline-info mr-1" title="QR Code">
+            <a href="{{ route('ga.admin.vehicles.qrcode', $v) }}" class="btn btn-xs btn-outline-info mr-1" title="{{ __('QR Code') }}">
               <i class="gd-layers icon-text"></i>
             </a>
             <a href="{{ route('ga.admin.vehicles.edit', $v) }}" class="btn btn-xs btn-outline-warning mr-1">
@@ -60,7 +60,7 @@
               @csrf @method('DELETE')
               <button type="button" class="btn btn-xs btn-outline-danger"
                       data-confirm="Hapus kendaraan {{ $v->name }}?"
-                      data-confirm-title="Hapus Kendaraan"
+                      data-confirm-title="{{ __('Hapus Kendaraan') }}"
                       data-confirm-type="danger"
                       data-form="this.closest('form')">
                 <i class="gd-trash icon-text"></i>

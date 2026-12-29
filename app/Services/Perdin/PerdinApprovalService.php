@@ -76,7 +76,7 @@ class PerdinApprovalService
 
         if ($role === null) {
             throw ValidationException::withMessages([
-                'approval' => 'Anda tidak berwenang menyetujui permohonan ini pada tahap saat ini.',
+                'approval' => __('Anda tidak berwenang menyetujui permohonan ini pada tahap saat ini.'),
             ]);
         }
 
@@ -107,7 +107,7 @@ class PerdinApprovalService
 
         if ($role === null) {
             throw ValidationException::withMessages([
-                'approval' => 'Anda tidak berwenang menolak permohonan ini pada tahap saat ini.',
+                'approval' => __('Anda tidak berwenang menolak permohonan ini pada tahap saat ini.'),
             ]);
         }
 

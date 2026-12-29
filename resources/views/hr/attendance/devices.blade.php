@@ -1,59 +1,59 @@
 @extends('layouts.grain')
-@section('title', 'Mesin Absensi')
+@section('title', __('Mesin Absensi'))
 
 @section('content')
 @include('components.notification')
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('hr.attendance.index') }}">Rekap Absensi</a></li>
-    <li class="breadcrumb-item active">Mesin Absensi</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hr.attendance.index') }}">{{ __('Rekap Absensi') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Mesin Absensi') }}</li>
   </ol>
 </nav>
 
 <div class="mb-3">
-  <div class="h3 mb-0">Mesin Absensi (Fingerspot)</div>
-  <small class="text-muted">Satu cabang boleh punya beberapa mesin. Pin (Finger ID) karyawan unik per <strong>cabang</strong>, jadi semua mesin di cabang yang sama memakai pin yang sama.</small>
+  <div class="h3 mb-0">{{ __('Mesin Absensi (Fingerspot)') }}</div>
+  <small class="text-muted">{{ __('Satu cabang boleh punya beberapa mesin. Pin (Finger ID) karyawan unik per') }} <strong>cabang</strong>{{ __(', jadi semua mesin di cabang yang sama memakai pin yang sama.') }}</small>
 </div>
 
 <div class="card mb-3">
-  <div class="card-header font-weight-bold">Tambah Mesin</div>
+  <div class="card-header font-weight-bold">{{ __('Tambah Mesin') }}</div>
   <div class="card-body">
     <form method="POST" action="{{ route('hr.attendance.devices.store') }}">
       @csrf
       <div class="form-row">
         <div class="form-group col-md-3">
-          <label class="font-weight-bold">Cloud ID <span class="text-danger">*</span></label>
+          <label class="font-weight-bold">{{ __('Cloud ID') }} <span class="text-danger">*</span></label>
           <input name="cloud_id" class="form-control @error('cloud_id') is-invalid @enderror" value="{{ old('cloud_id') }}" required>
           @error('cloud_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
         <div class="form-group col-md-3">
-          <label class="font-weight-bold">Nama <span class="text-danger">*</span></label>
-          <input name="name" class="form-control" value="{{ old('name') }}" placeholder="mis. Mesin Lobi Makassar" required>
+          <label class="font-weight-bold">{{ __('Nama') }} <span class="text-danger">*</span></label>
+          <input name="name" class="form-control" value="{{ old('name') }}" placeholder="{{ __('mis. Mesin Lobi Makassar') }}" required>
         </div>
         <div class="form-group col-md-2">
-          <label class="font-weight-bold">PT</label>
+          <label class="font-weight-bold">{{ __('PT') }}</label>
           <select name="company_id" class="form-control">
             <option value="">—</option>
             @foreach($companies as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-md-2">
-          <label class="font-weight-bold">Cabang</label>
+          <label class="font-weight-bold">{{ __('Cabang') }}</label>
           <select name="branch_id" class="form-control">
             <option value="">—</option>
             @foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
           </select>
         </div>
         <div class="form-group col-md-2">
-          <label class="font-weight-bold">Zona waktu</label>
+          <label class="font-weight-bold">{{ __('Zona waktu') }}</label>
           <select name="timezone" class="form-control">
             @foreach(\App\Models\HR\AttendanceDevice::$timezones as $tz => $lbl)<option value="{{ $tz }}">{{ $lbl }}</option>@endforeach
           </select>
         </div>
       </div>
-      <button class="btn btn-primary btn-sm">Tambah</button>
+      <button class="btn btn-primary btn-sm">{{ __('Tambah') }}</button>
     </form>
   </div>
 </div>
@@ -61,7 +61,7 @@
 <div class="card">
   <div class="table-responsive">
     <table class="table table-sm mb-0">
-      <thead class="thead-light"><tr><th>Cloud ID</th><th>Nama</th><th>PT</th><th>Cabang</th><th>Zona</th><th>Aktif</th><th></th></tr></thead>
+      <thead class="thead-light"><tr><th>{{ __('Cloud ID') }}</th><th>{{ __('Nama') }}</th><th>{{ __('PT') }}</th><th>{{ __('Cabang') }}</th><th>{{ __('Zona') }}</th><th>{{ __('Aktif') }}</th><th></th></tr></thead>
       <tbody>
         @forelse($devices as $d)
         <tr>
@@ -78,16 +78,16 @@
           <td class="text-nowrap">
             <form id="{{ $f }}" method="POST" action="{{ route('hr.attendance.devices.update', $d) }}" class="d-inline">
               @csrf @method('PUT')
-              <button class="btn btn-sm btn-outline-primary">Simpan</button>
+              <button class="btn btn-sm btn-outline-primary">{{ __('Simpan') }}</button>
             </form>
-            <form method="POST" action="{{ route('hr.attendance.devices.destroy', $d) }}" class="d-inline" onsubmit="return confirm('Hapus mesin ini?')">
+            <form method="POST" action="{{ route('hr.attendance.devices.destroy', $d) }}" class="d-inline" onsubmit="return confirm('{{ __('Hapus mesin ini?') }}')">
               @csrf @method('DELETE')
-              <button class="btn btn-sm btn-outline-danger">Hapus</button>
+              <button class="btn btn-sm btn-outline-danger">{{ __('Hapus') }}</button>
             </form>
           </td>
         </tr>
         @empty
-        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada mesin. Scan dari mesin yang belum terdaftar ditolak.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ __('Belum ada mesin. Scan dari mesin yang belum terdaftar ditolak.') }}</td></tr>
         @endforelse
       </tbody>
     </table>
@@ -95,8 +95,8 @@
 </div>
 
 <div class="alert alert-info small mt-3 mb-0">
-  <strong>Cara kerja:</strong> scan pertama di hari itu = jam masuk, scan terakhir = jam pulang (minimal {{ \App\Services\AttendanceScanRecorder::MIN_GAP_MINUTES }} menit setelah jam masuk).
+  <strong>{{ __('Cara kerja:') }}</strong> scan pertama di hari itu = jam masuk, scan terakhir = jam pulang (minimal {{ \App\Services\AttendanceScanRecorder::MIN_GAP_MINUTES }} menit setelah jam masuk).
   Jam dipakai apa adanya sesuai jam mesin, jadi pastikan jam tiap mesin sudah sesuai zona waktu cabangnya.
-  Isi kolom <em>Cabang</em> supaya pin dicocokkan ke karyawan di cabang itu saja.
+  Isi kolom <em>{{ __('Cabang') }}</em> {{ __('supaya pin dicocokkan ke karyawan di cabang itu saja.') }}
 </div>
 @endsection

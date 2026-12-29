@@ -9,7 +9,7 @@
          draggable="true" data-org-drag="department" data-org-name="{{ $dept['department']->name }}"
        @endif>
     {{ $dept['department']->name ?? 'Tanpa Departemen' }}
-    <span class="org-sub">{{ $dept['total'] }} karyawan</span>
+    <span class="org-sub">{{ __(':total karyawan', ['total' => $dept['total']]) }}</span>
   </div>
   <div class="org-dept-stub"></div>
   <ul>
@@ -24,7 +24,7 @@
         @endforeach
       @endforeach
       @foreach($dept['vacant'] as $vp)
-        <li><div class="org-node org-emp org-emp-vacant">{{ $vp->name }}<span class="org-sub">— belum terisi —</span></div></li>
+        <li><div class="org-node org-emp org-emp-vacant">{{ $vp->name }}<span class="org-sub">{{ __('— belum terisi —') }}</span></div></li>
       @endforeach
     @endif
   </ul>

@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Saldo Cuti Karyawan')
+@section('title', __('Saldo Cuti Karyawan'))
 
 @section('content')
 @include('components.notification')
@@ -8,22 +8,22 @@
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('hr.leave.index') }}">Manajemen Cuti</a></li>
-    <li class="breadcrumb-item active">Saldo Cuti</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hr.leave.index') }}">{{ __('Manajemen Cuti') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Saldo Cuti') }}</li>
   </ol>
 </nav>
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
-  <div class="h3 mb-0">Saldo Cuti Karyawan</div>
+  <div class="h3 mb-0">{{ __('Saldo Cuti Karyawan') }}</div>
   <div class="d-flex" style="gap:.5rem">
-    <a href="{{ route('hr.leave.policies.index') }}" class="btn btn-outline-primary btn-sm"><i class="gd-settings mr-1"></i> Kebijakan Cuti</a>
-    <form method="POST" action="{{ route('hr.leave.policies.generate') }}" onsubmit="return confirm('Generate ulang saldo cuti {{ $year }} untuk semua karyawan aktif sesuai kebijakan?')">
+    <a href="{{ route('hr.leave.policies.index') }}" class="btn btn-outline-primary btn-sm"><i class="gd-settings mr-1"></i> {{ __('Kebijakan Cuti') }}</a>
+    <form method="POST" action="{{ route('hr.leave.policies.generate') }}" onsubmit="return confirm('{{ __('Generate ulang saldo cuti :year untuk semua karyawan aktif sesuai kebijakan?', ['year' => $year]) }}')">
       @csrf
       <input type="hidden" name="year" value="{{ $year }}">
-      <button class="btn btn-outline-success btn-sm"><i class="gd-reload mr-1"></i> Generate Saldo {{ $year }}</button>
+      <button class="btn btn-outline-success btn-sm"><i class="gd-reload mr-1"></i> {{ __('Generate Saldo :year', ['year' => $year]) }}</button>
     </form>
-    <a href="{{ route('hr.leave.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+    <a href="{{ route('hr.leave.index') }}" class="btn btn-outline-secondary btn-sm">{{ __('Kembali') }}</a>
   </div>
 </div>
 
@@ -32,7 +32,7 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold text-muted">Perusahaan</label>
+        <label class="small font-weight-bold text-muted">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
           @foreach($companies as $c)
             <option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
@@ -40,7 +40,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <label class="small font-weight-bold text-muted">Tahun</label>
+        <label class="small font-weight-bold text-muted">{{ __('Tahun') }}</label>
         <select name="year" class="form-control form-control-sm" onchange="this.form.submit()">
           @foreach(range(now()->year + 1, now()->year - 2) as $y)
             <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -58,11 +58,11 @@
       <table class="table table-hover mb-0" style="font-size:.88rem">
         <thead class="thead-light">
           <tr>
-            <th style="min-width:180px">Karyawan</th>
+            <th style="min-width:180px">{{ __('Karyawan') }}</th>
             @foreach($activeTypes as $lt)
               <th class="text-center" style="min-width:110px">
                 {{ $lt->name }}<br>
-                <small class="font-weight-normal text-muted">Std: {{ $lt->days_per_year }} hr/th</small>
+                <small class="font-weight-normal text-muted">{{ __('Std: :days_per_year hr/th', ['days_per_year' => $lt->days_per_year]) }}</small>
               </th>
             @endforeach
             <th style="width:90px"></th>
@@ -83,30 +83,30 @@
                   @php $sisa = $bal->getRemaining(); @endphp
                   <span class="font-weight-bold {{ $sisa <= 0 ? 'text-danger' : ($sisa <= 3 ? 'text-warning' : 'text-success') }}"
                         style="font-size:1rem">{{ $sisa }}</span>
-                  <div class="text-muted" style="font-size:.75rem">dari {{ $bal->allocated }} hr</div>
+                  <div class="text-muted" style="font-size:.75rem">{{ __('dari :allocated hr', ['allocated' => $bal->allocated]) }}</div>
                   @if($bal->used > 0)
-                    <div style="font-size:.7rem;color:#aaa">terpakai {{ $bal->used }}</div>
+                    <div style="font-size:.7rem;color:#aaa">{{ __('terpakai :used', ['used' => $bal->used]) }}</div>
                   @endif
                   @if($bal->carried_days > 0)
-                    <div style="font-size:.68rem;color:#2e6da4">carry {{ $bal->carried_days }} hr @if($bal->carried_expires_on)(hangus {{ $bal->carried_expires_on->format('d/m/Y') }})@endif</div>
+                    <div style="font-size:.68rem;color:#2e6da4">{{ __('carry :carried_days hr', ['carried_days' => $bal->carried_days]) }} @if($bal->carried_expires_on)(hangus {{ $bal->carried_expires_on->format('d/m/Y') }})@endif</div>
                   @endif
                 @else
                   <span class="text-muted">—</span>
-                  <div style="font-size:.72rem;color:#bbb">belum diset</div>
+                  <div style="font-size:.72rem;color:#bbb">{{ __('belum diset') }}</div>
                 @endif
               </td>
             @endforeach
             <td class="align-middle text-center">
               <button type="button" class="btn btn-sm btn-outline-primary"
                       onclick="openSiproModal('saldo-modal-{{ $emp->id }}')">
-                <i class="gd-pencil"></i> Edit
+                <i class="gd-pencil"></i> {{ __('Edit') }}
               </button>
             </td>
           </tr>
           @empty
           <tr>
             <td colspan="{{ $activeTypes->count() + 2 }}" class="text-center text-muted py-4">
-              Belum ada karyawan aktif untuk perusahaan ini.
+              {{ __('Belum ada karyawan aktif untuk perusahaan ini.') }}
             </td>
           </tr>
           @endforelse
@@ -134,12 +134,12 @@
       <h5 style="color:#fff;margin:0;font-size:.95rem">
         <i class="gd-calendar mr-1"></i> Edit Saldo Cuti &mdash; {{ $emp->name }}
       </h5>
-      <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('saldo-modal-{{ $emp->id }}')">&times;</button>
+      <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('saldo-modal-{{ $emp->id }}')">{!! __('&times;') !!}</button>
     </div>
 
     <div class="sipro-body" style="padding:1rem">
       <p class="text-muted small mb-3">
-        Tahun <strong>{{ $year }}</strong>. Klik <em>Simpan</em> pada setiap jenis cuti yang ingin diubah.
+        {{ __('Tahun') }} <strong>{{ $year }}</strong>{{ __('. Klik') }} <em>{{ __('Simpan') }}</em> {{ __('pada setiap jenis cuti yang ingin diubah.') }}
       </p>
 
       @foreach($activeTypes as $lt)
@@ -148,9 +148,9 @@
         <div class="mb-2">
           <div class="font-weight-bold" style="font-size:.9rem">{{ $lt->name }}</div>
           <small class="text-muted">
-            Standar {{ $lt->days_per_year }} hari/tahun
+            {{ __('Standar :days_per_year hari/tahun', ['days_per_year' => $lt->days_per_year]) }}
             @if($bal)
-              &nbsp;&bull;&nbsp; Sisa:
+              {!! __('&nbsp;&bull;&nbsp; Sisa:') !!}
               <strong class="{{ $bal->getRemaining() <= 0 ? 'text-danger' : ($bal->getRemaining() <= 3 ? 'text-warning' : 'text-success') }}">
                 {{ $bal->getRemaining() }}
               </strong> hari
@@ -164,13 +164,13 @@
           <input type="hidden" name="leave_type_id" value="{{ $lt->id }}">
           <input type="hidden" name="year"          value="{{ $year }}">
           <div class="flex-grow-1">
-            <label class="small text-muted mb-1">Jatah (hari)</label>
+            <label class="small text-muted mb-1">{{ __('Jatah (hari)') }}</label>
             <input type="number" name="allocated" class="form-control form-control-sm"
                    value="{{ $bal ? $bal->allocated : $lt->days_per_year }}"
                    min="0" step="0.5" required>
           </div>
           <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap">
-            Simpan
+            {{ __('Simpan') }}
           </button>
         </form>
       </div>
@@ -179,7 +179,7 @@
 
     <div class="sipro-footer">
       <button type="button" class="btn btn-secondary btn-sm"
-              onclick="closeSiproModal('saldo-modal-{{ $emp->id }}')">Tutup</button>
+              onclick="closeSiproModal('saldo-modal-{{ $emp->id }}')">{{ __('Tutup') }}</button>
     </div>
 
   </div>

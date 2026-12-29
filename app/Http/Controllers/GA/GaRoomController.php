@@ -33,7 +33,7 @@ class GaRoomController extends Controller
         MeetingRoom::create($data);
 
         return redirect()->route('ga.admin.rooms.index')
-            ->with('status', 'Ruangan berhasil ditambahkan.');
+            ->with('status', __('Ruangan berhasil ditambahkan.'));
     }
 
     public function edit(MeetingRoom $room)
@@ -54,14 +54,14 @@ class GaRoomController extends Controller
         $room->update($data);
 
         return redirect()->route('ga.admin.rooms.index')
-            ->with('status', 'Ruangan berhasil diperbarui.');
+            ->with('status', __('Ruangan berhasil diperbarui.'));
     }
 
     public function destroy(MeetingRoom $room)
     {
         $room->delete();
         return redirect()->route('ga.admin.rooms.index')
-            ->with('status', 'Ruangan berhasil dihapus.');
+            ->with('status', __('Ruangan berhasil dihapus.'));
     }
 
     public function qrcode(MeetingRoom $room)
@@ -84,19 +84,19 @@ class GaRoomController extends Controller
             'order'   => $maxOrder + 1,
         ]);
 
-        return back()->with('status', 'Item berhasil ditambahkan.');
+        return back()->with('status', __('Item berhasil ditambahkan.'));
     }
 
     public function updateItem(Request $request, MeetingRoom $room, RoomCleaningItem $item)
     {
         $request->validate(['name' => 'required|string|max:150']);
         $item->update(['name' => $request->name]);
-        return back()->with('status', 'Item berhasil diperbarui.');
+        return back()->with('status', __('Item berhasil diperbarui.'));
     }
 
     public function destroyItem(MeetingRoom $room, RoomCleaningItem $item)
     {
         $item->delete();
-        return back()->with('status', 'Item berhasil dihapus.');
+        return back()->with('status', __('Item berhasil dihapus.'));
     }
 }

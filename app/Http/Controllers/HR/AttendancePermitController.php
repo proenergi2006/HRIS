@@ -20,7 +20,7 @@ class AttendancePermitController extends Controller
 
         if (! $isHr) {
             $employee = $request->user()->employee;
-            abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+            abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
             $query->where('employee_id', $employee->id);
         }
 
@@ -31,7 +31,7 @@ class AttendancePermitController extends Controller
     {
         $onBehalfOptions = ActingEmployee::options($request->user(), 'attendance.create');
         $employee = ActingEmployee::resolve($request, 'attendance.create') ?? $onBehalfOptions->first();
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         return view('hr.attendance-permit.form', compact('employee', 'onBehalfOptions'));
     }
@@ -39,7 +39,7 @@ class AttendancePermitController extends Controller
     public function store(Request $request)
     {
         $employee = ActingEmployee::resolve($request, 'attendance.create');
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'type'        => ['required', \Illuminate\Validation\Rule::in(array_keys(AttendancePermit::$typeLabels))],
@@ -55,7 +55,7 @@ class AttendancePermitController extends Controller
         $permit = AttendancePermit::create($data);
 
         return redirect()->route('hr.attendance-permits.show', $permit)
-            ->with('success', 'Pengajuan disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __('Pengajuan disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.'));
     }
 
     public function submit(Request $request, AttendancePermit $attendancePermit)
@@ -67,7 +67,7 @@ class AttendancePermitController extends Controller
         $this->engine->start($attendancePermit);
 
         return redirect()->route('hr.attendance-permits.index')
-            ->with('success', 'Pengajuan izin diajukan. Menunggu persetujuan atasan.');
+            ->with('success', __('Pengajuan izin diajukan. Menunggu persetujuan atasan.'));
     }
 
     public function show(Request $request, AttendancePermit $attendancePermit)
@@ -84,7 +84,7 @@ class AttendancePermitController extends Controller
         abort_unless(in_array($attendancePermit->status, ['draft', 'rejected', 'cancelled']), 422);
         $attendancePermit->delete();
 
-        return redirect()->route('hr.attendance-permits.index')->with('success', 'Pengajuan dihapus.');
+        return redirect()->route('hr.attendance-permits.index')->with('success', __('Pengajuan dihapus.'));
     }
 
     private function authorizeOwn(Request $request, AttendancePermit $permit): void

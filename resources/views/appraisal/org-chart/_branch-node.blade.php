@@ -7,7 +7,7 @@
        data-org-drop="branch"
        data-org-id="{{ $branch['branch']->id ?? '' }}">
     {{ $branch['branch']->name ?? 'HO' }}
-    <span class="org-sub">{{ $branch['total'] }} karyawan</span>
+    <span class="org-sub">{{ __(':total karyawan', ['total' => $branch['total']]) }}</span>
   </div>
   <div class="org-dept-stub"></div>
   <ul>

@@ -54,7 +54,7 @@ class EmployeeDocumentController extends Controller
         ]);
 
         return redirect()->route('appraisal.employees.documents.index', $employee)
-            ->with('success', 'Dokumen berhasil diunggah.');
+            ->with('success', __('Dokumen berhasil diunggah.'));
     }
 
     public function download(Employee $employee, EmployeeDocument $document)
@@ -73,6 +73,6 @@ class EmployeeDocumentController extends Controller
         $document->delete();
 
         return redirect()->route('appraisal.employees.documents.index', $employee)
-            ->with('success', 'Dokumen berhasil dihapus.');
+            ->with('success', __('Dokumen berhasil dihapus.'));
     }
 }

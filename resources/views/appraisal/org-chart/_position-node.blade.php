@@ -60,11 +60,11 @@
         <h5 style="color:#fff;margin:0;font-size:.95rem">
           <i class="gd-user mr-1"></i> {{ $position->name ?? 'Tanpa Jabatan' }}
         </h5>
-        <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('{{ $popupId }}')">&times;</button>
+        <button class="sipro-close" style="color:#fff" onclick="closeSiproModal('{{ $popupId }}')">{!! __('&times;') !!}</button>
       </div>
       <div class="sipro-body p-0">
         <table class="table table-sm mb-0">
-          <thead class="thead-light"><tr><th>Nama</th><th>NIP</th></tr></thead>
+          <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('NIP') }}</th></tr></thead>
           <tbody>
             @foreach($employees as $p)
               <tr><td>{{ $p->name }}</td><td class="text-muted">{{ $p->nip ?? '-' }}</td></tr>
@@ -73,7 +73,7 @@
         </table>
       </div>
       <div class="sipro-footer">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSiproModal('{{ $popupId }}')">Tutup</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSiproModal('{{ $popupId }}')">{{ __('Tutup') }}</button>
       </div>
     </div>
   </div>

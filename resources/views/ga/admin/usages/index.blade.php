@@ -1,11 +1,11 @@
 @extends('layouts.grain')
-@section('title', 'Riwayat Penggunaan Kendaraan')
+@section('title', __('Riwayat Penggunaan Kendaraan'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
-  <div class="h3 mb-0">Riwayat Penggunaan</div>
+  <div class="h3 mb-0">{{ __('Riwayat Penggunaan') }}</div>
 </div>
 
 {{-- Filter --}}
@@ -13,9 +13,9 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-4 mb-0">
-        <label class="small font-weight-bold">Kendaraan</label>
+        <label class="small font-weight-bold">{{ __('Kendaraan') }}</label>
         <select name="vehicle_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($vehicles as $v)
             <option value="{{ $v->id }}" {{ request('vehicle_id') == $v->id ? 'selected' : '' }}>
               {{ $v->name }} ({{ $v->plate }})
@@ -24,16 +24,16 @@
         </select>
       </div>
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold">Status</label>
+        <label class="small font-weight-bold">{{ __('Status') }}</label>
         <select name="status" class="form-control form-control-sm">
-          <option value="">Semua</option>
-          <option value="checked_in" {{ request('status') == 'checked_in' ? 'selected' : '' }}>Sedang Digunakan</option>
-          <option value="checked_out" {{ request('status') == 'checked_out' ? 'selected' : '' }}>Sudah Kembali</option>
+          <option value="">{{ __('Semua') }}</option>
+          <option value="checked_in" {{ request('status') == 'checked_in' ? 'selected' : '' }}>{{ __('Sedang Digunakan') }}</option>
+          <option value="checked_out" {{ request('status') == 'checked_out' ? 'selected' : '' }}>{{ __('Sudah Kembali') }}</option>
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        <a href="{{ route('ga.admin.usages.index') }}" class="btn btn-outline-secondary btn-sm ml-1">Reset</a>
+        <button type="submit" class="btn btn-primary btn-sm">{{ __('Filter') }}</button>
+        <a href="{{ route('ga.admin.usages.index') }}" class="btn btn-outline-secondary btn-sm ml-1">{{ __('Reset') }}</a>
       </div>
     </form>
   </div>
@@ -45,13 +45,13 @@
     <table id="dt-usages" class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th>Kendaraan</th>
-          <th>Peminjam</th>
-          <th>Tujuan</th>
-          <th>Check In</th>
-          <th>Check Out</th>
-          <th class="text-center">KM</th>
-          <th class="text-center">Status</th>
+          <th>{{ __('Kendaraan') }}</th>
+          <th>{{ __('Peminjam') }}</th>
+          <th>{{ __('Tujuan') }}</th>
+          <th>{{ __('Check In') }}</th>
+          <th>{{ __('Check Out') }}</th>
+          <th class="text-center">{{ __('KM') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -69,9 +69,9 @@
           <td class="text-center"><small>{{ $u->km_out ? number_format($u->km_out) : '-' }}</small></td>
           <td class="text-center">
             @if($u->status === 'checked_in')
-              <span class="badge badge-warning">Digunakan</span>
+              <span class="badge badge-warning">{{ __('Digunakan') }}</span>
             @else
-              <span class="badge badge-success">Kembali</span>
+              <span class="badge badge-success">{{ __('Kembali') }}</span>
             @endif
           </td>
           <td>

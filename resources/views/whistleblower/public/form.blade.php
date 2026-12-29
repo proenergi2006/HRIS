@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Formulir Pengaduan — PT. Pro Energi</title>
+    <title>{{ __('Formulir Pengaduan — PT. Pro Energi') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/propeople-fonts.css') }}" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,7 +35,7 @@
 
         /* ── Hero ── */
         .hero {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            background: var(--navy);
             padding: 48px 20px 80px;
             text-align: center;
             position: relative;
@@ -346,7 +346,7 @@
         .btn-submit {
             width: 100%;
             padding: 15px;
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+            background: var(--navy);
             color: #fff;
             border: none;
             border-radius: 12px;
@@ -419,26 +419,26 @@
 {{-- ── Hero ── --}}
 <div class="hero">
     <div style="display:inline-block;background:#fff;border-radius:10px;padding:8px 20px;margin-bottom:16px;">
-        <img src="/img/propeople-icon.png" alt="ProPeople" style="height:40px;object-fit:contain;display:block;border-radius:9px;">
+        <img src="/img/propeople-icon.png" alt="{{ __('ProPeople') }}" style="height:40px;object-fit:contain;display:block;border-radius:9px;">
     </div>
     <div class="hero-badge">
         <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5L12 1zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93C9.33 17.79 7 14.5 7 11V7.18L12 5z"/></svg>
-        Sistem Pengaduan Rahasia
+        {{ __('Sistem Pengaduan Rahasia') }}
     </div>
-    <h1>Laporkan Pelanggaran<br><span>dengan Aman & Rahasia</span></h1>
-    <p>Platform khusus bagi karyawan PT. Pro Energi untuk menyampaikan pengaduan secara profesional, aman, dan terlindungi.</p>
+    <h1>{{ __('Laporkan Pelanggaran') }}<br><span>{{ __('dengan Aman & Rahasia') }}</span></h1>
+    <p>{{ __('Platform khusus bagi karyawan PT. Pro Energi untuk menyampaikan pengaduan secara profesional, aman, dan terlindungi.') }}</p>
     <div class="trust-bar">
         <div class="trust-item">
             <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-            Identitas Terlindungi
+            {{ __('Identitas Terlindungi') }}
         </div>
         <div class="trust-item">
             <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-            Ditangani Profesional
+            {{ __('Ditangani Profesional') }}
         </div>
         <div class="trust-item">
             <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
-            Nomor Tiket Tercatat
+            {{ __('Nomor Tiket Tercatat') }}
         </div>
     </div>
 </div>
@@ -462,14 +462,14 @@
                 @csrf
 
                 {{-- ── Identitas Anonim ── --}}
-                <div class="section-label">Identitas Pelapor</div>
+                <div class="section-label">{{ __('Identitas Pelapor') }}</div>
 
                 <div class="form-group">
                     <div class="anon-toggle" id="anon-toggle">
                         <div style="font-size:1.5rem;">🎭</div>
                         <div class="anon-toggle-text">
-                            <strong>Apakah Anda ingin melaporkan secara anonim?</strong>
-                            <span>Identitas Anda tidak akan disimpan sama sekali jika diaktifkan</span>
+                            <strong>{{ __('Apakah Anda ingin melaporkan secara anonim?') }}</strong>
+                            <span>{{ __('Identitas Anda tidak akan disimpan sama sekali jika diaktifkan') }}</span>
                         </div>
                         <div class="toggle-switch" id="toggle-switch"></div>
                         <input type="checkbox" name="is_anonymous" id="is_anonymous"
@@ -479,38 +479,38 @@
 
                 <div class="identity-fields {{ old('is_anonymous') ? 'collapsed' : 'expanded' }}" id="identity-fields">
                     <div class="form-group">
-                        <label class="form-label">Nama Lengkap</label>
+                        <label class="form-label">{{ __('Nama Lengkap') }}</label>
                         <input type="text" name="reporter_name" class="form-control @error('reporter_name') is-invalid @enderror"
-                            value="{{ old('reporter_name') }}" placeholder="Nama Anda">
+                            value="{{ old('reporter_name') }}" placeholder="{{ __('Nama Anda') }}">
                         @error('reporter_name')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label class="form-label">Email</label>
+                            <label class="form-label">{{ __('Email') }}</label>
                             <input type="email" name="reporter_email" class="form-control @error('reporter_email') is-invalid @enderror"
                                 value="{{ old('reporter_email') }}" placeholder="email@proenergi.co.id">
                             @error('reporter_email')<div class="field-error">{{ $message }}</div>@enderror
                         </div>
                         <div class="form-group">
-                            <label class="form-label">No. HP</label>
+                            <label class="form-label">{{ __('No. HP') }}</label>
                             <input type="text" name="reporter_phone" class="form-control @error('reporter_phone') is-invalid @enderror"
-                                value="{{ old('reporter_phone') }}" placeholder="08xx-xxxx-xxxx">
+                                value="{{ old('reporter_phone') }}" placeholder="{{ __('08xx-xxxx-xxxx') }}">
                             @error('reporter_phone')<div class="field-error">{{ $message }}</div>@enderror
                         </div>
                     </div>
-                    <span class="hint" style="margin-bottom:8px;display:block;">Identitas hanya diketahui tim HRD dan dijaga kerahasiaannya.</span>
+                    <span class="hint" style="margin-bottom:8px;display:block;">{{ __('Identitas hanya diketahui tim HRD dan dijaga kerahasiaannya.') }}</span>
                 </div>
 
                 <div class="divider"></div>
 
                 {{-- ── Lokasi Cabang ── --}}
-                <div class="section-label">Lokasi & Hubungan</div>
+                <div class="section-label">{{ __('Lokasi & Hubungan') }}</div>
 
                 <div class="form-row" style="margin-bottom:20px;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label class="form-label">Lokasi Cabang yang Diinformasikan <span class="req">*</span></label>
+                        <label class="form-label">{{ __('Lokasi Cabang yang Diinformasikan') }} <span class="req">*</span></label>
                         <select name="branch_location" class="form-control @error('branch_location') is-invalid @enderror">
-                            <option value="">— Pilih Cabang —</option>
+                            <option value="">{{ __('— Pilih Cabang —') }}</option>
                             @foreach ($branches as $branch)
                                 <option value="{{ $branch }}" {{ old('branch_location') === $branch ? 'selected' : '' }}>{{ $branch }}</option>
                             @endforeach
@@ -518,9 +518,9 @@
                         @error('branch_location')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label class="form-label">Hubungan Anda dengan Perusahaan <span class="req">*</span></label>
+                        <label class="form-label">{{ __('Hubungan Anda dengan Perusahaan') }} <span class="req">*</span></label>
                         <select name="reporter_relation" class="form-control @error('reporter_relation') is-invalid @enderror">
-                            <option value="">— Pilih Hubungan —</option>
+                            <option value="">{{ __('— Pilih Hubungan —') }}</option>
                             @foreach ($relations as $rel)
                                 <option value="{{ $rel }}" {{ old('reporter_relation') === $rel ? 'selected' : '' }}>{{ $rel }}</option>
                             @endforeach
@@ -532,7 +532,7 @@
                 <div class="divider"></div>
 
                 {{-- ── Kategori Pengaduan ── --}}
-                <div class="section-label">Informasi yang Ingin Anda Laporkan</div>
+                <div class="section-label">{{ __('Informasi yang Ingin Anda Laporkan') }}</div>
 
                 <div class="form-group">
                     <div class="category-grid">
@@ -569,71 +569,71 @@
                 <div class="divider"></div>
 
                 {{-- ── Detail Kejadian ── --}}
-                <div class="section-label">Detail Kejadian</div>
+                <div class="section-label">{{ __('Detail Kejadian') }}</div>
 
                 <div class="form-group">
                     <label class="form-label">
-                        Kapan dan di manakah kejadian ini terjadi? <span class="req">*</span>
+                        {{ __('Kapan dan di manakah kejadian ini terjadi?') }} <span class="req">*</span>
                     </label>
                     <input type="text" name="incident_location_time"
                         class="form-control @error('incident_location_time') is-invalid @enderror"
                         value="{{ old('incident_location_time') }}"
-                        placeholder="Contoh: Januari 2026, di Kantor Jakarta">
+                        placeholder="{{ __('Contoh: Januari 2026, di Kantor Jakarta') }}">
                     @error('incident_location_time')<div class="field-error">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">
-                        Siapakah pihak yang Anda duga terlibat dalam kejadian ini? <span class="req">*</span>
+                        {{ __('Siapakah pihak yang Anda duga terlibat dalam kejadian ini?') }} <span class="req">*</span>
                     </label>
                     <input type="text" name="suspected_parties"
                         class="form-control @error('suspected_parties') is-invalid @enderror"
                         value="{{ old('suspected_parties') }}"
-                        placeholder="Nama atau jabatan pihak yang terlibat">
+                        placeholder="{{ __('Nama atau jabatan pihak yang terlibat') }}">
                     @error('suspected_parties')<div class="field-error">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">
-                        Apakah ada saksi atau pihak lain yang mengetahui kejadian tersebut?
-                        <span class="opt">(opsional)</span>
+                        {{ __('Apakah ada saksi atau pihak lain yang mengetahui kejadian tersebut?') }}
+                        <span class="opt">{{ __('(opsional)') }}</span>
                     </label>
                     <input type="text" name="witnesses"
                         class="form-control @error('witnesses') is-invalid @enderror"
                         value="{{ old('witnesses') }}"
-                        placeholder="Nama saksi atau keterangan lainnya">
+                        placeholder="{{ __('Nama saksi atau keterangan lainnya') }}">
                     @error('witnesses')<div class="field-error">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">
-                        Jelaskan secara rinci kejadian yang Anda alami atau ketahui <span class="req">*</span>
+                        {{ __('Jelaskan secara rinci kejadian yang Anda alami atau ketahui') }} <span class="req">*</span>
                     </label>
                     <textarea name="description" id="description" rows="6"
                         class="form-control @error('description') is-invalid @enderror"
-                        placeholder="Ceritakan secara jelas: apa yang terjadi, siapa yang terlibat, kapan dan di mana kejadian berlangsung...">{{ old('description') }}</textarea>
+                        placeholder="{{ __('Ceritakan secara jelas: apa yang terjadi, siapa yang terlibat, kapan dan di mana kejadian berlangsung...') }}">{{ old('description') }}</textarea>
                     @error('description')<div class="field-error">{{ $message }}</div>@enderror
-                    <div class="char-counter"><span id="char-count">0</span> karakter (min. 20)</div>
+                    <div class="char-counter"><span id="char-count">0</span> {{ __('karakter (min. 20)') }}</div>
                 </div>
 
                 {{-- Upload --}}
                 <div class="form-group">
                     <label class="form-label">
-                        Lampiran Bukti <span class="opt">(opsional)</span>
+                        {{ __('Lampiran Bukti') }} <span class="opt">{{ __('(opsional)') }}</span>
                     </label>
                     <div class="file-drop" id="file-drop">
                         <input type="file" name="attachment" id="attachment-input"
                             accept=".jpg,.jpeg,.png,.pdf,.doc,.docx">
                         <span class="file-drop-icon">📎</span>
                         <div class="file-drop-text">
-                            <strong>Klik untuk pilih file</strong> atau seret ke sini
+                            <strong>{{ __('Klik untuk pilih file') }}</strong> {{ __('atau seret ke sini') }}
                         </div>
-                        <div class="hint" style="margin-top:6px;">JPG, PNG, PDF, DOC/DOCX &bull; Maks 8 MB</div>
+                        <div class="hint" style="margin-top:6px;">{!! __('JPG, PNG, PDF, DOC/DOCX &bull; Maks 8 MB') !!}</div>
                     </div>
                     <div class="file-preview" id="file-preview">
                         <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
                         <span class="file-preview-name" id="file-name">—</span>
-                        <button type="button" class="file-remove" id="file-remove" title="Hapus">✕</button>
+                        <button type="button" class="file-remove" id="file-remove" title="{{ __('Hapus') }}">✕</button>
                     </div>
                     @error('attachment')<div class="field-error">{{ $message }}</div>@enderror
                 </div>
@@ -641,22 +641,22 @@
                 <div class="divider"></div>
 
                 {{-- ── Riwayat & Kesediaan ── --}}
-                <div class="section-label">Informasi Tambahan</div>
+                <div class="section-label">{{ __('Informasi Tambahan') }}</div>
 
                 <div class="form-group">
                     <label class="form-label">
-                        Apakah Anda pernah menyampaikan keluhan atau laporan terkait kejadian ini sebelumnya? <span class="req">*</span>
+                        {{ __('Apakah Anda pernah menyampaikan keluhan atau laporan terkait kejadian ini sebelumnya?') }} <span class="req">*</span>
                     </label>
                     <div class="radio-group">
                         <label class="radio-pill">
                             <input type="radio" name="previously_reported" value="sudah"
                                 {{ old('previously_reported') === 'sudah' ? 'checked' : '' }}>
-                            <span class="radio-pill-label">Sudah Pernah</span>
+                            <span class="radio-pill-label">{{ __('Sudah Pernah') }}</span>
                         </label>
                         <label class="radio-pill">
                             <input type="radio" name="previously_reported" value="belum"
                                 {{ old('previously_reported') === 'belum' ? 'checked' : '' }}>
-                            <span class="radio-pill-label">Belum Pernah</span>
+                            <span class="radio-pill-label">{{ __('Belum Pernah') }}</span>
                         </label>
                     </div>
                     @error('previously_reported')<div class="field-error">{{ $message }}</div>@enderror
@@ -664,18 +664,18 @@
 
                 <div class="form-group">
                     <label class="form-label">
-                        Apakah Anda bersedia dihubungi untuk memberikan informasi tambahan apabila diperlukan? <span class="req">*</span>
+                        {{ __('Apakah Anda bersedia dihubungi untuk memberikan informasi tambahan apabila diperlukan?') }} <span class="req">*</span>
                     </label>
                     <div class="radio-group">
                         <label class="radio-pill">
                             <input type="radio" name="willing_to_be_contacted" value="ya"
                                 {{ old('willing_to_be_contacted') === 'ya' ? 'checked' : '' }}>
-                            <span class="radio-pill-label">Ya</span>
+                            <span class="radio-pill-label">{{ __('Ya') }}</span>
                         </label>
                         <label class="radio-pill">
                             <input type="radio" name="willing_to_be_contacted" value="tidak"
                                 {{ old('willing_to_be_contacted') === 'tidak' ? 'checked' : '' }}>
-                            <span class="radio-pill-label">Tidak</span>
+                            <span class="radio-pill-label">{{ __('Tidak') }}</span>
                         </label>
                     </div>
                     @error('willing_to_be_contacted')<div class="field-error">{{ $message }}</div>@enderror
@@ -684,7 +684,7 @@
                 <div class="divider"></div>
 
                 {{-- ── Disclosure ── --}}
-                <div class="section-label">Disclosure</div>
+                <div class="section-label">{{ __('Disclosure') }}</div>
 
                 <div class="form-group">
                     <div class="disclosure-box @error('disclosure') is-invalid @enderror">
@@ -692,8 +692,7 @@
                             <input type="checkbox" name="disclosure" id="disclosure" value="1"
                                 {{ old('disclosure') ? 'checked' : '' }}>
                             <span>
-                                Saya menyatakan bahwa informasi yang saya sampaikan adalah sesuai dengan apa yang
-                                telah saya alami dan disampaikan dengan itikad baik untuk perbaikan bersama.
+                                {{ __('Saya menyatakan bahwa informasi yang saya sampaikan adalah sesuai dengan apa yang telah saya alami dan disampaikan dengan itikad baik untuk perbaikan bersama.') }}
                             </span>
                         </label>
                     </div>
@@ -702,7 +701,7 @@
 
                 <button type="submit" class="btn-submit" id="wb-submit">
                     <span id="wb-submit-icon"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
-                    <span id="wb-submit-text">Kirim Laporan Sekarang</span>
+                    <span id="wb-submit-text">{{ __('Kirim Laporan Sekarang') }}</span>
                 </button>
 
             </form>
@@ -712,7 +711,7 @@
 
 <div class="page-footer">
     &copy; {{ date('Y') }} PT. Pro Energi &mdash; Whistleblower System<br>
-    Laporan diproses secara rahasia &bull; Keamanan data terjamin
+    {!! __('Laporan diproses secara rahasia &bull; Keamanan data terjamin') !!}
 </div>
 
 <script>

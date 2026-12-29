@@ -38,7 +38,7 @@ abstract class EmployeeSubResourceController extends Controller
         $data = $this->transform($request->validate($this->rules($request)), $request);
         $employee->{$this->relation}()->create($data);
 
-        return $this->back($employee, "{$this->label} berhasil ditambahkan.");
+        return $this->back($employee, __(':label berhasil ditambahkan.', ['label' => __($this->label)]));
     }
 
     public function update(Request $request, Employee $employee, int $child)
@@ -47,14 +47,14 @@ abstract class EmployeeSubResourceController extends Controller
         $data = $this->transform($request->validate($this->rules($request)), $request);
         $row->update($data);
 
-        return $this->back($employee, "{$this->label} berhasil diperbarui.");
+        return $this->back($employee, __(':label berhasil diperbarui.', ['label' => __($this->label)]));
     }
 
     public function destroy(Employee $employee, int $child)
     {
         $employee->{$this->relation}()->findOrFail($child)->delete();
 
-        return $this->back($employee, "{$this->label} berhasil dihapus.");
+        return $this->back($employee, __(':label berhasil dihapus.', ['label' => __($this->label)]));
     }
 
     protected function back(Employee $employee, string $message)

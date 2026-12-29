@@ -25,7 +25,7 @@ class TerBracketController extends Controller
         $data = $this->validated($request);
         TerBracket::create($data);
 
-        return back()->with('status', 'Lapisan tarif berhasil ditambahkan.');
+        return back()->with('status', __('Lapisan tarif berhasil ditambahkan.'));
     }
 
     public function update(Request $request, TerBracket $terBracket)
@@ -33,13 +33,13 @@ class TerBracketController extends Controller
         $data = $this->validated($request);
         $terBracket->update($data);
 
-        return back()->with('status', 'Lapisan tarif berhasil diperbarui.');
+        return back()->with('status', __('Lapisan tarif berhasil diperbarui.'));
     }
 
     public function destroy(TerBracket $terBracket)
     {
         $terBracket->delete();
-        return back()->with('status', 'Lapisan tarif berhasil dihapus.');
+        return back()->with('status', __('Lapisan tarif berhasil dihapus.'));
     }
 
     private function validated(Request $request): array

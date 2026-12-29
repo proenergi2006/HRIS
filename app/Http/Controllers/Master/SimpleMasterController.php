@@ -70,7 +70,7 @@ abstract class SimpleMasterController extends Controller
 
         $this->model::create($data);
 
-        return back()->with('status', $this->titlePlural . ' berhasil ditambahkan.');
+        return back()->with('status', __(':titlePlural berhasil ditambahkan.', ['titlePlural' => $this->titlePlural]));
     }
 
     public function update(Request $request, string $id)
@@ -85,7 +85,7 @@ abstract class SimpleMasterController extends Controller
 
         $row->update($data);
 
-        return back()->with('status', $this->titlePlural . ' berhasil diperbarui.');
+        return back()->with('status', __(':titlePlural berhasil diperbarui.', ['titlePlural' => $this->titlePlural]));
     }
 
     public function destroy(string $id)
@@ -94,13 +94,13 @@ abstract class SimpleMasterController extends Controller
 
         foreach ($this->blockingRelations() as $relation) {
             if (method_exists($row, $relation) && $row->{$relation}()->exists()) {
-                return back()->with('error', $this->titlePlural . ' tidak bisa dihapus karena masih dipakai.');
+                return back()->with('error', __(':titlePlural tidak bisa dihapus karena masih dipakai.', ['titlePlural' => $this->titlePlural]));
             }
         }
 
         $row->delete();
 
-        return back()->with('status', $this->titlePlural . ' berhasil dihapus.');
+        return back()->with('status', __(':titlePlural berhasil dihapus.', ['titlePlural' => $this->titlePlural]));
     }
 
     protected function validated(Request $request, ?int $ignoreId = null): array

@@ -66,7 +66,7 @@ class PublicRoomController extends Controller
         }
 
         return redirect()->route('ga.room.success', $room)
-            ->with('success', 'Laporan kebersihan berhasil disimpan. Terima kasih!');
+            ->with('success', __('Laporan kebersihan berhasil disimpan. Terima kasih!'));
     }
 
     public function success(MeetingRoom $room)

@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('recruitment.requisitions.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('recruitment.requisitions.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="h3 mb-4">{{ $requisition->id ? 'Edit Requisition' : 'Job Requisition Baru' }}</div>
 
@@ -16,13 +16,13 @@
 
       <div class="form-row">
         <div class="form-group col-md-6">
-          <label>Judul Posisi <span class="text-danger">*</span></label>
+          <label>{{ __('Judul Posisi') }} <span class="text-danger">*</span></label>
           <input type="text" name="title" class="form-control @error('title') is-invalid @enderror"
-                 value="{{ old('title', $requisition->title) }}" placeholder="mis. Staff Accounting" required>
+                 value="{{ old('title', $requisition->title) }}" placeholder="{{ __('mis. Staff Accounting') }}" required>
           @error('title')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
         <div class="form-group col-md-3">
-          <label>Perusahaan <span class="text-danger">*</span></label>
+          <label>{{ __('Perusahaan') }} <span class="text-danger">*</span></label>
           <select name="company_id" class="form-control @error('company_id') is-invalid @enderror" required>
             @foreach($companies as $c)
               <option value="{{ $c->id }}" @selected(old('company_id', $requisition->company_id) == $c->id)>{{ $c->short_name ?? $c->name }}</option>
@@ -30,7 +30,7 @@
           </select>
         </div>
         <div class="form-group col-md-3">
-          <label>Headcount Diminta <span class="text-danger">*</span></label>
+          <label>{{ __('Headcount Diminta') }} <span class="text-danger">*</span></label>
           <input type="number" name="headcount_requested" min="1" class="form-control @error('headcount_requested') is-invalid @enderror"
                  value="{{ old('headcount_requested', $requisition->headcount_requested ?? 1) }}" required>
         </div>
@@ -38,7 +38,7 @@
 
       <div class="form-row">
         <div class="form-group col-md-4">
-          <label>Tipe Permintaan <span class="text-danger">*</span></label>
+          <label>{{ __('Tipe Permintaan') }} <span class="text-danger">*</span></label>
           <select name="request_type" id="req-type" class="form-control @error('request_type') is-invalid @enderror" required>
             @foreach(\App\Models\JobRequisition::$typeLabels as $val => $lbl)
               <option value="{{ $val }}" @selected(old('request_type', $requisition->request_type ?? 'replacement') === $val)>{{ $lbl }}</option>
@@ -46,14 +46,14 @@
           </select>
           @error('request_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
           <small class="form-text text-muted">
-            <strong>Pengganti</strong>: isi kekosongan karena karyawan keluar (tidak menambah headcount).
-            <strong>Tambahan / Posisi Baru</strong>: menambah headcount — wajib ada kuota Rencana Manpower.
+            <strong>{{ __('Pengganti') }}</strong>{{ __(': isi kekosongan karena karyawan keluar (tidak menambah headcount).') }}
+            <strong>{{ __('Tambahan / Posisi Baru') }}</strong>{{ __(': menambah headcount — wajib ada kuota Rencana Manpower.') }}
           </small>
         </div>
         <div class="form-group col-md-5" data-when="additional new_position">
-          <label>Rencana Manpower (MPP) <span class="text-danger">*</span></label>
+          <label>{{ __('Rencana Manpower (MPP)') }} <span class="text-danger">*</span></label>
           <select name="manpower_plan_id" id="req-mpp" class="form-control @error('manpower_plan_id') is-invalid @enderror">
-            <option value="">-- Pilih rencana yang disetujui --</option>
+            <option value="">{{ __('-- Pilih rencana yang disetujui --') }}</option>
             @foreach($manpowerPlans as $mp)
               @php $sisa = $mp->remainingBudget(); @endphp
               <option value="{{ $mp->id }}" data-company="{{ $mp->company_id }}" data-sisa="{{ $sisa }}"
@@ -64,52 +64,52 @@
             @endforeach
           </select>
           @error('manpower_plan_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          <small class="form-text text-muted" id="req-mpp-hint">Hanya rencana berstatus <em>Disetujui</em> untuk perusahaan yang dipilih.</small>
+          <small class="form-text text-muted" id="req-mpp-hint">{{ __('Hanya rencana berstatus') }} <em>{{ __('Disetujui') }}</em> {{ __('untuk perusahaan yang dipilih.') }}</small>
         </div>
         <div class="form-group col-md-5" data-when="replacement">
-          <label>Karyawan yang Digantikan</label>
+          <label>{{ __('Karyawan yang Digantikan') }}</label>
           <select name="replaces_employee_id" id="req-replaces" class="form-control">
-            <option value="">-- Pilih (opsional) --</option>
+            <option value="">{{ __('-- Pilih (opsional) --') }}</option>
             @foreach($replaceableEmployees as $emp)
               <option value="{{ $emp->id }}" @selected(old('replaces_employee_id', $requisition->replaces_employee_id) == $emp->id)>{{ $emp->name }}</option>
             @endforeach
           </select>
-          <small class="form-text text-muted">Karyawan resign/pindah yang posisinya diisi ulang.</small>
+          <small class="form-text text-muted">{{ __('Karyawan resign/pindah yang posisinya diisi ulang.') }}</small>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group col-md-3">
-          <label>Departemen</label>
+          <label>{{ __('Departemen') }}</label>
           <select name="department_id" class="form-control req-department">
-            <option value="">-- Pilih --</option>
+            <option value="">{{ __('-- Pilih --') }}</option>
             @foreach($departments as $d)
               <option value="{{ $d->id }}" @selected(old('department_id', $requisition->department_id) == $d->id)>{{ $d->name }}</option>
             @endforeach
           </select>
         </div>
         <div class="form-group col-md-3">
-          <label>Section</label>
+          <label>{{ __('Section') }}</label>
           <select name="section_id" class="form-control req-section">
-            <option value="">-- Pilih --</option>
+            <option value="">{{ __('-- Pilih --') }}</option>
             @foreach($sections as $s)
               <option value="{{ $s->id }}" data-department="{{ $s->department_id }}" @selected(old('section_id', $requisition->section_id) == $s->id)>{{ $s->name }}</option>
             @endforeach
           </select>
         </div>
         <div class="form-group col-md-3">
-          <label>Isi Jabatan Kosong Existing</label>
+          <label>{{ __('Isi Jabatan Kosong Existing') }}</label>
           <select name="position_id" class="form-control">
-            <option value="">-- Jabatan Baru --</option>
+            <option value="">{{ __('-- Jabatan Baru --') }}</option>
             @foreach($positions as $p)
               <option value="{{ $p->id }}" @selected(old('position_id', $requisition->position_id) == $p->id)>{{ $p->name }}</option>
             @endforeach
           </select>
         </div>
         <div class="form-group col-md-3">
-          <label>Tipe Karyawan</label>
+          <label>{{ __('Tipe Karyawan') }}</label>
           <select name="employment_type_id" class="form-control">
-            <option value="">-- Pilih --</option>
+            <option value="">{{ __('-- Pilih --') }}</option>
             @foreach($employmentTypes as $et)
               <option value="{{ $et->id }}" @selected(old('employment_type_id', $requisition->employment_type_id) == $et->id)>{{ $et->name }}</option>
             @endforeach
@@ -119,19 +119,19 @@
 
       <div class="form-row">
         <div class="form-group col-md-3">
-          <label>Target Tanggal Bergabung</label>
+          <label>{{ __('Target Tanggal Bergabung') }}</label>
           <input type="date" name="target_join_date" class="form-control"
                  value="{{ old('target_join_date', optional($requisition->target_join_date)->format('Y-m-d')) }}">
         </div>
       </div>
 
       <div class="form-group">
-        <label>Alasan / Justifikasi</label>
+        <label>{{ __('Alasan / Justifikasi') }}</label>
         <textarea name="reason" rows="3" class="form-control">{{ old('reason', $requisition->reason) }}</textarea>
       </div>
 
       <div class="d-flex justify-content-between mt-3">
-        <a href="{{ route('recruitment.requisitions.index') }}" class="btn btn-secondary">Batal</a>
+        <a href="{{ route('recruitment.requisitions.index') }}" class="btn btn-secondary">{{ __('Batal') }}</a>
         <button type="submit" class="btn btn-primary">{{ $requisition->id ? 'Simpan Perubahan' : 'Simpan Draft' }}</button>
       </div>
     </form>

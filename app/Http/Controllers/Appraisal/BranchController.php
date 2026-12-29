@@ -35,7 +35,7 @@ class BranchController extends Controller
         $branch = Branch::create($data);
         $this->logOrgChange('branch', $branch, 'created', [], $request->date('effective_date'));
 
-        return back()->with('status', 'Cabang berhasil ditambahkan.');
+        return back()->with('status', __('Cabang berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Branch $branch)
@@ -51,19 +51,19 @@ class BranchController extends Controller
             $this->logOrgChange('branch', $branch, $action, $diff, $request->date('effective_date'));
         }
 
-        return back()->with('status', 'Cabang berhasil diperbarui.');
+        return back()->with('status', __('Cabang berhasil diperbarui.'));
     }
 
     public function destroy(Branch $branch)
     {
         if ($branch->employees()->exists() || $branch->positions()->exists()) {
-            return back()->with('error', 'Cabang tidak bisa dihapus karena masih dipakai karyawan/jabatan.');
+            return back()->with('error', __('Cabang tidak bisa dihapus karena masih dipakai karyawan/jabatan.'));
         }
 
         $this->logOrgChange('branch', $branch, 'deleted');
         $branch->delete();
 
-        return back()->with('status', 'Cabang berhasil dihapus.');
+        return back()->with('status', __('Cabang berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

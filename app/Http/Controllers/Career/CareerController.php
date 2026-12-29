@@ -49,6 +49,6 @@ class CareerController extends Controller
         $data = $request->validate(['career_path_id' => 'nullable|exists:career_paths,id']);
         $employee->update($data);
 
-        return back()->with('status', 'Career path karyawan berhasil diperbarui.');
+        return back()->with('status', __('Career path karyawan berhasil diperbarui.'));
     }
 }

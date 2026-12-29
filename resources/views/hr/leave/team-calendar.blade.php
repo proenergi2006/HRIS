@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Kalender Cuti Tim')
+@section('title', __('Kalender Cuti Tim'))
 
 @section('content')
 @include('components.notification')
@@ -11,9 +11,9 @@
       $prev = \Carbon\Carbon::create($year, $month, 1)->subMonth();
       $next = \Carbon\Carbon::create($year, $month, 1)->addMonth();
     @endphp
-    <a href="{{ route('hr.leave.team-calendar', array_merge(request()->except(['month','year']), ['month' => $prev->month, 'year' => $prev->year])) }}" class="btn btn-sm btn-outline-secondary">&larr;</a>
+    <a href="{{ route('hr.leave.team-calendar', array_merge(request()->except(['month','year']), ['month' => $prev->month, 'year' => $prev->year])) }}" class="btn btn-sm btn-outline-secondary">{!! __('&larr;') !!}</a>
     <span class="font-weight-bold mx-2">{{ $start->translatedFormat('F Y') }}</span>
-    <a href="{{ route('hr.leave.team-calendar', array_merge(request()->except(['month','year']), ['month' => $next->month, 'year' => $next->year])) }}" class="btn btn-sm btn-outline-secondary">&rarr;</a>
+    <a href="{{ route('hr.leave.team-calendar', array_merge(request()->except(['month','year']), ['month' => $next->month, 'year' => $next->year])) }}" class="btn btn-sm btn-outline-secondary">{!! __('&rarr;') !!}</a>
   </div>
 </div>
 
@@ -24,9 +24,9 @@
       <input type="hidden" name="month" value="{{ $month }}">
       <input type="hidden" name="year" value="{{ $year }}">
       <div class="form-group col-md-4 mb-0">
-        <label class="small font-weight-bold">PT</label>
+        <label class="small font-weight-bold">{{ __('PT') }}</label>
         <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
-          <option value="">— Semua —</option>
+          <option value="">{{ __('— Semua —') }}</option>
           @foreach($companies as $c)
             <option value="{{ $c->id }}" @selected(request('company_id') == $c->id)>{{ $c->name }}</option>
           @endforeach
@@ -43,7 +43,7 @@
       <table class="table table-bordered table-sm mb-0" style="table-layout:fixed">
         <thead class="thead-light">
           <tr>
-            @foreach(['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $d)
+            @foreach(array_map(fn ($n) => \Carbon\Carbon::create(2024, 1, $n)->translatedFormat('D'), range(1, 7)) as $d)
               <th class="text-center small">{{ $d }}</th>
             @endforeach
           </tr>
@@ -81,11 +81,11 @@
   <div class="card-header font-weight-bold">Daftar Cuti Bulan Ini ({{ $leaves->count() }})</div>
   <div class="card-body p-0">
     @if($leaves->isEmpty())
-      <p class="text-muted small p-3 mb-0">Tidak ada cuti disetujui bulan ini.</p>
+      <p class="text-muted small p-3 mb-0">{{ __('Tidak ada cuti disetujui bulan ini.') }}</p>
     @else
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th class="pl-3">Nama</th><th>Jenis Cuti</th><th>Mulai</th><th>Selesai</th><th class="text-right">Jumlah Hari</th></tr></thead>
+        <thead class="thead-light"><tr><th class="pl-3">{{ __('Nama') }}</th><th>{{ __('Jenis Cuti') }}</th><th>{{ __('Mulai') }}</th><th>{{ __('Selesai') }}</th><th class="text-right">{{ __('Jumlah Hari') }}</th></tr></thead>
         <tbody>
         @foreach($leaves as $l)
           <tr>

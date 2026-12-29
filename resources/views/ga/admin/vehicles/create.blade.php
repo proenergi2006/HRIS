@@ -6,7 +6,7 @@
 
 <div class="mb-3">
   <a href="{{ route('ga.admin.vehicles.index') }}" class="text-muted small">
-    <i class="gd-angle-left"></i> Kembali
+    <i class="gd-angle-left"></i> {{ __('Kembali') }}
   </a>
 </div>
 
@@ -20,24 +20,24 @@
       @if($vehicle->exists) @method('PUT') @endif
 
       <div class="form-group">
-        <label>Nama Kendaraan <span class="text-danger">*</span></label>
+        <label>{{ __('Nama Kendaraan') }} <span class="text-danger">*</span></label>
         <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
-               value="{{ old('name', $vehicle->name) }}" placeholder="Toyota Avanza, Mitsubishi L300, ...">
+               value="{{ old('name', $vehicle->name) }}" placeholder="{{ __('Toyota Avanza, Mitsubishi L300, ...') }}">
         @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
       </div>
 
       <div class="form-row">
         <div class="form-group col-md-6">
-          <label>Nomor Polisi <span class="text-danger">*</span></label>
+          <label>{{ __('Nomor Polisi') }} <span class="text-danger">*</span></label>
           <input type="text" name="plate" class="form-control @error('plate') is-invalid @enderror"
-                 value="{{ old('plate', $vehicle->plate) }}" placeholder="B 1234 XYZ"
+                 value="{{ old('plate', $vehicle->plate) }}" placeholder="{{ __('B 1234 XYZ') }}"
                  style="text-transform:uppercase">
           @error('plate') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
         <div class="form-group col-md-6">
-          <label>Tipe</label>
+          <label>{{ __('Tipe') }}</label>
           <select name="type" class="form-control">
-            <option value="">-- Pilih --</option>
+            <option value="">{{ __('-- Pilih --') }}</option>
             @foreach(['Sedan','MPV','SUV','Pickup','Bus','Minibus','Van','Truk','Motor'] as $t)
               <option value="{{ $t }}" {{ old('type', $vehicle->type) == $t ? 'selected' : '' }}>{{ $t }}</option>
             @endforeach
@@ -47,12 +47,12 @@
 
       <div class="form-row">
         <div class="form-group col-md-6">
-          <label>Warna</label>
+          <label>{{ __('Warna') }}</label>
           <input type="text" name="color" class="form-control"
-                 value="{{ old('color', $vehicle->color) }}" placeholder="Putih, Hitam, ...">
+                 value="{{ old('color', $vehicle->color) }}" placeholder="{{ __('Putih, Hitam, ...') }}">
         </div>
         <div class="form-group col-md-6">
-          <label>Tahun</label>
+          <label>{{ __('Tahun') }}</label>
           <input type="number" name="year" class="form-control"
                  value="{{ old('year', $vehicle->year) }}" placeholder="{{ date('Y') }}"
                  min="1990" max="{{ date('Y') + 1 }}">
@@ -63,7 +63,7 @@
         <div class="custom-control custom-checkbox">
           <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1"
                  {{ old('is_active', $vehicle->is_active ?? true) ? 'checked' : '' }}>
-          <label class="custom-control-label" for="is_active">Kendaraan aktif (bisa dipakai)</label>
+          <label class="custom-control-label" for="is_active">{{ __('Kendaraan aktif (bisa dipakai)') }}</label>
         </div>
       </div>
 
@@ -71,7 +71,7 @@
         <button type="submit" class="btn btn-primary mr-2">
           {{ $vehicle->exists ? 'Simpan Perubahan' : 'Tambah Kendaraan' }}
         </button>
-        <a href="{{ route('ga.admin.vehicles.index') }}" class="btn btn-outline-secondary">Batal</a>
+        <a href="{{ route('ga.admin.vehicles.index') }}" class="btn btn-outline-secondary">{{ __('Batal') }}</a>
       </div>
     </form>
   </div>

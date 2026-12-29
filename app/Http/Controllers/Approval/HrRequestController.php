@@ -146,7 +146,7 @@ class HrRequestController extends Controller
         // terima $id sebagai int polos ($model::findOrFail($id), bukan route-model-binding).
         // Bug pre-existing yang sudah lama ada (dicatat di memori sesi) — diperbaiki di sini.
         return redirect()->route('approval.hr-request.edit', [$kind, $row->id])
-            ->with('success', $cfg['label'] . ' disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.');
+            ->with('success', __(':label disimpan sebagai draft. Klik "Ajukan" untuk memulai persetujuan.', ['label' => $cfg['label']]));
     }
 
     public function edit(string $kind, int $id)
@@ -160,12 +160,12 @@ class HrRequestController extends Controller
     {
         $cfg = $this->cfg($kind);
         $row = $cfg['model']::findOrFail($id);
-        abort_unless($row->status === 'draft', 422, 'Pengajuan yang sudah diajukan tidak bisa diubah.');
+        abort_unless($row->status === 'draft', 422, __('Pengajuan yang sudah diajukan tidak bisa diubah.'));
 
         $data = $request->validate(['employee_id' => 'required|exists:employees,id'] + $cfg['rules']);
         $row->update($data);
 
-        return back()->with('success', $cfg['label'] . ' diperbarui.');
+        return back()->with('success', __(':label diperbarui.', ['label' => $cfg['label']]));
     }
 
     public function submit(string $kind, int $id)
@@ -178,7 +178,7 @@ class HrRequestController extends Controller
         $this->engine->start($row);
 
         return redirect()->route('approval.hr-request.index', $kind)
-            ->with('success', $cfg['label'] . ' diajukan. Menunggu persetujuan.');
+            ->with('success', __(':label diajukan. Menunggu persetujuan.', ['label' => $cfg['label']]));
     }
 
     public function show(string $kind, int $id)
@@ -196,7 +196,7 @@ class HrRequestController extends Controller
         abort_unless(in_array($row->status, ['draft', 'rejected', 'cancelled']), 422);
         $row->delete();
 
-        return redirect()->route('approval.hr-request.index', $kind)->with('success', $cfg['label'] . ' dihapus.');
+        return redirect()->route('approval.hr-request.index', $kind)->with('success', __(':label dihapus.', ['label' => $cfg['label']]));
     }
 
     private function formData(string $kind, $row): array

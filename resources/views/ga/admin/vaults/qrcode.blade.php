@@ -4,11 +4,11 @@
 @section('content')
 <div class="mb-3">
   <a href="{{ route('ga.admin.vaults.index') }}" class="text-muted small">
-    <i class="gd-angle-left"></i> Kembali
+    <i class="gd-angle-left"></i> {{ __('Kembali') }}
   </a>
 </div>
 
-<div class="h3 mb-4">Barcode — {{ $vault->name }}</div>
+<div class="h3 mb-4">{{ __('Barcode — :name', ['name' => $vault->name]) }}</div>
 
 <div class="row justify-content-center">
   <div class="col-12 col-md-5">
@@ -19,15 +19,15 @@
         <div style="background:#fff;display:inline-block;padding:12px;border-radius:12px;border:1px solid #e5e7eb">
           {!! $qr !!}
         </div>
-        <div style="margin-top:20px;font-size:11px;color:#9ca3af">Scan untuk Melihat Isi Berangkas & Pengambilan / Pengembalian Dokumen</div>
-        <div style="font-size:11px;color:#9ca3af">PT Pro Energi</div>
+        <div style="margin-top:20px;font-size:11px;color:#9ca3af">{{ __('Scan untuk Melihat Isi Berangkas & Pengambilan / Pengembalian Dokumen') }}</div>
+        <div style="font-size:11px;color:#9ca3af">{{ __('PT Pro Energi') }}</div>
       </div>
       <div class="card-footer">
         <button onclick="window.print()" class="btn btn-primary mr-2">
-          <i class="gd-printer mr-1"></i> Cetak Barcode
+          <i class="gd-printer mr-1"></i> {{ __('Cetak Barcode') }}
         </button>
         <a href="{{ $url }}" target="_blank" class="btn btn-outline-secondary btn-sm">
-          <i class="gd-link mr-1"></i> Buka Link
+          <i class="gd-link mr-1"></i> {{ __('Buka Link') }}
         </a>
       </div>
     </div>

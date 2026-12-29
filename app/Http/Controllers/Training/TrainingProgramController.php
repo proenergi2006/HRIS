@@ -23,25 +23,25 @@ class TrainingProgramController extends Controller
         $data = $this->validated($request);
         TrainingProgram::create($data);
 
-        return back()->with('status', 'Program training berhasil ditambahkan.');
+        return back()->with('status', __('Program training berhasil ditambahkan.'));
     }
 
     public function update(Request $request, TrainingProgram $program)
     {
         $program->update($this->validated($request));
 
-        return back()->with('status', 'Program training berhasil diperbarui.');
+        return back()->with('status', __('Program training berhasil diperbarui.'));
     }
 
     public function destroy(TrainingProgram $program)
     {
         if ($program->participants()->exists()) {
-            return back()->with('error', 'Program tidak bisa dihapus karena masih punya peserta.');
+            return back()->with('error', __('Program tidak bisa dihapus karena masih punya peserta.'));
         }
 
         $program->delete();
 
-        return back()->with('status', 'Program training berhasil dihapus.');
+        return back()->with('status', __('Program training berhasil dihapus.'));
     }
 
     private function validated(Request $request): array

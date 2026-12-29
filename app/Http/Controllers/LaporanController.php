@@ -209,10 +209,10 @@ class LaporanController extends Controller
     {
         $dataset = $request->get('dataset');
         $datasets = ReportBuilderService::datasets();
-        abort_unless($dataset && isset($datasets[$dataset]), 422, 'Pilih dataset terlebih dahulu.');
+        abort_unless($dataset && isset($datasets[$dataset]), 422, __('Pilih dataset terlebih dahulu.'));
 
         [$rows, $selectedColumns] = $this->runReportBuilder($request, $dataset, false);
-        abort_if($rows->isEmpty(), 422, 'Tidak ada data untuk diekspor dengan filter ini.');
+        abort_if($rows->isEmpty(), 422, __('Tidak ada data untuk diekspor dengan filter ini.'));
 
         $filename = 'report-' . $dataset . '-' . now()->format('Ymd-His') . '.xlsx';
 

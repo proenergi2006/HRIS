@@ -82,7 +82,7 @@ class PerdinController extends Controller
         $perdin->recalculateTotals();
 
         return redirect()->route('perdin.show', $perdin)
-            ->with('status', 'Permohonan perjalanan dinas disimpan sebagai draft.');
+            ->with('status', __('Permohonan perjalanan dinas disimpan sebagai draft.'));
     }
 
     public function show(PerdinRequest $perdin)
@@ -131,14 +131,14 @@ class PerdinController extends Controller
         $perdin->recalculateTotals();
 
         return redirect()->route('perdin.show', $perdin)
-            ->with('status', 'Permohonan berhasil diperbarui.');
+            ->with('status', __('Permohonan berhasil diperbarui.'));
     }
 
     public function submit(PerdinRequest $perdin)
     {
         abort_unless($perdin->user_id === auth()->id(), 403);
         abort_unless($perdin->isEditable(), 403);
-        abort_if($perdin->budgetItems()->count() === 0, 422, 'Tambahkan minimal 1 item anggaran sebelum submit.');
+        abort_if($perdin->budgetItems()->count() === 0, 422, __('Tambahkan minimal 1 item anggaran sebelum submit.'));
 
         $perdin->recalculateTotals();
         $perdin->refresh();
@@ -153,7 +153,7 @@ class PerdinController extends Controller
         }
 
         return redirect()->route('perdin.show', $perdin)
-            ->with('status', 'Permohonan disubmit. Menunggu persetujuan.');
+            ->with('status', __('Permohonan disubmit. Menunggu persetujuan.'));
     }
 
     /** Batalkan permohonan yang masih menunggu persetujuan. */
@@ -167,7 +167,7 @@ class PerdinController extends Controller
         }
         $perdin->forceFill(['status' => 'cancelled'])->save();
 
-        return back()->with('status', 'Permohonan dibatalkan.');
+        return back()->with('status', __('Permohonan dibatalkan.'));
     }
 
     public function pdf(PerdinRequest $perdin)
@@ -189,7 +189,7 @@ class PerdinController extends Controller
         abort_unless($perdin->isDraft(), 403);
         $perdin->delete();
 
-        return redirect()->route('perdin.index')->with('status', 'Draft permohonan dihapus.');
+        return redirect()->route('perdin.index')->with('status', __('Draft permohonan dihapus.'));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────

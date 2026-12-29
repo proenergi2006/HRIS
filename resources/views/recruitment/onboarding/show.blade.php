@@ -4,11 +4,11 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('recruitment.onboarding.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('recruitment.onboarding.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
-<div class="h3 mb-1">Checklist Onboarding — {{ $employee->name }}</div>
+<div class="h3 mb-1">{{ __('Checklist Onboarding — :name', ['name' => $employee->name]) }}</div>
 @php $done = $tasks->where('is_done', true)->count(); $tot = $tasks->count(); @endphp
-<p class="text-muted">{{ $done }}/{{ $tot }} selesai. Item <span class="badge badge-info">Induction</span> dikonfirmasi sendiri oleh karyawan lewat menu <em>Onboarding Saya</em>.</p>
+<p class="text-muted">{{ __(':done/:tot selesai. Item', ['done' => $done, 'tot' => $tot]) }} <span class="badge badge-info">{{ __('Induction') }}</span> {{ __('dikonfirmasi sendiri oleh karyawan lewat menu') }} <em>{{ __('Onboarding Saya') }}</em>.</p>
 
 {{-- Form lanjutan: link ber-token untuk karyawan melengkapi data & upload dokumen --}}
 @php
@@ -20,8 +20,8 @@
   <div class="card-body">
     <div class="d-flex justify-content-between align-items-start flex-wrap" style="gap:.5rem">
       <div>
-        <div class="font-weight-bold">Form Lanjutan Karyawan</div>
-        <div class="small text-muted">Kirim link ini ke karyawan untuk melengkapi data (KTP, rekening, BPJS, alamat) dan upload dokumen pendukung.</div>
+        <div class="font-weight-bold">{{ __('Form Lanjutan Karyawan') }}</div>
+        <div class="small text-muted">{{ __('Kirim link ini ke karyawan untuk melengkapi data (KTP, rekening, BPJS, alamat) dan upload dokumen pendukung.') }}</div>
       </div>
       <form method="POST" action="{{ route('recruitment.onboarding.followup', $employee) }}">
         @csrf
@@ -34,24 +34,24 @@
     @if($fu)
       <div class="mt-3">
         @if($fu->isSubmitted())
-          <span class="badge badge-success">Sudah diisi karyawan</span>
+          <span class="badge badge-success">{{ __('Sudah diisi karyawan') }}</span>
           <span class="small text-muted ml-1">{{ $fu->submitted_at->format('d/m/Y H:i') }} —
-            <a href="{{ route('appraisal.employees.documents.index', $employee) }}">lihat dokumen</a> ·
-            <a href="{{ route('appraisal.employees.edit', $employee) }}">lihat data karyawan</a></span>
+            <a href="{{ route('appraisal.employees.documents.index', $employee) }}">{{ __('lihat dokumen') }}</a> ·
+            <a href="{{ route('appraisal.employees.edit', $employee) }}">{{ __('lihat data karyawan') }}</a></span>
         @elseif($fu->isExpired())
-          <span class="badge badge-danger">Kedaluwarsa</span>
+          <span class="badge badge-danger">{{ __('Kedaluwarsa') }}</span>
           <span class="small text-muted ml-1">sejak {{ $fu->expires_at->format('d/m/Y') }} — buat ulang link.</span>
         @else
-          <span class="badge badge-warning">Menunggu diisi</span>
+          <span class="badge badge-warning">{{ __('Menunggu diisi') }}</span>
           <span class="small text-muted ml-1">berlaku sampai {{ $fu->expires_at->format('d/m/Y') }}</span>
           <div class="input-group input-group-sm mt-2">
             <input type="text" id="fuUrl" class="form-control" readonly value="{{ $fu->url() }}">
             <div class="input-group-append">
-              <button type="button" class="btn btn-outline-primary" onclick="var i=document.getElementById('fuUrl');i.select();navigator.clipboard ? navigator.clipboard.writeText(i.value) : document.execCommand('copy');this.textContent='Tersalin ✓'">Salin</button>
+              <button type="button" class="btn btn-outline-primary" onclick="var i=document.getElementById('fuUrl');i.select();navigator.clipboard ? navigator.clipboard.writeText(i.value) : document.execCommand('copy');this.textContent='Tersalin ✓'">{{ __('Salin') }}</button>
               @if($waNum)
                 <a class="btn btn-success" target="_blank" rel="noopener"
                    href="https://wa.me/{{ $waNum }}?text={{ rawurlencode('Halo ' . $employee->name . ', selamat bergabung di ProEnergi! Mohon lengkapi data dan upload dokumen Anda melalui link berikut (berlaku sampai ' . $fu->expires_at->format('d/m/Y') . '): ' . $fu->url()) }}">
-                  <i class="gd-share mr-1"></i>Kirim via WhatsApp
+                  <i class="gd-share mr-1"></i>{{ __('Kirim via WhatsApp') }}
                 </a>
               @endif
             </div>
@@ -59,7 +59,7 @@
         @endif
       </div>
     @else
-      <div class="mt-3 small text-muted">Belum ada link. Klik <strong>Buat Link</strong>.</div>
+      <div class="mt-3 small text-muted">{{ __('Belum ada link. Klik') }} <strong>{{ __('Buat Link') }}</strong>.</div>
     @endif
   </div>
 </div>
@@ -78,7 +78,7 @@
               {{ $task->item->label }}
             </span>
             @if($task->item->is_required)<span class="badge badge-light border ml-1" style="font-size:.65rem">wajib</span>@endif
-            @if($ack)<span class="badge badge-info ml-1" style="font-size:.65rem">konfirmasi karyawan</span>@endif
+            @if($ack)<span class="badge badge-info ml-1" style="font-size:.65rem">{{ __('konfirmasi karyawan') }}</span>@endif
             @if($task->item->hasMaterial())
               <a href="{{ $task->item->material_url ?: route('onboarding.material', $task->item) }}" target="_blank" rel="noopener" class="small ml-1"><i class="gd-file"></i> materi</a>
             @endif

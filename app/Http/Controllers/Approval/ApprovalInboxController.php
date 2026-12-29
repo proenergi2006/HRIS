@@ -43,7 +43,7 @@ class ApprovalInboxController extends Controller
         $request->validate(['notes' => 'nullable|string|max:500']);
         $this->engine->approve($step, auth()->user(), $request->notes);
 
-        return redirect()->route('approval.inbox.index')->with('success', 'Persetujuan berhasil dicatat.');
+        return redirect()->route('approval.inbox.index')->with('success', __('Persetujuan berhasil dicatat.'));
     }
 
     public function reject(Request $request, ApprovalRequestStep $step)
@@ -51,7 +51,7 @@ class ApprovalInboxController extends Controller
         $request->validate(['notes' => 'required|string|max:500']);
         $this->engine->reject($step, auth()->user(), $request->notes);
 
-        return redirect()->route('approval.inbox.index')->with('success', 'Pengajuan ditolak.');
+        return redirect()->route('approval.inbox.index')->with('success', __('Pengajuan ditolak.'));
     }
 
     public function history()
@@ -92,7 +92,7 @@ class ApprovalInboxController extends Controller
 
         ApprovalDelegation::create($data);
 
-        return back()->with('success', 'Delegasi persetujuan dibuat.');
+        return back()->with('success', __('Delegasi persetujuan dibuat.'));
     }
 
     public function destroyDelegation(ApprovalDelegation $delegation)
@@ -100,6 +100,6 @@ class ApprovalInboxController extends Controller
         abort_unless($delegation->delegator_user_id === auth()->id(), 403);
         $delegation->delete();
 
-        return back()->with('success', 'Delegasi dihapus.');
+        return back()->with('success', __('Delegasi dihapus.'));
     }
 }

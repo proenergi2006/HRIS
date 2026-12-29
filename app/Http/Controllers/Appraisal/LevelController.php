@@ -36,7 +36,7 @@ class LevelController extends Controller implements HasMiddleware
 
         Level::create($request->only('name', 'description', 'rank'));
 
-        return redirect()->route('appraisal.levels.index')->with('status', 'Level berhasil ditambahkan.');
+        return redirect()->route('appraisal.levels.index')->with('status', __('Level berhasil ditambahkan.'));
     }
 
     public function edit(Level $level)
@@ -54,16 +54,16 @@ class LevelController extends Controller implements HasMiddleware
 
         $level->update($request->only('name', 'description', 'rank'));
 
-        return redirect()->route('appraisal.levels.index')->with('status', 'Level berhasil diperbarui.');
+        return redirect()->route('appraisal.levels.index')->with('status', __('Level berhasil diperbarui.'));
     }
 
     public function destroy(Level $level)
     {
         if ($level->employees()->count() > 0) {
-            return back()->with('error', 'Level tidak bisa dihapus karena masih digunakan oleh karyawan.');
+            return back()->with('error', __('Level tidak bisa dihapus karena masih digunakan oleh karyawan.'));
         }
 
         $level->delete();
-        return redirect()->route('appraisal.levels.index')->with('status', 'Level berhasil dihapus.');
+        return redirect()->route('appraisal.levels.index')->with('status', __('Level berhasil dihapus.'));
     }
 }

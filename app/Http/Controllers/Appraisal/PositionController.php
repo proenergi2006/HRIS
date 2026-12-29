@@ -43,7 +43,7 @@ class PositionController extends Controller
         $position = Position::create($data);
         $this->logOrgChange('position', $position, 'created', [], $request->date('effective_date'));
 
-        return back()->with('status', 'Jabatan berhasil ditambahkan.');
+        return back()->with('status', __('Jabatan berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Position $position)
@@ -59,23 +59,23 @@ class PositionController extends Controller
             $this->logOrgChange('position', $position, $moved ? 'moved' : 'updated', $diff, $request->date('effective_date'));
         }
 
-        return back()->with('status', 'Jabatan berhasil diperbarui.');
+        return back()->with('status', __('Jabatan berhasil diperbarui.'));
     }
 
     public function destroy(Position $position)
     {
         if ($position->employees()->exists()) {
-            return back()->with('error', 'Jabatan tidak bisa dihapus karena masih dipakai karyawan.');
+            return back()->with('error', __('Jabatan tidak bisa dihapus karena masih dipakai karyawan.'));
         }
 
         if ($position->reports()->exists()) {
-            return back()->with('error', 'Jabatan tidak bisa dihapus karena jadi atasan jabatan lain.');
+            return back()->with('error', __('Jabatan tidak bisa dihapus karena jadi atasan jabatan lain.'));
         }
 
         $this->logOrgChange('position', $position, 'deleted');
         $position->delete();
 
-        return back()->with('status', 'Jabatan berhasil dihapus.');
+        return back()->with('status', __('Jabatan berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array
@@ -115,7 +115,7 @@ class PositionController extends Controller
             $sectionDeptId = Section::where('id', $data['section_id'])->value('department_id');
             if ((int) $sectionDeptId !== (int) ($data['department_id'] ?? 0)) {
                 throw ValidationException::withMessages([
-                    'section_id' => 'Section yang dipilih bukan bagian dari Departemen ini.',
+                    'section_id' => __('Section yang dipilih bukan bagian dari Departemen ini.'),
                 ]);
             }
         }

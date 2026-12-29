@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('approval.workflows.index', ['company' => $company->id]) }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('approval.workflows.index', ['company' => $company->id]) }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="h3 mb-1">{{ $typeLabel }}</div>
 <p class="text-muted mb-4">{{ $company->short_name ?? $company->name }}</p>
@@ -12,7 +12,7 @@
 <div class="row">
   <div class="col-lg-8">
     <div class="card mb-4">
-      <div class="card-header font-weight-bold">Langkah Persetujuan</div>
+      <div class="card-header font-weight-bold">{{ __('Langkah Persetujuan') }}</div>
       <div class="card-body">
         <form method="POST" action="{{ route('approval.workflows.update', [$company, $type]) }}" id="wf-form">
           @csrf @method('PUT')
@@ -22,9 +22,9 @@
             @empty
             @endforelse
           </div>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addStep()"><i class="gd-plus mr-1"></i>Tambah Step</button>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addStep()"><i class="gd-plus mr-1"></i>{{ __('Tambah Step') }}</button>
           <hr>
-          <button type="submit" class="btn btn-primary">Simpan Alur</button>
+          <button type="submit" class="btn btn-primary">{{ __('Simpan Alur') }}</button>
         </form>
       </div>
     </div>
@@ -32,25 +32,25 @@
 
   <div class="col-lg-4">
     <div class="card">
-      <div class="card-header font-weight-bold">Simulasi</div>
+      <div class="card-header font-weight-bold">{{ __('Simulasi') }}</div>
       <div class="card-body">
-        <p class="text-muted small">Cek siapa yang akan menyetujui jika seorang karyawan mengajukan transaksi ini.</p>
+        <p class="text-muted small">{{ __('Cek siapa yang akan menyetujui jika seorang karyawan mengajukan transaksi ini.') }}</p>
         <form method="POST" action="{{ route('approval.workflows.simulate', [$company, $type]) }}">
           @csrf
           <div class="form-group">
-            <label class="small">Karyawan</label>
+            <label class="small">{{ __('Karyawan') }}</label>
             <select name="employee_id" class="form-control form-control-sm" required>
-              <option value="">— pilih —</option>
+              <option value="">{{ __('— pilih —') }}</option>
               @foreach(\App\Models\Employee::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get() as $emp)
                 <option value="{{ $emp->id }}">{{ $emp->name }}</option>
               @endforeach
             </select>
           </div>
           <div class="form-group">
-            <label class="small">Atribut (opsional)</label>
-            <input type="text" name="attributes" class="form-control form-control-sm" placeholder="total_days=5, sanction_level=sp3">
+            <label class="small">{{ __('Atribut (opsional)') }}</label>
+            <input type="text" name="attributes" class="form-control form-control-sm" placeholder="{{ __('total_days=5, sanction_level=sp3') }}">
           </div>
-          <button class="btn btn-sm btn-outline-secondary btn-block">Simulasikan</button>
+          <button class="btn btn-sm btn-outline-secondary btn-block">{{ __('Simulasikan') }}</button>
         </form>
 
         @if(session('simulation'))
@@ -61,7 +61,7 @@
             @foreach($sim['steps'] as $st)
               <li class="mb-1 {{ $st['applies'] ? '' : 'text-muted' }}">
                 {{ $st['label'] }} → <strong>{{ $st['approver'] }}</strong>
-                @unless($st['applies'])<em>(kondisi tidak terpenuhi — di-skip)</em>@endunless
+                @unless($st['applies'])<em>{{ __('(kondisi tidak terpenuhi — di-skip)') }}</em>@endunless
               </li>
             @endforeach
           </ol>

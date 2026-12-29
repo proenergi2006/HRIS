@@ -2,18 +2,18 @@
 <div class="card-footer d-block d-md-flex align-items-center d-print-none">
   <div class="d-flex mb-2 mb-md-0">Showing {{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }} Entries</div>
 
-  <nav class="d-flex ml-md-auto d-print-none" aria-label="Pagination">
+  <nav class="d-flex ml-md-auto d-print-none" aria-label="{{ __('Pagination') }}">
 	<ul class="pagination justify-content-end font-weight-semi-bold mb-0">	
 		{{-- Previous Page Link --}}
 		@if ($paginator->onFirstPage())
 		<li class="page-item disabled">				
-			<a class="page-link" href="#" aria-label="Previous">
+			<a class="page-link" href="#" aria-label="{{ __('Previous') }}">
 				<i class="gd-angle-left icon-text icon-text-xs d-inline-block"></i>
 			</a>
 		</li>
 		@else
 		<li class="page-item">				
-			<a class="page-link" href="{{ $paginator->previousPageUrl() }}" aria-label="Previous">
+			<a class="page-link" href="{{ $paginator->previousPageUrl() }}" aria-label="{{ __('Previous') }}">
 				<i class="gd-angle-left icon-text icon-text-xs d-inline-block"></i>
 			</a>
 		</li>
@@ -46,13 +46,13 @@
 		{{-- Next Page Link --}}
 		@if ($paginator->hasMorePages())
 		<li class="page-item">				
-			<a class="page-link" href="{{ $paginator->nextPageUrl() }}" aria-label="Next">
+			<a class="page-link" href="{{ $paginator->nextPageUrl() }}" aria-label="{{ __('Next') }}">
 				<i class="gd-angle-right icon-text icon-text-xs d-inline-block"></i>
 			</a>				
 		</li>	
 		@else
 		<li class="page-item disabled">				
-			<a class="page-link" href="#" aria-label="Next">
+			<a class="page-link" href="#" aria-label="{{ __('Next') }}">
 				<i class="gd-angle-right icon-text icon-text-xs d-inline-block"></i>
 			</a>				
 		</li>	

@@ -6,7 +6,7 @@
 
 <div class="mb-3">
   <a href="{{ route('ga.admin.vault-documents.index') }}" class="text-muted small">
-    <i class="gd-angle-left"></i> Kembali
+    <i class="gd-angle-left"></i> {{ __('Kembali') }}
   </a>
 </div>
 
@@ -21,29 +21,29 @@
 
       @if($document->exists)
       <div class="form-group">
-        <label>Barcode</label>
+        <label>{{ __('Barcode') }}</label>
         <input type="text" class="form-control" value="{{ $document->barcode }}" disabled>
       </div>
       @endif
 
       <div class="form-group">
-        <label>Berangkas <span class="text-danger">*</span></label>
+        <label>{{ __('Berangkas') }} <span class="text-danger">*</span></label>
         <select name="vault_id" class="form-control @error('vault_id') is-invalid @enderror">
-          <option value="">-- Pilih Berangkas --</option>
+          <option value="">{{ __('-- Pilih Berangkas --') }}</option>
           @foreach($vaults as $v)
             <option value="{{ $v->id }}" {{ old('vault_id', $document->vault_id) == $v->id ? 'selected' : '' }}>{{ $v->name }}</option>
           @endforeach
         </select>
         @error('vault_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
         @if($vaults->isEmpty())
-          <small class="text-muted">Belum ada berangkas. <a href="{{ route('ga.admin.vaults.create') }}">Tambah berangkas dulu</a>.</small>
+          <small class="text-muted">{{ __('Belum ada berangkas.') }} <a href="{{ route('ga.admin.vaults.create') }}">{{ __('Tambah berangkas dulu') }}</a>.</small>
         @endif
       </div>
 
       <div class="form-group">
-        <label>Detail Dokumen <span class="text-danger">*</span></label>
+        <label>{{ __('Detail Dokumen') }} <span class="text-danger">*</span></label>
         <textarea name="detail" rows="4" class="form-control @error('detail') is-invalid @enderror"
-                  placeholder="Contoh: Sertifikat Tanah Blok A No. 123, an. PT Pro Energi">{{ old('detail', $document->detail) }}</textarea>
+                  placeholder="{{ __('Contoh: Sertifikat Tanah Blok A No. 123, an. PT Pro Energi') }}">{{ old('detail', $document->detail) }}</textarea>
         @error('detail') <div class="invalid-feedback">{{ $message }}</div> @enderror
       </div>
 
@@ -51,7 +51,7 @@
         <div class="custom-control custom-checkbox">
           <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1"
                  {{ old('is_active', $document->is_active ?? true) ? 'checked' : '' }}>
-          <label class="custom-control-label" for="is_active">Dokumen aktif</label>
+          <label class="custom-control-label" for="is_active">{{ __('Dokumen aktif') }}</label>
         </div>
       </div>
 
@@ -59,7 +59,7 @@
         <button type="submit" class="btn btn-primary mr-2">
           {{ $document->exists ? 'Simpan Perubahan' : 'Tambah Dokumen' }}
         </button>
-        <a href="{{ route('ga.admin.vault-documents.index') }}" class="btn btn-outline-secondary">Batal</a>
+        <a href="{{ route('ga.admin.vault-documents.index') }}" class="btn btn-outline-secondary">{{ __('Batal') }}</a>
       </div>
     </form>
   </div>

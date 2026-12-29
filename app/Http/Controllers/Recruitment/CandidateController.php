@@ -53,7 +53,7 @@ class CandidateController extends Controller
 
         $candidate = Candidate::create($data);
 
-        return redirect()->route('recruitment.candidates.show', $candidate)->with('success', 'Kandidat berhasil ditambahkan.');
+        return redirect()->route('recruitment.candidates.show', $candidate)->with('success', __('Kandidat berhasil ditambahkan.'));
     }
 
     public function edit(Candidate $candidate)
@@ -65,7 +65,7 @@ class CandidateController extends Controller
     public function update(Request $request, Candidate $candidate)
     {
         $candidate->update($this->validated($request));
-        return back()->with('success', 'Data kandidat diperbarui.');
+        return back()->with('success', __('Data kandidat diperbarui.'));
     }
 
     public function show(Candidate $candidate)
@@ -94,15 +94,15 @@ class CandidateController extends Controller
 
     public function destroy(Candidate $candidate)
     {
-        abort_if($candidate->isConverted(), 422, 'Kandidat yang sudah jadi karyawan tidak bisa dihapus.');
+        abort_if($candidate->isConverted(), 422, __('Kandidat yang sudah jadi karyawan tidak bisa dihapus.'));
         $candidate->delete();
 
-        return redirect()->route('recruitment.candidates.index')->with('success', 'Kandidat dihapus.');
+        return redirect()->route('recruitment.candidates.index')->with('success', __('Kandidat dihapus.'));
     }
 
     public function updateReferralBonus(Request $request, Candidate $candidate)
     {
-        abort_unless($candidate->referred_by_employee_id, 422, 'Kandidat ini bukan hasil referral karyawan.');
+        abort_unless($candidate->referred_by_employee_id, 422, __('Kandidat ini bukan hasil referral karyawan.'));
 
         $data = $request->validate(['referral_bonus_amount' => 'nullable|integer|min:0']);
         $data['referral_bonus_paid_at'] = $request->boolean('mark_paid') ? ($candidate->referral_bonus_paid_at ?? now()) : null;
@@ -118,7 +118,7 @@ class CandidateController extends Controller
             ));
         }
 
-        return back()->with('success', 'Bonus referral diperbarui.');
+        return back()->with('success', __('Bonus referral diperbarui.'));
     }
 
     /** Ubah status seleksi (applied/screening/interview/offer/accepted/rejected/withdrawn). */
@@ -160,13 +160,13 @@ class CandidateController extends Controller
                 \Illuminate\Support\Facades\Mail::to($candidate->email)->send(new \App\Mail\CandidateRejectedMail($candidate));
             } catch (\Throwable $e) {
                 report($e);
-                return back()->with('warning', 'Status diperbarui, tapi email penolakan gagal terkirim: ' . $e->getMessage());
+                return back()->with('warning', __('Status diperbarui, tapi email penolakan gagal terkirim: :getMessage', ['getMessage' => $e->getMessage()]));
             }
 
-            return back()->with('success', 'Status kandidat diperbarui. Email pemberitahuan terkirim ke ' . $candidate->email . '.');
+            return back()->with('success', __('Status kandidat diperbarui. Email pemberitahuan terkirim ke :email.', ['email' => $candidate->email]));
         }
 
-        return back()->with('success', 'Status kandidat diperbarui.');
+        return back()->with('success', __('Status kandidat diperbarui.'));
     }
 
     /**
@@ -175,7 +175,7 @@ class CandidateController extends Controller
      */
     public function convert(Request $request, Candidate $candidate)
     {
-        abort_unless($candidate->isAccepted(), 422, 'Kandidat harus berstatus "Diterima" dulu sebelum dikonversi.');
+        abort_unless($candidate->isAccepted(), 422, __('Kandidat harus berstatus "Diterima" dulu sebelum dikonversi.'));
 
         // Tidak ada gate checklist Pre-Employment lagi: dokumen & data lanjutan (KTP, rekening, BPJS, dst.)
         // dilengkapi karyawan sendiri lewat link "form lanjutan" setelah konversi.
@@ -266,7 +266,7 @@ class CandidateController extends Controller
         $accountNote = null;
         if ($request->boolean('create_account') && $employee->email) {
             if (\App\Models\User::where('email', $employee->email)->exists()) {
-                $accountNote = 'Akun login TIDAK dibuat — email ' . $employee->email . ' sudah dipakai user lain.';
+                $accountNote = __('Akun login TIDAK dibuat — email :email sudah dipakai user lain.', ['email' => $employee->email]);
             } else {
                 $account = $this->createUserAccount($employee);
             }
@@ -279,10 +279,10 @@ class CandidateController extends Controller
         // Link form lanjutan (lengkapi data + upload dokumen) — langsung dibuat, tinggal dikirim HR.
         \App\Models\EmployeeFollowupForm::issueFor($employee, auth()->id());
 
-        $msg = $candidate->name . ' berhasil dikonversi jadi karyawan (NIP ' . $employee->nip . '). '
-            . 'Kirim link form lanjutan ke karyawan (ada di halaman ini), lalu lanjutkan checklist onboarding.';
+        $msg = __(':name berhasil dikonversi jadi karyawan (NIP :nip). ', ['name' => $candidate->name, 'nip' => $employee->nip])
+            . __('Kirim link form lanjutan ke karyawan (ada di halaman ini), lalu lanjutkan checklist onboarding.');
         if ($account) {
-            $msg .= ' Akun login dibuat — email: ' . $account['email'] . ', password sementara: ' . $account['password'];
+            $msg .= ' ' . __('Akun login dibuat — email: :email, password sementara: :password', ['email' => $account['email'], 'password' => $account['password']]);
         } elseif ($accountNote) {
             $msg .= ' ' . $accountNote;
         }

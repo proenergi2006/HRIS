@@ -1,10 +1,10 @@
 @extends('layouts.grain')
-@section('title', '1-on-1 / Continuous Feedback')
+@section('title', __('1-on-1 / Continuous Feedback'))
 
 @section('content')
 @include('components.notification')
 
-<div class="h3 mb-1">1-on-1 / Continuous Feedback</div>
+<div class="h3 mb-1">{{ __('1-on-1 / Continuous Feedback') }}</div>
 <p class="text-muted">Catatan ngobrol rutin di luar siklus penilaian kinerja formal.
   {{ $isHr ? 'Menampilkan semua karyawan.' : 'Menampilkan bawahan langsung Anda.' }}</p>
 
@@ -15,7 +15,7 @@
     @else
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th class="pl-3">Karyawan</th><th>Jabatan</th><th>1-on-1 Terakhir</th><th></th></tr></thead>
+        <thead class="thead-light"><tr><th class="pl-3">{{ __('Karyawan') }}</th><th>{{ __('Jabatan') }}</th><th>{{ __('1-on-1 Terakhir') }}</th><th></th></tr></thead>
         <tbody>
         @foreach($employees as $e)
           <tr>
@@ -25,10 +25,10 @@
               @if($e->last_checkin)
                 {{ $e->last_checkin->checkin_date->format('d/m/Y') }}
               @else
-                <span class="text-muted">Belum pernah</span>
+                <span class="text-muted">{{ __('Belum pernah') }}</span>
               @endif
             </td>
-            <td class="pr-3 text-right"><a href="{{ route('appraisal.checkins.show', $e) }}" class="btn btn-xs btn-outline-primary">Buka</a></td>
+            <td class="pr-3 text-right"><a href="{{ route('appraisal.checkins.show', $e) }}" class="btn btn-xs btn-outline-primary">{{ __('Buka') }}</a></td>
           </tr>
         @endforeach
         </tbody>

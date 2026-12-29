@@ -56,7 +56,7 @@ class AnnouncementController extends Controller
 
         Announcement::create($data);
 
-        return redirect()->route('announcements.manage')->with('status', 'Pengumuman berhasil dibuat.');
+        return redirect()->route('announcements.manage')->with('status', __('Pengumuman berhasil dibuat.'));
     }
 
     public function edit(Announcement $announcement)
@@ -73,7 +73,7 @@ class AnnouncementController extends Controller
 
         $announcement->update($data);
 
-        return redirect()->route('announcements.manage')->with('status', 'Pengumuman berhasil diperbarui.');
+        return redirect()->route('announcements.manage')->with('status', __('Pengumuman berhasil diperbarui.'));
     }
 
     public function destroy(Announcement $announcement)
@@ -83,7 +83,7 @@ class AnnouncementController extends Controller
         }
         $announcement->delete();
 
-        return back()->with('status', 'Pengumuman dihapus.');
+        return back()->with('status', __('Pengumuman dihapus.'));
     }
 
     public function togglePublish(Announcement $announcement)
@@ -93,7 +93,7 @@ class AnnouncementController extends Controller
             'published_at' => $announcement->published_at ?? now(),
         ]);
 
-        return back()->with('status', $announcement->is_active ? 'Pengumuman dipublikasikan.' : 'Pengumuman disembunyikan.');
+        return back()->with('status', $announcement->is_active ? __('Pengumuman dipublikasikan.') : __('Pengumuman disembunyikan.'));
     }
 
     private function validated(Request $request): array

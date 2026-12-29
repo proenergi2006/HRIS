@@ -1,12 +1,12 @@
 @extends('layouts.grain')
-@section('title', 'Rekap Absensi')
+@section('title', __('Rekap Absensi'))
 
 @section('content')
 @include('components.notification')
 
 @php
-  $monthNames = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  $dowLabel   = ['','Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  $monthNames = ['',__('Januari'),__('Februari'),__('Maret'),__('April'),__('Mei'),__('Juni'),__('Juli'),__('Agustus'),__('September'),__('Oktober'),__('November'),__('Desember')];
+  $dowLabel   = array_merge([''], array_map(fn ($n) => \Carbon\Carbon::create(2024, 1, $n)->translatedFormat('D'), range(1, 7)));
 
   $totalHadir = $totalTelat = $totalIzin = $totalAlpha = 0;
   foreach ($employees as $emp) {
@@ -36,23 +36,23 @@
 
 <nav class="d-none d-md-block" aria-label="breadcrumb">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-    <li class="breadcrumb-item active">Rekap Absensi</li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Rekap Absensi') }}</li>
   </ol>
 </nav>
 
 {{-- Page header --}}
 <div class="mb-3 d-flex justify-content-between align-items-start flex-wrap" style="gap:.5rem">
   <div>
-    <div class="h3 mb-0">Rekap Absensi</div>
+    <div class="h3 mb-0">{{ __('Rekap Absensi') }}</div>
     <small class="text-muted">{{ $monthNames[$month] }} {{ $year }}</small>
   </div>
   <div class="d-flex" style="gap:.5rem">
     <a href="{{ route('hr.attendance.create', ['company_id' => $companyId]) }}" class="btn btn-primary btn-sm">
-      <i class="gd-plus mr-1"></i> Input Absensi
+      <i class="gd-plus mr-1"></i> {{ __('Input Absensi') }}
     </a>
     <a href="{{ route('hr.attendance.import.form') }}" class="btn btn-outline-secondary btn-sm">
-      <i class="gd-upload mr-1"></i> Import Mesin
+      <i class="gd-upload mr-1"></i> {{ __('Import Mesin') }}
     </a>
   </div>
 </div>
@@ -62,7 +62,7 @@
   <div class="card-body py-3">
     <form method="GET" class="form-row align-items-end mb-0">
       <div class="form-group col-md-3 mb-0">
-        <label class="small font-weight-bold text-muted">Perusahaan</label>
+        <label class="small font-weight-bold text-muted">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm">
           @foreach($companies as $c)
             <option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>
@@ -70,7 +70,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <label class="small font-weight-bold text-muted">Bulan</label>
+        <label class="small font-weight-bold text-muted">{{ __('Bulan') }}</label>
         <select name="month" class="form-control form-control-sm">
           @foreach(range(1,12) as $m)
             <option value="{{ $m }}" {{ $month == $m ? 'selected' : '' }}>{{ $monthNames[$m] }}</option>
@@ -78,7 +78,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <label class="small font-weight-bold text-muted">Tahun</label>
+        <label class="small font-weight-bold text-muted">{{ __('Tahun') }}</label>
         <select name="year" class="form-control form-control-sm">
           @foreach(range(now()->year + 1, now()->year - 3) as $y)
             <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -86,7 +86,7 @@
         </select>
       </div>
       <div class="form-group col-auto mb-0">
-        <button type="submit" class="btn btn-primary btn-sm px-4">Tampilkan</button>
+        <button type="submit" class="btn btn-primary btn-sm px-4">{{ __('Tampilkan') }}</button>
       </div>
     </form>
   </div>
@@ -96,112 +96,72 @@
 <div class="card mb-3 shadow-sm">
   <div class="card-body py-3">
     <form method="GET" action="{{ route('hr.attendance.export') }}" class="form-row align-items-end mb-0">
-      <div class="col-12 mb-2"><span class="font-weight-bold small"><i class="gd-download mr-1"></i> Export Excel (per tanggal)</span></div>
+      <div class="col-12 mb-2"><span class="font-weight-bold small"><i class="gd-download mr-1"></i> {{ __('Export Excel (per tanggal)') }}</span></div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Dari</label>
+        <label class="small font-weight-bold text-muted">{{ __('Dari') }}</label>
         <input type="date" name="from" class="form-control form-control-sm" value="{{ sprintf('%04d-%02d-01', $year, $month) }}" required>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Sampai</label>
+        <label class="small font-weight-bold text-muted">{{ __('Sampai') }}</label>
         <input type="date" name="to" class="form-control form-control-sm" value="{{ \Carbon\Carbon::create($year, $month, 1)->endOfMonth()->toDateString() }}" required>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Perusahaan</label>
+        <label class="small font-weight-bold text-muted">{{ __('Perusahaan') }}</label>
         <select name="company_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($companies as $c)<option value="{{ $c->id }}" {{ $companyId == $c->id ? 'selected' : '' }}>{{ $c->short_name ?? $c->name }}</option>@endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Cabang</label>
+        <label class="small font-weight-bold text-muted">{{ __('Cabang') }}</label>
         <select name="branch_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Mesin</label>
+        <label class="small font-weight-bold text-muted">{{ __('Mesin') }}</label>
         <select name="device_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($devices as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach
         </select>
       </div>
       <div class="form-group col-md-2 mb-0">
-        <label class="small font-weight-bold text-muted">Karyawan</label>
+        <label class="small font-weight-bold text-muted">{{ __('Karyawan') }}</label>
         <select name="employee_id" class="form-control form-control-sm">
-          <option value="">Semua</option>
+          <option value="">{{ __('Semua') }}</option>
           @foreach($employees as $e)<option value="{{ $e->id }}">{{ $e->name }}</option>@endforeach
         </select>
       </div>
-      <div class="col-12 mt-2"><button type="submit" class="btn btn-success btn-sm px-4"><i class="gd-download mr-1"></i> Download Excel</button></div>
+      <div class="col-12 mt-2"><button type="submit" class="btn btn-success btn-sm px-4"><i class="gd-download mr-1"></i> {{ __('Download Excel') }}</button></div>
     </form>
   </div>
 </div>
 
 @if(!$employees->isEmpty())
 {{-- Summary cards --}}
-<div class="row mb-3">
-  <div class="col-6 col-md-3 mb-2">
-    <div class="card border-0 shadow-sm h-100" style="border-left:4px solid #0cdcb9!important">
-      <div class="card-body py-3 px-3">
-        <div class="d-flex align-items-center justify-content-between">
-          <div>
-            <div class="small text-muted mb-1">Total Hadir</div>
-            <div class="h3 mb-0 font-weight-bold text-success">{{ $totalHadir }}</div>
-          </div>
-          <div style="width:42px;height:42px;background:#cef8f1;border-radius:50%;display:flex;align-items:center;justify-content:center">
-            <i class="gd-check" style="color:#067260;font-size:1.1rem"></i>
-          </div>
-        </div>
-        <div class="mt-1 small text-muted">pertemuan kehadiran</div>
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="row text-center text-md-left">
+      <div class="col-6 col-md-3 mb-2 mb-md-0">
+        <div class="small text-muted">{{ __('Total hadir') }}</div>
+        <div class="h3 mb-0" data-count>{{ $totalHadir }}</div>
+        <div class="small text-muted">{{ __('pertemuan kehadiran') }}</div>
       </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3 mb-2">
-    <div class="card border-0 shadow-sm h-100" style="border-left:4px solid #fcd53b!important">
-      <div class="card-body py-3 px-3">
-        <div class="d-flex align-items-center justify-content-between">
-          <div>
-            <div class="small text-muted mb-1">Terlambat</div>
-            <div class="h3 mb-0 font-weight-bold text-warning">{{ $totalTelat }}</div>
-          </div>
-          <div style="width:42px;height:42px;background:#fef7d8;border-radius:50%;display:flex;align-items:center;justify-content:center">
-            <i class="gd-time" style="color:#836f1f;font-size:1.1rem"></i>
-          </div>
-        </div>
-        <div class="mt-1 small text-muted">pertemuan terlambat</div>
+      <div class="col-6 col-md-3 mb-2 mb-md-0">
+        <div class="small text-muted">{{ __('Terlambat') }}</div>
+        <div class="h3 mb-0" data-count>{{ $totalTelat }}</div>
+        <div class="small text-muted">{{ __('pertemuan terlambat') }}</div>
       </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3 mb-2">
-    <div class="card border-0 shadow-sm h-100" style="border-left:4px solid #474dee!important">
-      <div class="card-body py-3 px-3">
-        <div class="d-flex align-items-center justify-content-between">
-          <div>
-            <div class="small text-muted mb-1">Izin / Sakit / Cuti</div>
-            <div class="h3 mb-0 font-weight-bold text-info">{{ $totalIzin }}</div>
-          </div>
-          <div style="width:42px;height:42px;background:#dadbfc;border-radius:50%;display:flex;align-items:center;justify-content:center">
-            <i class="gd-user" style="color:#25287c;font-size:1.1rem"></i>
-          </div>
-        </div>
-        <div class="mt-1 small text-muted">pertemuan tidak masuk</div>
+      <div class="col-6 col-md-3">
+        <div class="small text-muted">{{ __('Izin / sakit / cuti') }}</div>
+        <div class="h3 mb-0" data-count>{{ $totalIzin }}</div>
+        <div class="small text-muted">{{ __('pertemuan tidak masuk') }}</div>
       </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3 mb-2">
-    <div class="card border-0 shadow-sm h-100" style="border-left:4px solid #ef5b5b!important">
-      <div class="card-body py-3 px-3">
-        <div class="d-flex align-items-center justify-content-between">
-          <div>
-            <div class="small text-muted mb-1">Alpha</div>
-            <div class="h3 mb-0 font-weight-bold text-danger">{{ $totalAlpha }}</div>
-          </div>
-          <div style="width:42px;height:42px;background:#fcdede;border-radius:50%;display:flex;align-items:center;justify-content:center">
-            <i class="gd-close" style="color:#7c2f2f;font-size:1.1rem"></i>
-          </div>
-        </div>
-        <div class="mt-1 small text-muted">pertemuan tanpa keterangan</div>
+      <div class="col-6 col-md-3">
+        <div class="small text-muted">{{ __('Alpha') }}</div>
+        <div class="h3 mb-0 {{ $totalAlpha > 0 ? 'text-danger' : '' }}" data-count>{{ $totalAlpha }}</div>
+        <div class="small text-muted">{{ __('pertemuan tanpa keterangan') }}</div>
       </div>
     </div>
   </div>
@@ -215,19 +175,19 @@
       <i class="gd-calendar mr-1"></i> {{ $monthNames[$month] }} {{ $year }}
     </span>
     <div>
-      <span class="badge badge-success mr-1" style="font-size:.7rem">H = Hadir</span>
-      <span class="badge badge-warning mr-1" style="font-size:.7rem">T = Terlambat</span>
-      <span class="badge badge-info mr-1" style="font-size:.7rem">I = Izin</span>
-      <span class="badge badge-primary mr-1" style="font-size:.7rem">S = Sakit</span>
-      <span class="badge badge-secondary mr-1" style="font-size:.7rem">C = Cuti</span>
-      <span class="badge badge-danger" style="font-size:.7rem">A = Alpha</span>
+      <span class="badge badge-success mr-1" style="font-size:.7rem">{{ __('H = Hadir') }}</span>
+      <span class="badge badge-warning mr-1" style="font-size:.7rem">{{ __('T = Terlambat') }}</span>
+      <span class="badge badge-info mr-1" style="font-size:.7rem">{{ __('I = Izin') }}</span>
+      <span class="badge badge-primary mr-1" style="font-size:.7rem">{{ __('S = Sakit') }}</span>
+      <span class="badge badge-secondary mr-1" style="font-size:.7rem">{{ __('C = Cuti') }}</span>
+      <span class="badge badge-danger" style="font-size:.7rem">{{ __('A = Alpha') }}</span>
     </div>
   </div>
 
   @if($employees->isEmpty())
     <div class="card-body text-center text-muted py-5">
       <div style="font-size:3rem;opacity:.15">&#128100;</div>
-      <div class="mt-2">Belum ada karyawan aktif untuk perusahaan ini.</div>
+      <div class="mt-2">{{ __('Belum ada karyawan aktif untuk perusahaan ini.') }}</div>
     </div>
   @else
   <div class="p-0" style="overflow-x:auto">
@@ -236,7 +196,7 @@
       <thead class="thead-light">
         <tr>
           <th style="min-width:150px;padding:6px 10px;text-align:left;border-right:1px solid #dee2e6;position:sticky;left:0;z-index:1;background:#f8f9fa">
-            Karyawan
+            {{ __('Karyawan') }}
           </th>
           @for($d = 1; $d <= $daysInMonth; $d++)
             @php $dow = (int) date('N', mktime(0,0,0,$month,$d,$year)); @endphp

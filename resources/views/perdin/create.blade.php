@@ -1,11 +1,11 @@
 @extends('layouts.grain')
-@section('title', 'Buat Permohonan Perjalanan Dinas')
+@section('title', __('Buat Permohonan Perjalanan Dinas'))
 
 @section('content')
 @include('components.notification')
 <div class="mb-3">
   <a href="{{ route('perdin.index') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="gd-angle-left mr-1"></i> Kembali
+    <i class="gd-angle-left mr-1"></i> {{ __('Kembali') }}
   </a>
 </div>
 

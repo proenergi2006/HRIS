@@ -51,7 +51,7 @@ class ThrController extends Controller
 
         $period = ThrPeriod::create($data + ['status' => 'open']);
 
-        return redirect()->route('hr.thr.show', $period)->with('success', 'Periode THR berhasil dibuat.');
+        return redirect()->route('hr.thr.show', $period)->with('success', __('Periode THR berhasil dibuat.'));
     }
 
     public function show(ThrPeriod $period)
@@ -66,7 +66,7 @@ class ThrController extends Controller
     /** Hitung/generate THR semua karyawan aktif company ini — aman dijalankan ulang. */
     public function generate(ThrPeriod $period)
     {
-        abort_if($period->isClosed(), 422, 'Periode THR sudah ditutup.');
+        abort_if($period->isClosed(), 422, __('Periode THR sudah ditutup.'));
 
         $employees = Employee::where('company_id', $period->company_id)->where('is_active', true)->get();
 
@@ -105,7 +105,7 @@ class ThrController extends Controller
             }
         });
 
-        return back()->with('success', 'THR berhasil dihitung untuk ' . $employees->count() . ' karyawan.');
+        return back()->with('success', __('THR berhasil dihitung untuk :count karyawan.', ['count' => $employees->count()]));
     }
 
     public function close(ThrPeriod $period)
@@ -113,7 +113,7 @@ class ThrController extends Controller
         abort_if($period->isClosed(), 422);
         $period->update(['status' => 'closed', 'closed_by' => auth()->id(), 'closed_at' => now()]);
 
-        return back()->with('success', 'Periode THR berhasil ditutup.');
+        return back()->with('success', __('Periode THR berhasil ditutup.'));
     }
 
     public function pdf(ThrPeriod $period, ThrPayment $payment)

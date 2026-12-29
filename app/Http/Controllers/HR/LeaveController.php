@@ -29,7 +29,7 @@ class LeaveController extends Controller
         $isHr = $user->can('leave-admin.view');
         $employee = $user->employee;
 
-        abort_unless($isHr || $employee?->subordinates()->exists(), 403, 'Anda tidak punya tim untuk dilihat kalendernya.');
+        abort_unless($isHr || $employee?->subordinates()->exists(), 403, __('Anda tidak punya tim untuk dilihat kalendernya.'));
 
         $companyId = $request->filled('company_id') ? (int) $request->company_id : null;
         $companies = $isHr ? Company::where('is_active', true)->orderBy('name')->get() : collect();
@@ -143,7 +143,7 @@ class LeaveController extends Controller
         }
 
         return redirect()->route('hr.leave.show', $leave)
-            ->with('success', 'Pengajuan cuti dibuat. Menunggu persetujuan.');
+            ->with('success', __('Pengajuan cuti dibuat. Menunggu persetujuan.'));
     }
 
     /** Batalkan pengajuan yang masih menunggu persetujuan. */
@@ -156,7 +156,7 @@ class LeaveController extends Controller
         }
         $leave->forceFill(['status' => 'cancelled'])->save();
 
-        return back()->with('success', 'Pengajuan cuti dibatalkan.');
+        return back()->with('success', __('Pengajuan cuti dibatalkan.'));
     }
 
     public function show(LeaveRequest $leave)
@@ -207,7 +207,7 @@ class LeaveController extends Controller
             ['allocated' => $request->allocated]
         );
 
-        return back()->with('success', 'Saldo cuti berhasil diperbarui.');
+        return back()->with('success', __('Saldo cuti berhasil diperbarui.'));
     }
 
     public function attachment(LeaveRequest $leave)
@@ -222,7 +222,7 @@ class LeaveController extends Controller
     public function myIndex(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $year = (int) $request->get('year', now()->year);
         $requests = LeaveRequest::where('employee_id', $employee->id)
@@ -240,7 +240,7 @@ class LeaveController extends Controller
     public function myCreate(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $leaveTypes = LeaveType::where('is_active', true)
             ->where(fn ($q) => $q->whereNull('company_id')->orWhere('company_id', $employee->company_id))
@@ -254,7 +254,7 @@ class LeaveController extends Controller
     public function myStore(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $data = $request->validate([
             'leave_type_id' => 'required|exists:leave_types,id',
@@ -293,7 +293,7 @@ class LeaveController extends Controller
             $leave->forceFill(['status' => 'approved'])->save();
         }
 
-        return redirect()->route('leave.mine.show', $leave)->with('success', 'Pengajuan cuti/izin dikirim. Menunggu persetujuan.');
+        return redirect()->route('leave.mine.show', $leave)->with('success', __('Pengajuan cuti/izin dikirim. Menunggu persetujuan.'));
     }
 
     public function myShow(Request $request, LeaveRequest $leave)
@@ -320,7 +320,7 @@ class LeaveController extends Controller
         }
         $leave->forceFill(['status' => 'cancelled'])->save();
 
-        return back()->with('success', 'Pengajuan dibatalkan.');
+        return back()->with('success', __('Pengajuan dibatalkan.'));
     }
 
     public function myAttachment(Request $request, LeaveRequest $leave)
@@ -349,21 +349,21 @@ class LeaveController extends Controller
     {
         LeavePolicy::create($this->validatedPolicy($request));
 
-        return back()->with('success', 'Kebijakan cuti ditambahkan.');
+        return back()->with('success', __('Kebijakan cuti ditambahkan.'));
     }
 
     public function updatePolicy(Request $request, LeavePolicy $policy)
     {
         $policy->update($this->validatedPolicy($request));
 
-        return back()->with('success', 'Kebijakan cuti diperbarui.');
+        return back()->with('success', __('Kebijakan cuti diperbarui.'));
     }
 
     public function destroyPolicy(LeavePolicy $policy)
     {
         $policy->delete();
 
-        return back()->with('success', 'Kebijakan cuti dihapus.');
+        return back()->with('success', __('Kebijakan cuti dihapus.'));
     }
 
     /** Alokasi ulang saldo cuti semua karyawan aktif untuk 1 tahun sesuai kebijakan. */
@@ -380,7 +380,7 @@ class LeaveController extends Controller
             }
         }
 
-        return back()->with('success', 'Saldo cuti tahun ' . $data['year'] . ' berhasil di-generate untuk semua karyawan aktif.');
+        return back()->with('success', __('Saldo cuti tahun :year berhasil di-generate untuk semua karyawan aktif.', ['year' => $data['year']]));
     }
 
     private function validatedPolicy(Request $request): array

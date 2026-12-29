@@ -52,7 +52,7 @@ class BonusController extends Controller
 
         $period = BonusPeriod::create($data);
 
-        return redirect()->route('hr.bonus.show', $period)->with('status', 'Periode bonus/insentif dibuat.');
+        return redirect()->route('hr.bonus.show', $period)->with('status', __('Periode bonus/insentif dibuat.'));
     }
 
     public function show(BonusPeriod $period)
@@ -68,7 +68,7 @@ class BonusController extends Controller
     /** Buat baris kosong untuk semua karyawan aktif — aman dijalankan ulang. */
     public function generate(BonusPeriod $period)
     {
-        abort_if($period->isClosed(), 422, 'Periode sudah ditutup.');
+        abort_if($period->isClosed(), 422, __('Periode sudah ditutup.'));
 
         $employees = Employee::where('company_id', $period->company_id)->where('is_active', true)->get();
         foreach ($employees as $employee) {
@@ -78,12 +78,12 @@ class BonusController extends Controller
             );
         }
 
-        return back()->with('status', 'Daftar karyawan disiapkan (' . $employees->count() . ').');
+        return back()->with('status', __('Daftar karyawan disiapkan (:count).', ['count' => $employees->count()]));
     }
 
     public function updateAmounts(Request $request, BonusPeriod $period)
     {
-        abort_if($period->isClosed(), 422, 'Periode sudah ditutup.');
+        abort_if($period->isClosed(), 422, __('Periode sudah ditutup.'));
 
         $request->validate([
             'amounts'   => 'nullable|array',
@@ -115,7 +115,7 @@ class BonusController extends Controller
             }
         });
 
-        return back()->with('status', 'Nominal bonus diperbarui.');
+        return back()->with('status', __('Nominal bonus diperbarui.'));
     }
 
     public function close(BonusPeriod $period)
@@ -123,7 +123,7 @@ class BonusController extends Controller
         abort_if($period->isClosed(), 422);
         $period->update(['status' => 'closed', 'closed_by' => auth()->id(), 'closed_at' => now()]);
 
-        return back()->with('status', 'Periode bonus/insentif ditutup.');
+        return back()->with('status', __('Periode bonus/insentif ditutup.'));
     }
 
     public function pdf(BonusPeriod $period, BonusPayment $payment)

@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-                @section('title', 'Users')
+                @section('title', __('Users'))
                 
                 @section('content')
                 @include('components.notification')
@@ -8,15 +8,15 @@
                 <div class="card-body">
                 <nav class="d-none d-md-block" aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Users</li>
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                <li class="breadcrumb-item active">{{ __('Users') }}</li>
                 </ol>
                 </nav>
                 
                 <div class="mb-4 d-flex justify-content-between align-items-center">
-                <div class="h3 mb-0">Manajemen User</div>
+                <div class="h3 mb-0">{{ __('Manajemen User') }}</div>
                 <a href="{{ route('user.create') }}" class="btn btn-primary">
-                <i class="gd-plus mr-1"></i> Tambah User
+                <i class="gd-plus mr-1"></i> {{ __('Tambah User') }}
                 </a>
                 </div>
                 
@@ -24,11 +24,11 @@
                 <table id="dt-users" class="table mb-0">
                 <thead class="thead-light">
                 <tr>
-                <th class="py-2">Nama</th>
-                <th class="py-2">Email</th>
-                <th class="py-2">Role</th>
-                <th class="py-2">Departemen</th>
-                <th class="py-2">Aksi</th>
+                <th class="py-2">{{ __('Nama') }}</th>
+                <th class="py-2">{{ __('Email') }}</th>
+                <th class="py-2">{{ __('Role') }}</th>
+                <th class="py-2">{{ __('Departemen') }}</th>
+                <th class="py-2">{{ __('Aksi') }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -75,12 +75,12 @@
                 </td>
                 <td class="align-middle py-2">
                 <a href="{{ route('user.edit', $u) }}" class="btn btn-sm btn-outline-secondary mr-1">
-                <i class="gd-pencil"></i> Edit
+                <i class="gd-pencil"></i> {{ __('Edit') }}
                 </a>
                 @if($u->id !== auth()->id())
                 <button class="btn btn-sm btn-outline-danger"
                 data-confirm="Hapus user &ldquo;{{ $u->name }}&rdquo;? User ini tidak akan bisa login lagi."
-                data-confirm-title="Hapus User"
+                data-confirm-title="{{ __('Hapus User') }}"
                 data-form="del-{{ $u->id }}">
                 <i class="gd-trash"></i>
                 </button>

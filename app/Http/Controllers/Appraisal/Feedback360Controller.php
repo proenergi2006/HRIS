@@ -44,7 +44,7 @@ class Feedback360Controller extends Controller
 
         $cycle = Feedback360Cycle::create($data);
 
-        return redirect()->route('appraisal.feedback360.show', $cycle)->with('success', 'Cycle 360° dibuat. Tambahkan subjek & rater.');
+        return redirect()->route('appraisal.feedback360.show', $cycle)->with('success', __('Cycle 360° dibuat. Tambahkan subjek & rater.'));
     }
 
     public function show(Feedback360Cycle $cycle)
@@ -81,7 +81,7 @@ class Feedback360Controller extends Controller
             ], ['relation_type' => $data['relation_types'][$i] ?? 'peer']);
         }
 
-        return back()->with('success', 'Subjek & rater ditambahkan.');
+        return back()->with('success', __('Subjek & rater ditambahkan.'));
     }
 
     public function removeReview(Feedback360Cycle $cycle, Feedback360Review $review)
@@ -89,21 +89,21 @@ class Feedback360Controller extends Controller
         abort_if($review->cycle_id !== $cycle->id, 404);
         $review->delete();
 
-        return back()->with('success', 'Rater dihapus.');
+        return back()->with('success', __('Rater dihapus.'));
     }
 
     public function openCycle(Feedback360Cycle $cycle)
     {
         $cycle->update(['status' => 'open']);
 
-        return back()->with('success', 'Cycle dibuka — rater sudah bisa mengisi penilaian.');
+        return back()->with('success', __('Cycle dibuka — rater sudah bisa mengisi penilaian.'));
     }
 
     public function closeCycle(Feedback360Cycle $cycle)
     {
         $cycle->update(['status' => 'closed']);
 
-        return back()->with('success', 'Cycle ditutup.');
+        return back()->with('success', __('Cycle ditutup.'));
     }
 
     /** Hasil rangkuman 360° untuk 1 subjek dalam cycle (dilihat HR / subjek sendiri setelah closed). */
@@ -128,7 +128,7 @@ class Feedback360Controller extends Controller
     public function mine(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 404, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 404, __('Akun Anda belum terhubung ke data karyawan.'));
 
         $reviews = Feedback360Review::where('rater_employee_id', $employee->id)
             ->whereHas('cycle', fn ($q) => $q->where('status', 'open'))
@@ -141,7 +141,7 @@ class Feedback360Controller extends Controller
     {
         $employee = request()->user()->employee;
         abort_unless($employee && $review->rater_employee_id === $employee->id, 403);
-        abort_unless($review->cycle->status === 'open', 422, 'Cycle ini belum/tidak lagi dibuka.');
+        abort_unless($review->cycle->status === 'open', 422, __('Cycle ini belum/tidak lagi dibuka.'));
 
         $review->load('answers');
 
@@ -170,6 +170,6 @@ class Feedback360Controller extends Controller
 
         $review->update(['status' => 'submitted', 'submitted_at' => now()]);
 
-        return redirect()->route('feedback360.mine')->with('success', 'Penilaian 360° untuk ' . $review->subject->name . ' terkirim. Terima kasih.');
+        return redirect()->route('feedback360.mine')->with('success', __('Penilaian 360° untuk :name terkirim. Terima kasih.', ['name' => $review->subject->name]));
     }
 }

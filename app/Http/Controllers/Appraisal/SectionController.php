@@ -35,7 +35,7 @@ class SectionController extends Controller
         $section = Section::create($data);
         $this->logOrgChange('section', $section, 'created', [], $request->date('effective_date'));
 
-        return back()->with('status', 'Section berhasil ditambahkan.');
+        return back()->with('status', __('Section berhasil ditambahkan.'));
     }
 
     public function update(Request $request, Section $section)
@@ -51,7 +51,7 @@ class SectionController extends Controller
             $this->logOrgChange('section', $section, $action, $diff, $request->date('effective_date'));
         }
 
-        return back()->with('status', 'Section berhasil diperbarui.');
+        return back()->with('status', __('Section berhasil diperbarui.'));
     }
 
     /**
@@ -78,13 +78,13 @@ class SectionController extends Controller
     public function destroy(Section $section)
     {
         if ($section->positions()->exists() || $section->employees()->exists()) {
-            return back()->with('error', 'Section tidak bisa dihapus karena masih dipakai jabatan/karyawan.');
+            return back()->with('error', __('Section tidak bisa dihapus karena masih dipakai jabatan/karyawan.'));
         }
 
         $this->logOrgChange('section', $section, 'deleted');
         $section->delete();
 
-        return back()->with('status', 'Section berhasil dihapus.');
+        return back()->with('status', __('Section berhasil dihapus.'));
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

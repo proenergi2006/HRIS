@@ -4,7 +4,7 @@
 @section('content')
 <div class="mb-3">
   <a href="{{ route('ga.admin.rooms.index') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="gd-angle-left mr-1"></i> Kembali
+    <i class="gd-angle-left mr-1"></i> {{ __('Kembali') }}
   </a>
 </div>
 
@@ -19,10 +19,10 @@
     </div>
     <p class="text-muted small mb-3" style="word-break:break-all">{{ $url }}</p>
     <a href="{{ $url }}" target="_blank" class="btn btn-sm btn-outline-primary mr-2">
-      Buka Halaman
+      {{ __('Buka Halaman') }}
     </a>
     <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
-      <i class="gd-printer mr-1"></i> Print
+      <i class="gd-printer mr-1"></i> {{ __('Print') }}
     </button>
   </div>
 </div>

@@ -1,17 +1,17 @@
 @extends('layouts.grain')
-@section('title', 'Grid 9-Kotak — Performa × Potensi')
+@section('title', __('Grid 9-Kotak — Performa × Potensi'))
 
 @section('content')
 @include('components.notification')
 
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.5rem">
-  <div class="h3 mb-0">Grid 9-Kotak — Performa &times; Potensi</div>
-  <a href="{{ route('succession.positions') }}" class="btn btn-sm btn-outline-secondary">&larr; Succession Planning</a>
+  <div class="h3 mb-0">{!! __('Grid 9-Kotak — Performa &times; Potensi') !!}</div>
+  <a href="{{ route('succession.positions') }}" class="btn btn-sm btn-outline-secondary">{!! __('&larr; Succession Planning') !!}</a>
 </div>
 
 <form method="GET" class="form-inline mb-3">
   <select name="company_id" class="form-control form-control-sm" onchange="this.form.submit()">
-    <option value="">— Konsolidasi Grup —</option>
+    <option value="">{{ __('— Konsolidasi Grup —') }}</option>
     @foreach($companies as $c)
       <option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>
     @endforeach
@@ -19,9 +19,7 @@
 </form>
 
 <div class="alert alert-info small mb-4">
-  Sumbu <strong>Performa</strong> dari skor Penilaian Kinerja terakhir yang sudah Final (&lt;60
-  Rendah, 60&ndash;80 Sedang, &gt;80 Tinggi). Sumbu <strong>Potensi</strong> dinilai manual HR
-  di tabel bawah. Karyawan tanpa salah satu data tampil di daftar "Belum Lengkap" di bawah grid.
+  {{ __('Sumbu') }} <strong>{{ __('Performa') }}</strong> {!! __('dari skor Penilaian Kinerja terakhir yang sudah Final (&lt;60 Rendah, 60&ndash;80 Sedang, &gt;80 Tinggi). Sumbu') !!} <strong>{{ __('Potensi') }}</strong> {{ __('dinilai manual HR di tabel bawah. Karyawan tanpa salah satu data tampil di daftar "Belum Lengkap" di bawah grid.') }}
 </div>
 
 @php
@@ -64,11 +62,11 @@
 @endif
 
 <div class="card">
-  <div class="card-header font-weight-bold">Nilai Potensi per Karyawan</div>
+  <div class="card-header font-weight-bold">{{ __('Nilai Potensi per Karyawan') }}</div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-sm mb-0">
-        <thead class="thead-light"><tr><th>Nama</th><th>Jabatan</th><th class="text-center">Skor Kinerja Terakhir</th><th style="width:160px">Potensi</th><th>Catatan</th><th style="width:70px"></th></tr></thead>
+        <thead class="thead-light"><tr><th>{{ __('Nama') }}</th><th>{{ __('Jabatan') }}</th><th class="text-center">{{ __('Skor Kinerja Terakhir') }}</th><th style="width:160px">{{ __('Potensi') }}</th><th>{{ __('Catatan') }}</th><th style="width:70px"></th></tr></thead>
         <tbody>
         @foreach($rows->sortBy(fn($r)=>$r['employee']->name) as $r)
           @php $f = 'pot-form-' . $r['employee']->id; @endphp
@@ -78,16 +76,16 @@
             <td class="text-center">{{ $r['score'] !== null ? number_format($r['score'],1) : '— belum ada penilaian final' }}</td>
             <td>
               <select name="potential_rating" form="{{ $f }}" class="form-control form-control-sm" required>
-                <option value="" disabled @selected(!$r['potential'])>— pilih —</option>
-                <option value="low" @selected($r['potential']==='low')>Rendah</option>
-                <option value="medium" @selected($r['potential']==='medium')>Sedang</option>
-                <option value="high" @selected($r['potential']==='high')>Tinggi</option>
+                <option value="" disabled @selected(!$r['potential'])>{{ __('— pilih —') }}</option>
+                <option value="low" @selected($r['potential']==='low')>{{ __('Rendah') }}</option>
+                <option value="medium" @selected($r['potential']==='medium')>{{ __('Sedang') }}</option>
+                <option value="high" @selected($r['potential']==='high')>{{ __('Tinggi') }}</option>
               </select>
             </td>
             <td><input type="text" name="potential_notes" form="{{ $f }}" value="{{ $r['employee']->potential_notes }}" class="form-control form-control-sm"></td>
             <td class="text-right text-nowrap">
-              <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-primary">Simpan</button>
-              <a href="{{ route('succession.potential.history', $r['employee']) }}" class="btn btn-xs btn-outline-secondary" title="Riwayat"><i class="gd-time"></i></a>
+              <button type="submit" form="{{ $f }}" class="btn btn-xs btn-outline-primary">{{ __('Simpan') }}</button>
+              <a href="{{ route('succession.potential.history', $r['employee']) }}" class="btn btn-xs btn-outline-secondary" title="{{ __('Riwayat') }}"><i class="gd-time"></i></a>
             </td>
           </tr>
         @endforeach

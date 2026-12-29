@@ -1,13 +1,13 @@
 @extends('layouts.grain')
-@section('title', 'Medical Reimbursement')
+@section('title', __('Medical Reimbursement'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center">
-  <div class="h3 mb-0">Medical Reimbursement</div>
+  <div class="h3 mb-0">{{ __('Medical Reimbursement') }}</div>
   <a href="{{ route('reimbursement.create') }}" class="btn btn-primary">
-    <i class="gd-plus mr-1"></i> Buat Pengajuan
+    <i class="gd-plus mr-1"></i> {{ __('Buat Pengajuan') }}
   </a>
 </div>
 
@@ -16,19 +16,19 @@
 <div class="row mb-4">
   <div class="col-sm-4">
     <div class="card text-center py-3">
-      <div class="text-muted small">Saldo Awal {{ $balance->period_year }}</div>
+      <div class="text-muted small">{{ __('Saldo Awal :period_year', ['period_year' => $balance->period_year]) }}</div>
       <div class="h4 font-weight-bold text-primary mt-1">Rp {{ number_format($balance->initial_balance, 0, ',', '.') }}</div>
     </div>
   </div>
   <div class="col-sm-4">
     <div class="card text-center py-3">
-      <div class="text-muted small">Terpakai</div>
+      <div class="text-muted small">{{ __('Terpakai') }}</div>
       <div class="h4 font-weight-bold text-danger mt-1">Rp {{ number_format($balance->used_balance, 0, ',', '.') }}</div>
     </div>
   </div>
   <div class="col-sm-4">
     <div class="card text-center py-3">
-      <div class="text-muted small">Sisa Saldo</div>
+      <div class="text-muted small">{{ __('Sisa Saldo') }}</div>
       <div class="h4 font-weight-bold text-success mt-1">Rp {{ number_format($balance->remaining_balance, 0, ',', '.') }}</div>
     </div>
   </div>
@@ -46,11 +46,11 @@
     <table class="table table-hover mb-0" style="width:100%">
       <thead class="thead-light">
         <tr>
-          <th>No. Pengajuan</th>
-          <th>Tanggal</th>
-          <th>Untuk</th>
-          <th class="text-right">Total Klaim</th>
-          <th class="text-center">Status</th>
+          <th>{{ __('No. Pengajuan') }}</th>
+          <th>{{ __('Tanggal') }}</th>
+          <th>{{ __('Untuk') }}</th>
+          <th class="text-right">{{ __('Total Klaim') }}</th>
+          <th class="text-center">{{ __('Status') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -78,7 +78,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada pengajuan.</td></tr>
+        <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Belum ada pengajuan.') }}</td></tr>
       @endforelse
       </tbody>
     </table>

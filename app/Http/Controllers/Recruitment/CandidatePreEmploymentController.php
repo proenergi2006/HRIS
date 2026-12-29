@@ -17,7 +17,7 @@ class CandidatePreEmploymentController extends Controller
     /** Simpan data pre-employment terstruktur (KTP/NPWP/rekening/BPJS/personal). */
     public function update(Request $request, Candidate $candidate)
     {
-        abort_if($candidate->isConverted(), 422, 'Kandidat sudah jadi karyawan.');
+        abort_if($candidate->isConverted(), 422, __('Kandidat sudah jadi karyawan.'));
 
         $data = $request->validate([
             'gender'                     => 'nullable|in:L,P',
@@ -54,7 +54,7 @@ class CandidatePreEmploymentController extends Controller
 
         $candidate->preEmployment()->updateOrCreate([], $data);
 
-        return back()->with('success', 'Data pre-employment disimpan.');
+        return back()->with('success', __('Data pre-employment disimpan.'));
     }
 
     public function toggleTask(Request $request, Candidate $candidate, CandidatePreEmploymentTask $task)
@@ -70,7 +70,7 @@ class CandidatePreEmploymentController extends Controller
             'notes'           => $request->string('notes')->toString() ?: $task->notes,
         ]);
 
-        return back()->with('success', $done ? 'Item ditandai selesai.' : 'Item dibatalkan.');
+        return back()->with('success', $done ? __('Item ditandai selesai.') : __('Item dibatalkan.'));
     }
 
     /** Buat task checklist pre-employment dari template aktif (global + company requisition). */

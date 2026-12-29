@@ -4,7 +4,7 @@
 @section('content')
 @include('components.notification')
 
-<div class="mb-3"><a href="{{ route('announcements.index') }}" class="text-muted small"><i class="gd-angle-left"></i> Kembali</a></div>
+<div class="mb-3"><a href="{{ route('announcements.index') }}" class="text-muted small"><i class="gd-angle-left"></i> {{ __('Kembali') }}</a></div>
 
 <div class="card">
   <div class="card-body">
@@ -12,7 +12,7 @@
     <h3 class="mt-2">{{ $announcement->title }}</h3>
     <div class="text-muted small mb-3">
       {{ $announcement->company?->short_name ?? 'Semua Perusahaan' }} — {{ $announcement->published_at?->translatedFormat('d F Y H:i') }}
-      @if($announcement->createdBy) — oleh {{ $announcement->createdBy->name }}@endif
+      @if($announcement->createdBy) {{ __('— oleh :name', ['name' => $announcement->createdBy->name]) }}@endif
     </div>
     <div style="white-space:pre-wrap">{{ $announcement->body }}</div>
 

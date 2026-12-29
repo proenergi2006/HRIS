@@ -393,7 +393,7 @@ class ApprovalEngine
     protected function assertActionable(ApprovalRequestStep $step, User $actor): void
     {
         if (! $this->canActOn($step, $actor)) {
-            abort(403, 'Anda tidak berhak menindak langkah persetujuan ini.');
+            abort(403, __('Anda tidak berhak menindak langkah persetujuan ini.'));
         }
     }
 

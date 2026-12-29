@@ -39,14 +39,14 @@ class CompensationController extends Controller
             'notes'      => 'nullable|string',
         ]);
         abort_unless($data['market_min'] <= $data['market_mid'] && $data['market_mid'] <= $data['market_max'], 422,
-            'Urutan harus Min ≤ Tengah ≤ Maks.');
+            __('Urutan harus Min ≤ Tengah ≤ Maks.'));
 
         SalaryBenchmark::updateOrCreate(
             ['level_id' => $level->id],
             $data + ['updated_by_user_id' => auth()->id()]
         );
 
-        return back()->with('success', 'Benchmark gaji ' . $level->name . ' disimpan.');
+        return back()->with('success', __('Benchmark gaji :name disimpan.', ['name' => $level->name]));
     }
 
     public function comparison(Request $request)
@@ -138,7 +138,7 @@ class CompensationController extends Controller
             'notes'     => 'nullable|string',
         ]);
         abort_unless($data['grade_min'] <= $data['grade_mid'] && $data['grade_mid'] <= $data['grade_max'], 422,
-            'Urutan harus Min ≤ Tengah ≤ Maks.');
+            __('Urutan harus Min ≤ Tengah ≤ Maks.'));
 
         SalaryGrade::updateOrCreate(
             ['company_id' => $companyId, 'level_id' => $level->id],
@@ -154,7 +154,7 @@ class CompensationController extends Controller
             'changed_by_user_id' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Struktur gaji ' . $level->name . ' disimpan.');
+        return back()->with('success', __('Struktur gaji :name disimpan.', ['name' => $level->name]));
     }
 
     public function gradeHistory(Request $request, Level $level)
@@ -229,7 +229,7 @@ class CompensationController extends Controller
     public function myRewardsStatement(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
         $year = (int) $request->get('year', now()->year);
         $data = $this->buildRewardsData($employee, $year);
 
@@ -239,7 +239,7 @@ class CompensationController extends Controller
     public function myRewardsStatementPdf(Request $request)
     {
         $employee = $request->user()->employee;
-        abort_unless($employee, 403, 'Akun Anda belum terhubung ke data karyawan.');
+        abort_unless($employee, 403, __('Akun Anda belum terhubung ke data karyawan.'));
         $year = (int) $request->get('year', now()->year);
         $data = $this->buildRewardsData($employee, $year);
 

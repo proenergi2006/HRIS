@@ -32,7 +32,7 @@ class CandidateDocumentController extends Controller
             'notes'         => $data['notes'] ?? null,
         ]);
 
-        return back()->with('success', 'Dokumen berhasil diunggah.');
+        return back()->with('success', __('Dokumen berhasil diunggah.'));
     }
 
     public function download(Candidate $candidate, CandidateDocument $document)
@@ -50,6 +50,6 @@ class CandidateDocumentController extends Controller
         Storage::disk('local')->delete($document->file_path);
         $document->delete();
 
-        return back()->with('success', 'Dokumen dihapus.');
+        return back()->with('success', __('Dokumen dihapus.'));
     }
 }

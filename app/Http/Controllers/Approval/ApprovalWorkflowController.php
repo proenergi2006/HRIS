@@ -103,7 +103,7 @@ class ApprovalWorkflowController extends Controller
         );
 
         return redirect()->route('approval.workflows.edit', [$company, $type])
-            ->with('success', 'Alur persetujuan disimpan.');
+            ->with('success', __('Alur persetujuan disimpan.'));
     }
 
     public function copy(Request $request)
@@ -138,7 +138,7 @@ class ApprovalWorkflowController extends Controller
             }
         });
 
-        return back()->with('success', 'Workflow berhasil disalin ke perusahaan tujuan.');
+        return back()->with('success', __('Workflow berhasil disalin ke perusahaan tujuan.'));
     }
 
     public function log(Request $request)

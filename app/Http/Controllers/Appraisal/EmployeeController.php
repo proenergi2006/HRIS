@@ -65,7 +65,7 @@ class EmployeeController extends Controller implements HasMiddleware
         $data = $this->withGuaranteeFiles($request, $data);
 
         Employee::create($data);
-        return redirect()->route('appraisal.employees.index')->with('status', 'Karyawan berhasil ditambahkan.');
+        return redirect()->route('appraisal.employees.index')->with('status', __('Karyawan berhasil ditambahkan.'));
     }
 
     /** Daftar supir aktif SYOP per transportir (untuk dropdown berantai di form karyawan). */
@@ -111,13 +111,13 @@ class EmployeeController extends Controller implements HasMiddleware
             EmployeeHistoryLogger::snapshot(Employee::find($employee->id)),
             $request->input('history_effective_date')
         );
-        return redirect()->route('appraisal.employees.index')->with('status', 'Data karyawan berhasil diperbarui.');
+        return redirect()->route('appraisal.employees.index')->with('status', __('Data karyawan berhasil diperbarui.'));
     }
 
     public function destroy(Employee $employee)
     {
         if ($employee->appraisals()->count() > 0) {
-            return back()->with('error', 'Karyawan tidak bisa dihapus karena memiliki data penilaian.');
+            return back()->with('error', __('Karyawan tidak bisa dihapus karena memiliki data penilaian.'));
         }
 
         if ($employee->photo) {
@@ -125,7 +125,7 @@ class EmployeeController extends Controller implements HasMiddleware
         }
 
         $employee->delete();
-        return redirect()->route('appraisal.employees.index')->with('status', 'Karyawan berhasil dihapus.');
+        return redirect()->route('appraisal.employees.index')->with('status', __('Karyawan berhasil dihapus.'));
     }
 
     /** Halaman ringkasan profil (label + nilai), dasar untuk PDF. */
@@ -150,7 +150,7 @@ class EmployeeController extends Controller implements HasMiddleware
         \App\Models\EmployeeHistory::create($data + ['employee_id' => $employee->id, 'changed_by_user_id' => auth()->id()]);
 
         return redirect()->to(route('appraisal.employees.show', $employee) . '#riwayat')
-            ->with('status', 'Riwayat berhasil ditambahkan.');
+            ->with('status', __('Riwayat berhasil ditambahkan.'));
     }
 
     public function destroyHistory(Employee $employee, \App\Models\EmployeeHistory $history)
@@ -159,7 +159,7 @@ class EmployeeController extends Controller implements HasMiddleware
         $history->delete();
 
         return redirect()->to(route('appraisal.employees.show', $employee) . '#riwayat')
-            ->with('status', 'Riwayat dihapus.');
+            ->with('status', __('Riwayat dihapus.'));
     }
 
     public function pdf(Employee $employee)

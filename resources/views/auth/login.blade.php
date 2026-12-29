@@ -1,19 +1,11 @@
 @extends('layouts.grain-auth')
-@section('title', 'Masuk')
+@section('title', __('Masuk'))
 
 @section('content')
-@php
-    $groupCompanies = \App\Models\Company::where('is_active', true)->orderBy('id')->get();
-    $chipColors = ['#e8a020', '#4ea8de', '#5cc9a7'];
-@endphp
 <style>
-    :root {
-        --pe-dark:   #0d2137;
-        --pe-blue:   #1a4a8a;
-        --pe-accent: #e8a020;
-    }
+    :root { --pe-dark: #0F2A4A; }
     html, body { height: 100%; }
-    body { margin: 0; }
+    body { margin: 0; background: var(--pe-dark); }
 
     .login-page {
         min-height: 100vh;
@@ -27,237 +19,82 @@
         overflow: hidden;
         background: var(--pe-dark);
     }
-    /* Latar: foto yang sama di-blur memenuhi layar, jadi tidak ada sisi kosong
-       walau foto utuh (tidak di-crop) ditampilkan di .login-visual. */
+    /* Latar: foto yang sama di-blur memenuhi layar (tanpa sisi kosong di layar sempit). */
     .login-page::before {
         content: '';
         position: absolute;
         inset: -40px;
         background: url('{{ asset('img/login-bg.jpg') }}') center / cover no-repeat;
-        filter: blur(28px) brightness(.5) saturate(1.1);
+        filter: blur(28px) brightness(.5) saturate(1.05);
         pointer-events: none;
     }
-
-    /* ── Foto perusahaan: tampil utuh, rasio asli dijaga ── */
     .login-visual {
-        position: relative;
-        z-index: 1;
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        animation: fadeUp .55s ease-out both;
+        position: relative; z-index: 1; flex: 1 1 auto; min-width: 0;
+        display: flex; align-items: center; justify-content: center;
     }
     .login-visual img {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: calc(100vh - 64px);
-        border-radius: 18px;
-        box-shadow: 0 30px 70px rgba(4,12,26,0.5);
+        display: block; width: auto; height: auto;
+        max-width: 100%; max-height: calc(100vh - 64px);
+        border-radius: 12px;
+        box-shadow: 0 24px 60px rgba(4, 12, 26, .45);
     }
-    /* Desktop: foto penuh layar. Fokus ke kiri supaya panel teks perusahaan
-       tidak terpotong di layar yang bukan 16:9; sisi kanan (di belakang kartu)
-       yang dikorbankan. */
+    /* Desktop: foto penuh layar, kartu di kanan. Peredam gelap rata (bukan gradient) supaya kartu terbaca. */
     @media (min-width: 992px) {
         .login-page { flex-direction: row; justify-content: flex-end; padding: 32px 7vw; }
         .login-page::before { inset: 0; filter: none; background-position: left center; }
-        .login-page::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent 50%, rgba(8,14,26,.5) 100%);
-            pointer-events: none;
-        }
+        .login-page::after { content: ''; position: absolute; inset: 0; background: rgba(8, 14, 26, .28); pointer-events: none; }
         .login-visual { display: none; }
         .login-card { flex: none; }
     }
-    /* Layar HP: foto kecil jadi teksnya tak terbaca — cukup latar blur + kartu. */
-    @media (max-width: 575.98px) {
-        .login-visual { display: none; }
-    }
+    @media (max-width: 575.98px) { .login-visual { display: none; } }
 
-    /* ── Hero / brand ── */
-    .hero-brand {
-        position: relative;
-        z-index: 1;
-        text-align: center;
-        color: #fff;
-        animation: fadeUp .55s ease-out both;
-    }
-    .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: .7rem;
-        font-weight: 700;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: var(--pe-accent);
-        background: rgba(232,160,32,0.12);
-        border: 1px solid rgba(232,160,32,0.35);
-        padding: 5px 14px;
-        border-radius: 20px;
-        margin-bottom: 16px;
-    }
-    .hero-title {
-        font-size: clamp(2.5rem, 6vw, 3.4rem);
-        font-weight: 900;
-        letter-spacing: 4px;
-        margin: 0 0 8px;
-        background: linear-gradient(90deg, #fff, #ffe3ad);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-    .hero-tagline {
-        font-size: .95rem;
-        color: rgba(255,255,255,0.75);
-        max-width: 380px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-
-    /* ── Card ── */
+    /* ── Kartu masuk ── */
     .login-card {
-        position: relative;
-        z-index: 1;
+        position: relative; z-index: 1;
         width: min(400px, 92vw);
         background: #fff;
-        border-radius: 18px;
-        box-shadow: 0 25px 60px rgba(4,12,26,0.38), 0 2px 8px rgba(4,12,26,0.12);
-        padding: 38px 34px 30px;
-        animation: fadeUp .6s .1s ease-out both;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(4, 12, 26, .30);
+        padding: 40px 34px 32px;
+        animation: pp-in .5s cubic-bezier(.22, .61, .36, 1) both;
     }
-    .card-logo {
-        display: block;
-        height: 56px;
-        margin: 0 auto 20px;
-        object-fit: contain;
-    }
+    .card-logo { display: block; height: 52px; margin: 0 auto 22px; object-fit: contain; }
     .login-card h2 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--pe-dark);
-        margin-bottom: 4px;
-        text-align: center;
+        font-family: "Source Serif 4", Georgia, serif !important;
+        font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em;
+        color: var(--pe-dark); margin-bottom: 6px; text-align: center;
     }
-    .login-card .subtitle {
-        font-size: .82rem;
-        color: #6b7280;
-        margin-bottom: 26px;
-        text-align: center;
-    }
-    .login-card .form-label {
-        font-size: .8rem;
-        font-weight: 600;
-        color: #374151;
-        margin-bottom: 5px;
-        display: block;
-    }
+    .login-card .subtitle { font-size: .84rem; color: #5B6577; margin-bottom: 26px; text-align: center; }
+    .login-card .form-label { font-size: .8rem; font-weight: 500; color: #1B2433; margin-bottom: 5px; display: block; }
     .input-icon-wrap { position: relative; }
-    .input-icon-wrap svg {
-        position: absolute;
-        left: 13px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #9ca3af;
-        pointer-events: none;
-    }
+    .input-icon-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8A94A6; pointer-events: none; }
     .login-card .form-control {
-        border: 1.5px solid #d1d5db;
-        border-radius: 8px;
-        padding: 10px 14px 10px 38px;
-        font-size: .92rem;
-        width: 100%;
-        transition: border-color .2s, box-shadow .2s;
+        border: 1px solid #CBD3E0; border-radius: 6px;
+        padding: 10px 14px 10px 38px; font-size: .92rem; width: 100%;
+        transition: border-color .15s, box-shadow .15s;
     }
-    .login-card .form-control:focus {
-        border-color: var(--pe-blue);
-        box-shadow: 0 0 0 3px rgba(26,74,138,0.12);
-        outline: none;
-    }
+    .login-card .form-control:focus { border-color: #1E4FA3; box-shadow: 0 0 0 3px rgba(30, 79, 163, .15); outline: none; }
     .btn-signin {
-        background: linear-gradient(135deg, var(--pe-blue), #235faa);
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 12px;
-        width: 100%;
-        font-size: .95rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: transform .15s, box-shadow .15s, background .2s;
-        margin-top: 10px;
-        box-shadow: 0 8px 20px rgba(26,74,138,0.28);
+        background: var(--pe-dark); color: #fff; border: 0; border-radius: 6px;
+        padding: 12px; width: 100%; font-size: .95rem; font-weight: 600; cursor: pointer;
+        margin-top: 10px; transition: background-color .15s, transform .1s;
     }
-    .btn-signin:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(26,74,138,0.36); }
-    .btn-signin:active { transform: translateY(0); }
+    .btn-signin:hover { background: #183A63; }
+    .btn-signin:active { transform: translateY(1px); }
+    .login-card a { color: #5B6577; }
+    .login-card a:hover { color: var(--pe-dark); }
 
-    /* ── Group companies ── */
-    .company-group {
-        position: relative;
-        z-index: 1;
-        text-align: center;
-        animation: fadeUp .65s .18s ease-out both;
-    }
-    .company-group-label {
-        font-size: .72rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: rgba(255,255,255,0.55);
-        margin-bottom: 10px;
-    }
-    .company-chips {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-    }
-    .chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: .8rem;
-        font-weight: 600;
-        color: #fff;
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.16);
-        backdrop-filter: blur(6px);
-        padding: 7px 15px;
-        border-radius: 20px;
-        transition: background .2s, transform .2s;
-    }
-    .chip:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
-    .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-
-    .login-footer {
-        position: relative;
-        z-index: 1;
-        text-align: center;
-        font-size: .75rem;
-        color: rgba(255,255,255,0.4);
-    }
-
-    @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(14px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .hero-brand, .login-visual, .login-card, .company-group { animation: none; }
-    }
+    @keyframes pp-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .login-card { animation: none; } }
 </style>
 
 <div class="login-page">
     <div class="login-visual">
-        <img src="{{ asset('img/login-bg.jpg') }}" alt="PT Pro Trans Internasional dan anak perusahaan">
+        <img src="{{ asset('img/login-bg.jpg') }}" alt="{{ __('PT Pro Trans Internasional dan anak perusahaan') }}">
     </div>
 
     <div class="login-card">
-        <img src="{{ asset('img/logo-pe.png') }}" class="card-logo" alt="ProPeople">
+        <img src="{{ asset('img/logo-pe.png') }}" class="card-logo" alt="{{ __('ProPeople') }}">
         <h2>{{ __('common.login_welcome') }}</h2>
         <p class="subtitle">{{ __('common.login_subtitle') }}</p>
 
@@ -275,7 +112,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}">
+        <form method="POST" action="{{ route('login') }}" onsubmit="try{sessionStorage.setItem('pp-intro','1')}catch(e){}">
             @csrf
 
             <div class="form-group mb-3">
@@ -318,6 +155,7 @@
 
             <button type="submit" class="btn-signin">{{ __('common.login_btn') }}</button>
         </form>
+        <script>try{sessionStorage.removeItem('pp-intro')}catch(e){}</script>
     </div>
 
 </div>

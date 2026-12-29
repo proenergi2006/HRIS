@@ -84,7 +84,7 @@ class ReimbursementController extends Controller
     {
         $employee = ActingEmployee::resolve($request, self::ACT_PERMISSION);
         abort_if($request->filled('on_behalf_employee_id') && $employee && ! $employee->user_id, 422,
-            'Karyawan ini belum punya akun pengguna, sehingga tidak bisa dibuatkan reimbursement.');
+            __('Karyawan ini belum punya akun pengguna, sehingga tidak bisa dibuatkan reimbursement.'));
 
         return $employee;
     }
@@ -125,7 +125,7 @@ class ReimbursementController extends Controller
         $this->handleAttachments($reimb, $request);
 
         return redirect()->route('reimbursement.show', $reimb)
-            ->with('status', 'Pengajuan berhasil disimpan sebagai draft.');
+            ->with('status', __('Pengajuan berhasil disimpan sebagai draft.'));
     }
 
     public function show(ReimbursementRequest $reimbursement)
@@ -193,20 +193,19 @@ class ReimbursementController extends Controller
         $this->handleAttachments($reimbursement, $request);
 
         return redirect()->route('reimbursement.show', $reimbursement)
-            ->with('status', 'Pengajuan berhasil diperbarui.');
+            ->with('status', __('Pengajuan berhasil diperbarui.'));
     }
 
     public function submit(ReimbursementRequest $reimbursement)
     {
         abort_unless($this->mayManage($reimbursement), 403);
         abort_unless($reimbursement->isDraft(), 403);
-        abort_if($reimbursement->items()->count() === 0, 422, 'Tambahkan minimal 1 item sebelum submit.');
+        abort_if($reimbursement->items()->count() === 0, 422, __('Tambahkan minimal 1 item sebelum submit.'));
 
         $balance = ReimbursementBalance::forUser($reimbursement->user_id, $reimbursement->request_date->year);
         if ($balance && $reimbursement->total_claim > $balance->remaining_balance) {
             return back()->with('error',
-                'Total klaim (Rp ' . number_format($reimbursement->total_claim, 0, ',', '.') .
-                ') melebihi sisa saldo (Rp ' . number_format($balance->remaining_balance, 0, ',', '.') . ').');
+                __('Total klaim (Rp :number_format) melebihi sisa saldo (Rp :number_format2).', ['number_format' => number_format($reimbursement->total_claim, 0, ',', '.'), 'number_format2' => number_format($balance->remaining_balance, 0, ',', '.')]));
         }
 
         $reimbursement->update(['status' => 'pending']);
@@ -220,7 +219,7 @@ class ReimbursementController extends Controller
         }
 
         return redirect()->route('reimbursement.show', $reimbursement)
-            ->with('status', 'Pengajuan disubmit. Menunggu persetujuan.');
+            ->with('status', __('Pengajuan disubmit. Menunggu persetujuan.'));
     }
 
     /** Batalkan pengajuan yang masih menunggu persetujuan. */
@@ -234,7 +233,7 @@ class ReimbursementController extends Controller
         }
         $reimbursement->forceFill(['status' => 'cancelled'])->save();
 
-        return back()->with('status', 'Pengajuan dibatalkan.');
+        return back()->with('status', __('Pengajuan dibatalkan.'));
     }
 
     public function pdf(ReimbursementRequest $reimbursement)
@@ -262,7 +261,7 @@ class ReimbursementController extends Controller
         Storage::disk('local')->delete($attachment->file_path);
         $attachment->delete();
 
-        return back()->with('status', 'Lampiran berhasil dihapus.');
+        return back()->with('status', __('Lampiran berhasil dihapus.'));
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────

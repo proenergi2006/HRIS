@@ -38,7 +38,7 @@ class RoleController extends Controller
         $role = Role::create(['name' => $data['name'], 'guard_name' => 'web']);
         $role->syncPermissions($this->permissionsFromRequest($request));
 
-        return redirect()->route('admin.roles.edit', $role)->with('status', 'Role berhasil dibuat.');
+        return redirect()->route('admin.roles.edit', $role)->with('status', __('Role berhasil dibuat.'));
     }
 
     public function edit(Role $role)
@@ -57,18 +57,18 @@ class RoleController extends Controller
         $role->update(['name' => $data['name']]);
         $role->syncPermissions($this->permissionsFromRequest($request));
 
-        return back()->with('status', 'Role berhasil diperbarui.');
+        return back()->with('status', __('Role berhasil diperbarui.'));
     }
 
     public function destroy(Role $role)
     {
         if ($role->users()->exists()) {
-            return back()->with('error', 'Role tidak bisa dihapus karena masih dipakai user.');
+            return back()->with('error', __('Role tidak bisa dihapus karena masih dipakai user.'));
         }
 
         $role->delete();
 
-        return redirect()->route('admin.roles.index')->with('status', 'Role berhasil dihapus.');
+        return redirect()->route('admin.roles.index')->with('status', __('Role berhasil dihapus.'));
     }
 
     private function permissionsFromRequest(Request $request): array

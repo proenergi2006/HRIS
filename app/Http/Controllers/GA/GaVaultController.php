@@ -31,7 +31,7 @@ class GaVaultController extends Controller
         $vault = Vault::create($data);
 
         return redirect()->route('ga.admin.vaults.show', $vault)
-            ->with('status', 'Berangkas berhasil ditambahkan. Barcode: ' . $vault->barcode);
+            ->with('status', __('Berangkas berhasil ditambahkan. Barcode: :barcode', ['barcode' => $vault->barcode]));
     }
 
     public function show(Vault $vault)
@@ -55,17 +55,17 @@ class GaVaultController extends Controller
 
         $vault->update($data);
 
-        return redirect()->route('ga.admin.vaults.index')->with('status', 'Berangkas berhasil diperbarui.');
+        return redirect()->route('ga.admin.vaults.index')->with('status', __('Berangkas berhasil diperbarui.'));
     }
 
     public function destroy(Vault $vault)
     {
         if ($vault->documents()->exists()) {
-            return back()->with('error', 'Berangkas tidak bisa dihapus karena masih berisi dokumen.');
+            return back()->with('error', __('Berangkas tidak bisa dihapus karena masih berisi dokumen.'));
         }
 
         $vault->delete();
-        return redirect()->route('ga.admin.vaults.index')->with('status', 'Berangkas berhasil dihapus.');
+        return redirect()->route('ga.admin.vaults.index')->with('status', __('Berangkas berhasil dihapus.'));
     }
 
     public function qrcode(Vault $vault)

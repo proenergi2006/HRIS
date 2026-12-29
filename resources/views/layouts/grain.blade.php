@@ -16,22 +16,9 @@
     <link href="{{ asset('css/propeople-blue.css') }}?v={{ @filemtime(public_path('css/propeople-blue.css')) }}" rel="stylesheet">
     <link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/flatpickr/flatpickr.min.css') }}" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('fonts/ibm-plex-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/source-serif-4-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <style>
-      /* Font aplikasi diganti ke Inter (dari 'Source Sans Pro' bawaan tema).
-         SENGAJA tidak pakai selector universal (*) atau menyentuh tag <i>/[class^="gd-"]
-         — itu dipakai icon font gd-icons (public/graindashboard/css/gd-icons.css,
-         font-family:'gd-icons' !important), kalau ke-timpa semua ikon di app jadi rusak. */
-      body, .btn, .form-control, .form-control-sm, .form-control-lg, .card, table, .table,
-      h1, h2, h3, h4, h5, h6, .dropdown-menu, .nav-link, .side-nav-menu-link,
-      input, select, textarea, button, .navbar, .breadcrumb, label, .badge, .alert,
-      .modal-content, .card-header, .card-title, .nav-pills .nav-link, .list-group-item {
-        font-family: 'Inter', 'Source Sans Pro', Helvetica, Arial, sans-serif !important;
-      }
-    </style>
     <style>
       /* graindashboard.css menyembunyikan semua badge di sidebar (opacity:0) tanpa
          ada aturan yang menampilkannya lagi — override supaya badge notifikasi
@@ -63,13 +50,9 @@
       #nprog.active { opacity: 1; }
       #nprog .bar {
         height: 100%; width: 0;
-        background: linear-gradient(90deg, #0F2A4A, #2563eb 35%, #e8a020 70%, #0F2A4A);
-        background-size: 220% 100%;
-        box-shadow: 0 0 10px rgba(37,99,235,.65), 0 0 6px rgba(232,160,32,.5);
+        background: #E46A1F;
         transition: width .35s cubic-bezier(.1,.85,.25,1);
-        animation: nprog-shimmer 1s linear infinite;
       }
-      @keyframes nprog-shimmer { to { background-position: -220% 0; } }
 
       #nav-spinner {
         position: fixed; right: 20px; bottom: 20px; z-index: 3000;
@@ -83,20 +66,55 @@
       #nav-spinner.show { opacity: 1; transform: translateY(0); }
       #nav-spinner .ring {
         width: 16px; height: 16px; border-radius: 50%;
-        border: 2px solid rgba(255,255,255,.28); border-top-color: #e8a020;
+        border: 2px solid rgba(255,255,255,.28); border-top-color: #E46A1F;
         animation: nprog-spin .7s linear infinite;
       }
       @keyframes nprog-spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) {
-        #nprog .bar, #nav-spinner .ring { animation: none; }
+        #nav-spinner .ring { animation: none; }
       }
     </style>
     @yield('styles')
 </head>
 
   <body class="has-sidebar has-fixed-sidebar-and-header">
+    <script>
+    /* Efek "pintu terbuka" sekali setelah login berhasil (flag dari halaman login) */
+    (function(){
+      try {
+        if (!sessionStorage.getItem('pp-intro')) return;
+        sessionStorage.removeItem('pp-intro');
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var d = document.createElement('div');
+        d.id = 'pp-intro';
+        d.innerHTML = '<i class="pp-door pp-door-l"></i><i class="pp-door pp-door-r"></i>'
+          + '<img class="pp-intro-logo" src="{{ asset('img/logo-pe.png') }}" alt="">';
+        document.body.appendChild(d);
+        setTimeout(function(){ d.classList.add('open'); }, 650);
+        setTimeout(function(){ d.remove(); }, 1750);
+      } catch(e) {}
+    })();
+    /* Logout: pintu menutup dulu, baru form dikirim */
+    window.ppLogout = function(form){
+      var go = function(){ form.submit(); };
+      try {
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+        if (document.getElementById('pp-intro')) return go();
+        var d = document.createElement('div');
+        d.id = 'pp-intro';
+        d.className = 'open';
+        d.innerHTML = '<i class="pp-door pp-door-l"></i><i class="pp-door pp-door-r"></i>'
+          + '<img class="pp-intro-logo" style="animation:none;opacity:0" src="{{ asset('img/logo-pe.png') }}" alt="">';
+        document.body.appendChild(d);
+        void d.offsetWidth;
+        d.classList.remove('open');
+        d.querySelector('.pp-intro-logo').style.opacity = '1';
+        setTimeout(go, 1100);
+      } catch(e) { go(); }
+    };
+    </script>
     <div id="nprog"><div class="bar"></div></div>
-    <div id="nav-spinner"><span class="ring"></span> Memuat halaman…</div>
+    <div id="nav-spinner"><span class="ring"></span> {{ __('Memuat halaman…') }}</div>
 	@include('components.header')
 
     {{-- Backdrop di belakang sidebar mobile (off-canvas). Tema sudah punya toggle
@@ -137,20 +155,23 @@
     <script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
     <script>
     window.siproDtLang = {
-        lengthMenu: 'Tampilkan _MENU_ data',
-        zeroRecords: 'Tidak ada data yang ditemukan',
-        info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
-        infoEmpty: 'Tidak ada data',
-        infoFiltered: '(difilter dari _MAX_ total data)',
-        search: 'Cari:',
-        paginate: { first:'Pertama', last:'Terakhir', next:'&rsaquo;', previous:'&lsaquo;' },
-        emptyTable: 'Tidak ada data tersedia'
+        lengthMenu: @json(__('Tampilkan _MENU_ data')),
+        zeroRecords: @json(__('Tidak ada data yang ditemukan')),
+        info: @json(__('Menampilkan _START_ - _END_ dari _TOTAL_ data')),
+        infoEmpty: @json(__('Tidak ada data')),
+        infoFiltered: @json(__('(difilter dari _MAX_ total data)')),
+        search: @json(__('Cari:')),
+        paginate: { first: @json(__('Pertama')), last: @json(__('Terakhir')), next:'&rsaquo;', previous:'&lsaquo;' },
+        emptyTable: @json(__('Tidak ada data tersedia'))
     };
     </script>
     <script src="{{ asset('vendor/flatpickr/flatpickr.min.js') }}"></script>
+    @if(app()->getLocale() === 'id')
     <script src="{{ asset('vendor/flatpickr/l10n-id.js') }}"></script>
+    @endif
     <script src="{{ asset('js/date-inputs.js') }}?v={{ @filemtime(public_path('js/date-inputs.js')) }}"></script>
     @yield('scripts')
+    <script src="{{ asset('js/propeople-motion.js') }}?v={{ @filemtime(public_path('js/propeople-motion.js')) }}" defer></script>
 
     {{-- Indikator loading saat pindah halaman (bar atas + spinner pojok) --}}
     <script>
@@ -231,16 +252,16 @@
         <div class="sipro-header">
           <h5 id="sipro-confirm-title" style="display:flex;align-items:center;gap:8px;">
             <span id="sipro-confirm-icon"></span>
-            <span id="sipro-confirm-title-text">Konfirmasi</span>
+            <span id="sipro-confirm-title-text">{{ __('Konfirmasi') }}</span>
           </h5>
-          <button class="sipro-close" onclick="closeSiproModal('sipro-confirm-overlay')" aria-label="Tutup">&times;</button>
+          <button class="sipro-close" onclick="closeSiproModal('sipro-confirm-overlay')" aria-label="{{ __('Tutup') }}">{!! __('&times;') !!}</button>
         </div>
         <div class="sipro-body">
           <p id="sipro-confirm-message" style="margin:0;color:#374151;line-height:1.6;"></p>
         </div>
         <div class="sipro-footer">
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeSiproModal('sipro-confirm-overlay')">Batal</button>
-          <button type="button" class="btn btn-sm" id="sipro-confirm-btn">Konfirmasi</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeSiproModal('sipro-confirm-overlay')">{{ __('Batal') }}</button>
+          <button type="button" class="btn btn-sm" id="sipro-confirm-btn">{{ __('Konfirmasi') }}</button>
         </div>
       </div>
     </div>
@@ -256,7 +277,7 @@
           <div></div><div></div><div></div><div></div>
           <div></div><div></div><div></div><div></div>
         </div>
-        <div class="sipro-loading-text">Memproses...</div>
+        <div class="sipro-loading-text">{{ __('Memproses...') }}</div>
       </div>
     </div>
 
@@ -393,15 +414,15 @@
     var _confirmCallback = null;
     function siproConfirm(opts){
       var type    = opts.type    || 'danger';
-      var title   = opts.title   || (type === 'danger' ? 'Hapus Data' : 'Konfirmasi');
-      var message = opts.message || 'Apakah Anda yakin?';
+      var title   = opts.title   || (type === 'danger' ? @json(__('Hapus Data')) : @json(__('Konfirmasi')));
+      var message = opts.message || @json(__('Apakah Anda yakin?'));
       var icons   = {
         danger:  '<svg style="width:18px;height:18px;fill:#ef4444" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
         warning: '<svg style="width:18px;height:18px;fill:#f59e0b" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
         primary: '<svg style="width:18px;height:18px;fill:#3b82f6" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
       };
       var btnColors = { danger:'btn-danger', warning:'btn-warning', primary:'btn-primary' };
-      var btnLabels = { danger:'Ya, Hapus', warning:'Ya, Lanjutkan', primary:'Ya, Kirim' };
+      var btnLabels = { danger:@json(__('Ya, Hapus')), warning:@json(__('Ya, Lanjutkan')), primary:@json(__('Ya, Kirim')) };
 
       document.getElementById('sipro-confirm-icon').innerHTML        = icons[type]  || icons.primary;
       document.getElementById('sipro-confirm-title-text').textContent = title;
@@ -409,7 +430,7 @@
 
       var btn = document.getElementById('sipro-confirm-btn');
       btn.className = 'btn btn-sm ' + (btnColors[type] || 'btn-primary');
-      btn.textContent = opts.confirmText || btnLabels[type] || 'Konfirmasi';
+      btn.textContent = opts.confirmText || btnLabels[type] || @json(__('Konfirmasi'));
 
       _confirmCallback = opts.onConfirm || null;
       openSiproModal('sipro-confirm-overlay');

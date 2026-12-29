@@ -49,17 +49,17 @@ class WhistleblowerController extends Controller
             'reviewed_at' => $report->reviewed_at ?? now(),
         ]);
 
-        return back()->with('status', 'Status laporan berhasil diperbarui.');
+        return back()->with('status', __('Status laporan berhasil diperbarui.'));
     }
 
     public function download(WhistleblowerReport $report)
     {
         if (! $report->attachment_path) {
-            return back()->with('error', 'Laporan ini tidak memiliki lampiran.');
+            return back()->with('error', __('Laporan ini tidak memiliki lampiran.'));
         }
 
         if (! Storage::disk('local')->exists($report->attachment_path)) {
-            return back()->with('error', 'File lampiran tidak ditemukan di server. Hubungi administrator.');
+            return back()->with('error', __('File lampiran tidak ditemukan di server. Hubungi administrator.'));
         }
 
         return Storage::disk('local')->download(

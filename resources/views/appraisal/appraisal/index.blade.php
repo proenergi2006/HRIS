@@ -1,5 +1,5 @@
 @extends('layouts.grain')
-@section('title', 'Data Penilaian')
+@section('title', __('Data Penilaian'))
 
 @section('content')
 @include('components.notification')
@@ -8,37 +8,37 @@
 <div class="card-body">
 <nav class="d-none d-md-block" aria-label="breadcrumb">
 <ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-<li class="breadcrumb-item active">Data Penilaian</li>
+<li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+<li class="breadcrumb-item active">{{ __('Data Penilaian') }}</li>
 </ol>
 </nav>
 
 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-<div class="h3 mb-0">Data Penilaian Kinerja</div>
-<a href="{{ route('appraisal.appraisals.create') }}" class="btn btn-primary">Buat Penilaian</a>
+<div class="h3 mb-0">{{ __('Data Penilaian Kinerja') }}</div>
+<a href="{{ route('appraisal.appraisals.create') }}" class="btn btn-primary">{{ __('Buat Penilaian') }}</a>
 </div>
 
 {{-- Filter --}}
 <form method="GET" action="{{ route('appraisal.appraisals.index') }}" class="mb-3">
 <div class="form-row align-items-end">
   <div class="form-group col-12 col-md-4 mb-2">
-    <label for="period_id" class="mb-1">Periode</label>
+    <label for="period_id" class="mb-1">{{ __('Periode') }}</label>
     <select name="period_id" id="period_id" class="form-control form-control-sm">
-      <option value="">Semua Periode</option>
+      <option value="">{{ __('Semua Periode') }}</option>
       @foreach($periods as $p)
       <option value="{{ $p->id }}" {{ $selectedPeriod == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
       @endforeach
     </select>
   </div>
   <div class="form-group col-12 col-md-4 mb-2">
-    <label for="search" class="mb-1">Cari Karyawan</label>
+    <label for="search" class="mb-1">{{ __('Cari Karyawan') }}</label>
     <input type="text" name="search" id="search" class="form-control form-control-sm"
-           placeholder="Nama karyawan..." value="{{ $search ?? '' }}">
+           placeholder="{{ __('Nama karyawan...') }}" value="{{ $search ?? '' }}">
   </div>
   <div class="form-group col-auto mb-2">
-    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    <button type="submit" class="btn btn-secondary btn-sm">{{ __('Filter') }}</button>
     @if($selectedPeriod || ($search ?? ''))
-    <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-outline-secondary btn-sm ml-1">Reset</a>
+    <a href="{{ route('appraisal.appraisals.index') }}" class="btn btn-outline-secondary btn-sm ml-1">{{ __('Reset') }}</a>
     @endif
   </div>
 </div>
@@ -49,13 +49,13 @@
 <thead class="thead-light">
 <tr>
 <th class="border-top-0 py-2">#</th>
-<th class="border-top-0 py-2">Karyawan</th>
-<th class="border-top-0 py-2">Periode</th>
-<th class="border-top-0 py-2">Template</th>
-<th class="border-top-0 py-2 text-center">Skor</th>
-<th class="border-top-0 py-2 text-center">Grade</th>
-<th class="border-top-0 py-2">Status</th>
-<th class="border-top-0 py-2">Aksi</th>
+<th class="border-top-0 py-2">{{ __('Karyawan') }}</th>
+<th class="border-top-0 py-2">{{ __('Periode') }}</th>
+<th class="border-top-0 py-2">{{ __('Template') }}</th>
+<th class="border-top-0 py-2 text-center">{{ __('Skor') }}</th>
+<th class="border-top-0 py-2 text-center">{{ __('Grade') }}</th>
+<th class="border-top-0 py-2">{{ __('Status') }}</th>
+<th class="border-top-0 py-2">{{ __('Aksi') }}</th>
 </tr>
 </thead>
 <tbody>
@@ -81,18 +81,18 @@
 </td>
 <td class="py-3">
 <a href="{{ route('appraisal.appraisals.show', $appraisal) }}"
-   class="btn btn-sm btn-outline-info mr-1" title="Lihat detail">
+   class="btn btn-sm btn-outline-info mr-1" title="{{ __('Lihat detail') }}">
   <i class="gd-eye icon-text"></i>
 </a>
 @if($appraisal->isDraft())
 <a href="{{ route('appraisal.appraisals.edit', $appraisal) }}"
-   class="btn btn-sm btn-outline-primary mr-1" title="Edit">
+   class="btn btn-sm btn-outline-primary mr-1" title="{{ __('Edit') }}">
   <i class="gd-pencil icon-text"></i>
 </a>
 <button type="button" class="btn btn-sm btn-outline-danger"
-  title="Hapus"
+  title="{{ __('Hapus') }}"
   data-confirm="Hapus penilaian &ldquo;{{ $appraisal->employee?->name }}&rdquo; — {{ $appraisal->period?->name }}? Tindakan ini tidak dapat dibatalkan."
-  data-confirm-title="Hapus Penilaian"
+  data-confirm-title="{{ __('Hapus Penilaian') }}"
   data-form="del-{{ $appraisal->id }}">
   <i class="gd-trash icon-text"></i>
 </button>
@@ -105,7 +105,7 @@
 </td>
 </tr>
 @empty
-<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada data penilaian.</td></tr>
+<tr><td colspan="8" class="text-center text-muted py-4">{{ __('Tidak ada data penilaian.') }}</td></tr>
 @endforelse
 </tbody>
 </table>

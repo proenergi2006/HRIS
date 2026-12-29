@@ -38,7 +38,7 @@ class AttendanceDeviceController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
         AttendanceDevice::create($data);
 
-        return back()->with('success', 'Mesin ditambahkan.');
+        return back()->with('success', __('Mesin ditambahkan.'));
     }
 
     public function update(Request $request, AttendanceDevice $device)
@@ -47,13 +47,13 @@ class AttendanceDeviceController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $device->update($data);
 
-        return back()->with('success', 'Mesin diperbarui.');
+        return back()->with('success', __('Mesin diperbarui.'));
     }
 
     public function destroy(AttendanceDevice $device)
     {
         $device->delete();
 
-        return back()->with('success', 'Mesin dihapus.');
+        return back()->with('success', __('Mesin dihapus.'));
     }
 }

@@ -1,19 +1,19 @@
 @extends('layouts.grain')
-@section('title', 'Struktur Organisasi')
+@section('title', __('Struktur Organisasi'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
-  <div class="h3 mb-0">Struktur Organisasi</div>
+  <div class="h3 mb-0">{{ __('Struktur Organisasi') }}</div>
   @if($selectedCompany && $tree->isNotEmpty())
     <div>
       <button type="button" class="btn btn-outline-primary btn-sm" onclick="exportOrgChartImage(this)">
-        <i class="gd-image mr-1"></i> Export Gambar
+        <i class="gd-image mr-1"></i> {{ __('Export Gambar') }}
       </button>
       <a href="{{ route('appraisal.org-chart.pdf', array_filter(['company' => $selectedCompany->id] + $filters)) }}"
          class="btn btn-outline-danger btn-sm">
-        <i class="gd-file mr-1"></i> Export PDF
+        <i class="gd-file mr-1"></i> {{ __('Export PDF') }}
       </a>
     </div>
   @endif
@@ -42,9 +42,9 @@
       <input type="hidden" name="company" value="{{ $selectedCompany->id }}">
       @if($branches->isNotEmpty())
         <div class="form-group col-6 col-md-3 mb-2">
-          <label class="small text-muted mb-1">Cabang</label>
+          <label class="small text-muted mb-1">{{ __('Cabang') }}</label>
           <select name="branch" class="form-control form-control-sm" onchange="this.form.submit()">
-            <option value="">Semua Cabang</option>
+            <option value="">{{ __('Semua Cabang') }}</option>
             @foreach($branches as $b)
               <option value="{{ $b->id }}" @selected($filters['branch'] === $b->id)>{{ $b->name }}</option>
             @endforeach
@@ -52,27 +52,27 @@
         </div>
       @endif
       <div class="form-group col-6 col-md-3 mb-2">
-        <label class="small text-muted mb-1">Divisi</label>
+        <label class="small text-muted mb-1">{{ __('Divisi') }}</label>
         <select name="division" class="form-control form-control-sm" onchange="this.form.submit()">
-          <option value="">Semua Divisi</option>
+          <option value="">{{ __('Semua Divisi') }}</option>
           @foreach($divisions as $d)
             <option value="{{ $d->id }}" @selected($filters['division'] === $d->id)>{{ $d->name }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-6 col-md-3 mb-2">
-        <label class="small text-muted mb-1">Departemen</label>
+        <label class="small text-muted mb-1">{{ __('Departemen') }}</label>
         <select name="department" class="form-control form-control-sm" onchange="this.form.submit()">
-          <option value="">Semua Departemen</option>
+          <option value="">{{ __('Semua Departemen') }}</option>
           @foreach($departments as $d)
             <option value="{{ $d->id }}" @selected($filters['department'] === $d->id)>{{ $d->name }}</option>
           @endforeach
         </select>
       </div>
       <div class="form-group col-6 col-md-3 mb-2">
-        <label class="small text-muted mb-1">Section</label>
+        <label class="small text-muted mb-1">{{ __('Section') }}</label>
         <select name="section" class="form-control form-control-sm" onchange="this.form.submit()">
-          <option value="">Semua Section</option>
+          <option value="">{{ __('Semua Section') }}</option>
           @foreach($sections as $s)
             <option value="{{ $s->id }}" @selected($filters['section'] === $s->id)>{{ $s->name }}</option>
           @endforeach
@@ -81,7 +81,7 @@
       @if($filters['branch'] || $filters['division'] || $filters['department'] || $filters['section'])
         <div class="form-group col-6 col-md-3 mb-2">
           <a href="{{ route('appraisal.org-chart.index', ['company' => $selectedCompany->id]) }}" class="btn btn-outline-secondary btn-sm btn-block">
-            <i class="gd-close mr-1"></i>Reset Filter
+            <i class="gd-close mr-1"></i>{{ __('Reset Filter') }}
           </a>
         </div>
       @endif
@@ -91,12 +91,12 @@
 @endif
 
 @if(!$selectedCompany)
-  <div class="alert alert-warning">Belum ada data perusahaan aktif.</div>
+  <div class="alert alert-warning">{{ __('Belum ada data perusahaan aktif.') }}</div>
 @elseif($tree->isEmpty())
   <div class="card">
     <div class="card-body text-center text-muted py-5">
       <i class="gd-user d-block mb-2" style="font-size:2rem;opacity:.3"></i>
-      Belum ada data karyawan aktif untuk <strong>{{ $selectedCompany->name }}</strong>{{ ($filters['branch'] || $filters['division'] || $filters['department'] || $filters['section']) ? ' pada filter ini' : '' }}.
+      {{ __('Belum ada data karyawan aktif untuk') }} <strong>{{ $selectedCompany->name }}</strong>{{ ($filters['branch'] || $filters['division'] || $filters['department'] || $filters['section']) ? ' pada filter ini' : '' }}.
     </div>
   </div>
 @else
@@ -191,8 +191,8 @@
 
     @if($canEditOrg)
       <div class="alert alert-info py-2 px-3 small mb-3">
-        <i class="gd-info mr-1"></i> Mode edit: seret kotak <strong>Departemen</strong> ke Divisi lain, atau kotak
-        <strong>Section</strong> ke Departemen lain untuk memindahkannya. Perubahan tercatat di Riwayat Perubahan Organisasi.
+        <i class="gd-info mr-1"></i> {{ __('Mode edit: seret kotak') }} <strong>{{ __('Departemen') }}</strong> {{ __('ke Divisi lain, atau kotak') }}
+        <strong>{{ __('Section') }}</strong> {{ __('ke Departemen lain untuk memindahkannya. Perubahan tercatat di Riwayat Perubahan Organisasi.') }}
       </div>
     @endif
 
@@ -218,7 +218,7 @@
         </li>
       </ul>
     </div>
-    <small class="text-muted d-block text-center mt-2">Geser ke samping kalau struktur lebih lebar dari layar.</small>
+    <small class="text-muted d-block text-center mt-2">{{ __('Geser ke samping kalau struktur lebih lebar dari layar.') }}</small>
   </div>
 </div>
 <script src="{{ asset('vendor/html2canvas/html2canvas.min.js') }}"></script>
@@ -245,7 +245,7 @@ function exportOrgChartImage(btn) {
   var el = document.querySelector('.org-chart');
   if (!el) return;
   if (!window.html2canvas) {
-    alert('Fitur export gambar belum siap dimuat, coba lagi sesaat lagi.');
+    alert(@json(__('Fitur export gambar belum siap dimuat, coba lagi sesaat lagi.')));
     return;
   }
 

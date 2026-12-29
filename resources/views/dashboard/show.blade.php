@@ -1,11 +1,11 @@
 @extends('layouts.grain')
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @section('content')
 @include('components.notification')
 
 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
-    <div class="h3 mb-0">Dashboard</div>
+    <div class="h3 mb-0">{{ __('Dashboard') }}</div>
     <small class="text-muted">{{ __('common.welcome') }}, <strong>{{ auth()->user()->name }}</strong></small>
 </div>
 
@@ -29,7 +29,7 @@
             </div>
             <div>
                 <h4 class="lh-1 mb-1">{{ $stats['draft'] }}</h4>
-                <h6 class="mb-0 text-muted">Draft</h6>
+                <h6 class="mb-0 text-muted">{{ __('Draft') }}</h6>
             </div>
         </div>
     </div>
@@ -88,7 +88,7 @@
     <div class="col-12 col-md-4 mb-3 mb-md-4">
         <div class="card h-100">
             <div class="card-body d-flex flex-column">
-                <h6 class="font-weight-bold mb-3">Distribusi Grade (Final)</h6>
+                <h6 class="font-weight-bold mb-3">{{ __('Distribusi Grade (Final)') }}</h6>
                 @if($gradeDistrib->count())
                     <div class="flex-grow-1 d-flex align-items-center justify-content-center" style="min-height:180px;">
                         <canvas id="chart-grade" style="max-height:180px;"></canvas>
@@ -125,7 +125,7 @@
     <div class="col-12 col-md-5 mb-3 mb-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h6 class="font-weight-bold mb-3">Status Penilaian</h6>
+                <h6 class="font-weight-bold mb-3">{{ __('Status Penilaian') }}</h6>
                 <canvas id="chart-status" style="max-height:200px;"></canvas>
             </div>
         </div>
@@ -133,7 +133,7 @@
     <div class="col-12 col-md-7 mb-3 mb-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h6 class="font-weight-bold mb-3">Penilaian per Departemen</h6>
+                <h6 class="font-weight-bold mb-3">{{ __('Penilaian per Departemen') }}</h6>
                 <canvas id="chart-dept" style="max-height:200px;"></canvas>
             </div>
         </div>
@@ -155,8 +155,8 @@
                     <tr>
                         <th class="border-top-0">{{ __('common.employee') }}</th>
                         <th class="border-top-0">{{ __('common.period') }}</th>
-                        <th class="border-top-0 text-center">Skor</th>
-                        <th class="border-top-0 text-center">Grade</th>
+                        <th class="border-top-0 text-center">{{ __('Skor') }}</th>
+                        <th class="border-top-0 text-center">{{ __('Grade') }}</th>
                         <th class="border-top-0">{{ __('common.status') }}</th>
                         <th class="border-top-0"></th>
                     </tr>
