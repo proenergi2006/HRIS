@@ -13,7 +13,9 @@
 
     <!-- Styles -->
     <link href="{{ asset('graindashboard/css/graindashboard.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/propeople-theme-boot.js') }}?v={{ @filemtime(public_path('js/propeople-theme-boot.js')) }}"></script>
     <link href="{{ asset('css/propeople-blue.css') }}?v={{ @filemtime(public_path('css/propeople-blue.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/propeople-theme.css') }}?v={{ @filemtime(public_path('css/propeople-theme.css')) }}" rel="stylesheet">
     <link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/flatpickr/flatpickr.min.css') }}" rel="stylesheet">
     <link rel="preload" href="{{ asset('fonts/ibm-plex-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -75,6 +77,7 @@
       }
     </style>
     @yield('styles')
+<script>try{if(localStorage.getItem('pp-layout')==='horizontal')document.documentElement.classList.add('pp-h')}catch(e){}</script>
 </head>
 
   <body class="has-sidebar has-fixed-sidebar-and-header">
@@ -171,6 +174,14 @@
     @endif
     <script src="{{ asset('js/date-inputs.js') }}?v={{ @filemtime(public_path('js/date-inputs.js')) }}"></script>
     @yield('scripts')
+    @php
+      $ppI18n = ['menu' => __('Menu'), 'settings' => __('Pengaturan tampilan'), 'layout' => __('Tata letak menu'),
+                 'vertical' => __('Vertikal (samping)'), 'horizontal' => __('Horizontal (atas)'), 'note' => __('Pilihan tersimpan di browser ini.'),
+                 'appearance' => __('Tema'), 'light' => __('Terang'), 'dark' => __('Gelap'), 'system' => __('Sistem'),
+                 'color' => __('Warna utama'), 'custom' => __('Warna sendiri'), 'reset' => __('Kembalikan ke bawaan')];
+    @endphp
+    <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    <script src="{{ asset('js/propeople-hnav.js') }}?v={{ @filemtime(public_path('js/propeople-hnav.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-motion.js') }}?v={{ @filemtime(public_path('js/propeople-motion.js')) }}" defer></script>
 
     {{-- Indikator loading saat pindah halaman (bar atas + spinner pojok) --}}

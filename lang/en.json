@@ -2751,5 +2751,18 @@
     "Hapus delegasi?": "Delete delegation?",
     "Tolak pengajuan ini? Alur akan berhenti.": "Reject this request? The flow will stop.",
     "Hapus pengajuan?": "Delete request?",
-    "Salin semua workflow? Alur di perusahaan tujuan akan ditimpa.": "Copy all workflows? The flows in the target company will be overwritten."
+    "Salin semua workflow? Alur di perusahaan tujuan akan ditimpa.": "Copy all workflows? The flows in the target company will be overwritten.",
+    "Menu": "Menu",
+    "Pengaturan tampilan": "Display settings",
+    "Tata letak menu": "Menu layout",
+    "Vertikal (samping)": "Vertical (side)",
+    "Horizontal (atas)": "Horizontal (top)",
+    "Pilihan tersimpan di browser ini.": "Your choice is saved in this browser.",
+    "Tema": "Theme",
+    "Terang": "Light",
+    "Gelap": "Dark",
+    "Sistem": "System",
+    "Warna utama": "Primary color",
+    "Warna sendiri": "Custom color",
+    "Kembalikan ke bawaan": "Reset to default"
 }
