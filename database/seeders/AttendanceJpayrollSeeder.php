@@ -32,6 +32,13 @@ class AttendanceJpayrollSeeder extends Seeder
 {
     private const LOCKED = ['izin', 'sakit', 'cuti', 'libur'];
 
+    /** Pemetaan manual "pin|nama di JPayroll" => NIP di sistem, untuk nama yang ejaannya beda. */
+    private const ALIAS = [
+        '98|Garry Farel Salsabila' => 'PE-1100436',
+        '213|Eni' => 'PE-1100144',
+        '235|Rama' => 'PE-1100484',
+    ];
+
     public function run(): void
     {
         $dry = (bool) env('ATT_DRY_RUN', false);
@@ -87,6 +94,9 @@ class AttendanceJpayrollSeeder extends Seeder
     /** Pin harus cocok DAN nama mirip (minimal 1 kata sama) — mencegah salah tempel bila finger_id bentrok antar cabang. */
     private function findEmployee(string $pin, string $name): ?Employee
     {
+        if ($nip = self::ALIAS[$pin . '|' . $name] ?? null) {
+            return Employee::where('nip', $nip)->first();
+        }
         $tok = fn (string $s) => array_values(array_filter(
             preg_split('/\s+/', preg_replace('/[^a-z0-9 ]/', ' ', mb_strtolower($s))),
             fn ($w) => mb_strlen($w) > 2
