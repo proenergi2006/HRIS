@@ -132,6 +132,9 @@ class LeaveRequest extends Model implements Approvable
             'status'         => 'approved',
             'hr_approved_at' => now(),
         ])->save();
+
+        // Cuti disetujui → langsung tercermin di absensi (cuti/sakit/izin), bukan jadi alpha.
+        app(\App\Services\AttendanceAutoFill::class)->syncLeaveRequest($this->fresh());
     }
 
     public function onApprovalRejected(?string $reason): void

@@ -211,4 +211,14 @@ class PayrollLegalTest extends TestCase
         $this->assertSame(5_000_000, $c->pkwtCompensation(6, 10_000_000));
         $this->assertSame(15_000_000, $c->pkwtCompensation(18, 10_000_000));
     }
+
+    public function test_leave_type_maps_to_attendance_status(): void
+    {
+        $f = fn ($n) => \App\Services\AttendanceAutoFill::statusForLeaveType($n);
+        $this->assertSame('cuti', $f('Cuti Tahunan'));
+        $this->assertSame('cuti', $f('Cuti Melahirkan'));
+        $this->assertSame('sakit', $f('Cuti Sakit'));
+        $this->assertSame('izin', $f('Izin Tidak Masuk'));
+        $this->assertSame('cuti', $f(null));
+    }
 }

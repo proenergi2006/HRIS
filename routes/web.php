@@ -434,6 +434,8 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::get('/input',           [AttendanceController::class, 'create'])->name('create');
         Route::post('/input',          [AttendanceController::class, 'store'])->name('store');
         Route::post('/bulk',           [AttendanceController::class, 'bulkStore'])->name('bulk');
+        Route::get('/isi-otomatis',    [\App\Http\Controllers\HR\AttendanceAutoFillController::class, 'index'])->name('autofill');
+        Route::post('/isi-otomatis',   [\App\Http\Controllers\HR\AttendanceAutoFillController::class, 'run'])->name('autofill.run');
         Route::get('/import',          [AttendanceController::class, 'importForm'])->name('import.form');
         Route::post('/import',         [AttendanceController::class, 'import'])->name('import');
         Route::post('/pull-mesin',     [\App\Http\Controllers\HR\AttendanceDeviceSyncController::class, 'pull'])->name('pull');

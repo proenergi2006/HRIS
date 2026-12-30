@@ -51,6 +51,7 @@
     <a href="{{ route('hr.attendance.create', ['company_id' => $companyId]) }}" class="btn btn-primary btn-sm">
       <i class="gd-plus mr-1"></i> {{ __('Input Absensi') }}
     </a>
+    <a href="{{ route('hr.attendance.autofill') }}" class="btn btn-outline-secondary btn-sm"><i class="gd-reload mr-1"></i>{{ __('Isi Otomatis') }}</a>
     <a href="{{ route('hr.attendance.import.form') }}" class="btn btn-outline-secondary btn-sm">
       <i class="gd-upload mr-1"></i> {{ __('Import Mesin') }}
     </a>
