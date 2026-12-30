@@ -62,6 +62,7 @@
         </div>
       </div>
       <button class="btn btn-sm btn-primary">{{ __('Simpan') }}</button>
+      <a href="{{ route('hr.severance.show', $employee) }}" class="btn btn-sm btn-outline-primary">{{ __('Hitung pesangon / kompensasi') }}</a>
       <a href="{{ route('appraisal.employees.documents.index', $employee) }}" class="btn btn-sm btn-outline-secondary">
         {{ __('+ Unggah Resignation Letter / Berita Acara Clearance') }}
       </a>

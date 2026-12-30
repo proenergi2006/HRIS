@@ -88,9 +88,12 @@ class PayrollController extends Controller
 
         $cutoffStart = $period->cutoffStart();
         $cutoffEnd   = $period->cutoffEnd();
-        $workingDays = $this->countWorkingDays($cutoffStart, $cutoffEnd);
+        $holidays    = \App\Models\HR\PublicHoliday::between($cutoffStart, $cutoffEnd);
+        $workweek    = (int) \App\Models\HR\PayrollSetting::get('workweek_days', '5') === 6 ? 6 : 5;
+        $otMode      = \App\Models\HR\PayrollSetting::get('overtime_mode', 'legal');
+        $workingDays = $this->countWorkingDays($cutoffStart, $cutoffEnd, $holidays, $workweek);
 
-        DB::transaction(function () use ($period, $employeeIds, $components, $workingDays, $cutoffStart, $cutoffEnd) {
+        DB::transaction(function () use ($period, $employeeIds, $components, $workingDays, $cutoffStart, $cutoffEnd, $holidays, $workweek, $otMode) {
             foreach ($employeeIds as $empId) {
                 $employee = Employee::find($empId);
                 if (! $employee) continue;
@@ -113,6 +116,7 @@ class PayrollController extends Controller
                 $totalAllowances = 0;
                 $totalDeductions = 0;
                 $details = [];
+                $slipNotes = [];
 
                 // Komponen diproses berurutan sesuai ketergantungan data:
                 // 1. manual          — nominal diketik admin (Gaji Pokok, Tunjangan Operasional, Potongan PPh 21)
@@ -143,11 +147,13 @@ class PayrollController extends Controller
                             'manual'          => (int) ($empComponents[$comp->id]->amount ?? 0),
                             'position_fixed'  => (int) ($employee->position?->tunjangan_jabatan ?? 0),
                             'position_daily'  => (int) round(($employee->position?->tunjangan_harian ?? 0) * $attendanceDays),
-                            'overtime'        => $this->calcOvertime($overtimeMinutes, $employee->position?->tarif_lembur),
+                            'overtime'        => $this->calcOvertimeFor($otMode, $attendances, $overtimeMinutes, $employee, $gajiTetap, $holidays, $workweek, $slipNotes),
                             'percent_of_base' => $this->calcPercentOfBase($gajiTetap, $comp->rate_percent, $comp->salary_cap),
                             'late_deduction'  => $this->calcLateDeduction($lateMinutes, $gajiTetap),
                             'medical_claim'   => $this->calcMedicalClaim($employee, $period),
-                            'pph21_ter'       => $this->calcPph21Ter($employee, $details, $components),
+                            'pph21_ter'       => (int) $period->month === 12
+                                ? $this->calcPph21December($employee, $period, $details, $components, $slipNotes)
+                                : $this->calcPph21Ter($employee, $details, $components),
                             'mirror_pph21'    => $this->findAmount($details, 'Potongan PPh 21', 'deduction'),
                             'loan_installment' => $this->calcLoanInstallment($empId, $period),
                             default           => 0,
@@ -189,6 +195,7 @@ class PayrollController extends Controller
                         'total_deductions' => $totalDeductions,
                         'gross_salary'     => $grossSalary,
                         'net_salary'       => $netSalary,
+                        'notes'            => $slipNotes ? implode("\n", $slipNotes) : null,
                     ]
                 );
 
@@ -452,12 +459,13 @@ class PayrollController extends Controller
 
     // ── Helpers ───────────────────────────────────────────────────────────
 
-    private function countWorkingDays(Carbon $start, Carbon $end): int
+    /** Hari kerja = hari biasa (Sen–Jum, atau Sen–Sab untuk 6 hari kerja) yang bukan libur nasional/cuti bersama. */
+    private function countWorkingDays(Carbon $start, Carbon $end, array $holidays = [], int $workweek = 5): int
     {
         $working = 0;
         $cursor  = $start->copy();
         while ($cursor->lte($end)) {
-            if ($cursor->dayOfWeekIso < 6) $working++;
+            if ($cursor->dayOfWeekIso <= $workweek && ! isset($holidays[$cursor->toDateString()])) $working++;
             $cursor->addDay();
         }
         return $working;
@@ -571,5 +579,92 @@ class PayrollController extends Controller
         if ($taxableGross <= 0) return 0;
 
         return app(Pph21Calculator::class)->calculate($employee, $taxableGross)['amount'];
+    }
+
+    /**
+     * Lembur: mode 'legal' (default) = Kepmenakertrans 102/2004 (pengali bertingkat, hari libur, upah sejam 1/173);
+     * mode 'flat' = perilaku lama (tarif per jam dari master Jabatan). Peringatan batas jam masuk ke catatan slip.
+     */
+    private function calcOvertimeFor(string $mode, $attendances, int $overtimeMinutes, Employee $employee, int $gajiTetap, array $holidays, int $workweek, array &$notes): int
+    {
+        if ($overtimeMinutes <= 0) return 0;
+        if ($mode === 'flat' || $gajiTetap <= 0) {
+            return $this->calcOvertime($overtimeMinutes, $employee->position?->tarif_lembur);
+        }
+
+        $days = $attendances->where('overtime_minutes', '>', 0)
+            ->map(fn ($a) => ['date' => $a->date instanceof Carbon ? $a->date->toDateString() : (string) $a->date, 'minutes' => (int) $a->overtime_minutes])
+            ->values()->all();
+        $isRest = function (string $date) use ($holidays, $workweek) {
+            return isset($holidays[$date]) || Carbon::parse($date)->dayOfWeekIso > $workweek;
+        };
+        $r = app(\App\Services\Payroll\OvertimeCalculator::class)->calculate($days, $gajiTetap, $isRest, $workweek);
+        foreach ($r['warnings'] as $w) $notes[] = '⚠ ' . $w;
+
+        return $r['amount'];
+    }
+
+    /**
+     * PPh21 masa pajak terakhir (Desember): hitung ulang setahun dengan tarif progresif Pasal 17,
+     * dikurangi PPh21 yang sudah dipotong Januari–November. Hasil negatif (kelebihan potong) ditahan di 0
+     * dan dicatat di slip agar HR/Finance mengembalikannya manual.
+     * Batasan: karyawan keluar sebelum Desember belum ditangani otomatis (rekonsiliasi di bulan terakhir kerja).
+     */
+    private function calcPph21December(Employee $employee, PayrollPeriod $period, array $details, $components, array &$notes): int
+    {
+        $taxableIds = $components->where('is_taxable', true)->pluck('id')->all();
+        $pensionNames = ['Jaminan Pensiun', 'BPJS Ketenagakerjaan', 'Jaminan Hari Tua (JHT)'];
+        $sum = function ($rows) use ($taxableIds, $pensionNames) {
+            $gross = $pension = $withheld = 0; $gu = false;
+            foreach ($rows as $d) {
+                $d = (object) $d;
+                if ($d->type === 'allowance' && $d->salary_component_id && in_array($d->salary_component_id, $taxableIds)) $gross += (int) $d->amount;
+                if ($d->type === 'allowance' && $d->component_name === 'Tunjangan PPh 21') $gu = true;
+                if ($d->type === 'deduction' && in_array($d->component_name, $pensionNames, true)) $pension += (int) $d->amount;
+                if ($d->type === 'deduction' && $d->component_name === 'Potongan PPh 21') $withheld += (int) $d->amount;
+            }
+            return [$gross, $pension, $withheld, $gu];
+        };
+
+        [$grossDec, $pensionDec] = $sum($details);
+        // Tunjangan PPh 21 Desember dihitung sesudah PPh21 — dicari titik tetapnya oleh Pph21Annual (gross_up) bila skema gross-up dipakai.
+        $ytdSlips = PayrollSlip::with('details', 'period')
+            ->where('employee_id', $employee->id)
+            ->whereHas('period', fn ($q) => $q->where('year', $period->year)->where('month', '<', 12))
+            ->get();
+        $grossYtd = $pensionYtd = $withheldYtd = 0; $grossUp = false; $months = 1;
+        foreach ($ytdSlips as $slip) {
+            [$g, $pn, $w, $gu] = $sum($slip->details->map(fn ($x) => $x->toArray())->all());
+            $grossYtd += $g; $pensionYtd += $pn; $withheldYtd += $w; $grossUp = $grossUp || $gu;
+            $months++;
+        }
+        $months = min(12, $months);
+        $grossUp = $grossUp || $components->contains('calculation_type', 'mirror_pph21'); // PPh21 ditanggung perusahaan = tunjangan kena pajak
+        // Bonus/insentif kena pajak tahun ini: penghasilan bruto masuk setahun, pajaknya dihitung sudah dipotong.
+        $bonus = \App\Models\HR\BonusPayment::where('employee_id', $employee->id)
+            ->whereHas('period', fn ($q) => $q->where('is_taxable', true)->whereYear('payment_date', $period->year))
+            ->selectRaw('COALESCE(SUM(gross_amount),0) g, COALESCE(SUM(tax_amount),0) t')->first();
+        $grossYtd    += (int) ($bonus->g ?? 0);
+        $withheldYtd += (int) ($bonus->t ?? 0);
+        // Tunjangan PPh 21 Jan–Nov sudah ikut dihitung sebagai penghasilan di $grossYtd; Desember dicari titik tetapnya.
+        $r = app(\App\Services\Payroll\Pph21Annual::class)->reconcile([
+            'ptkp_status' => app(Pph21Calculator::class)->resolvePtkpStatus($employee),
+            'has_npwp'    => ! empty($employee->npwp_number),
+            'months'      => $months,
+            'gross_ytd'   => $grossYtd,
+            'gross_dec'   => $grossDec,
+            'pension_ytd' => $pensionYtd,
+            'pension_dec' => $pensionDec,
+            'withheld_ytd' => $withheldYtd,
+            'gross_up'    => $grossUp,
+        ]);
+
+        $notes[] = sprintf('PPh21 Desember (rekonsiliasi tahunan): bruto Rp %s, PKP Rp %s, pajak setahun Rp %s, sudah dipotong Jan–Nov Rp %s.',
+            number_format($r['gross'], 0, ',', '.'), number_format($r['pkp'], 0, ',', '.'), number_format($r['tax'], 0, ',', '.'), number_format($withheldYtd, 0, ',', '.'));
+        if ($r['overpaid'] > 0) {
+            $notes[] = sprintf('⚠ Kelebihan potong PPh21 Rp %s — kembalikan ke karyawan (tidak dikurangkan otomatis).', number_format($r['overpaid'], 0, ',', '.'));
+        }
+
+        return max(0, (int) $r['december_tax']);
     }
 }

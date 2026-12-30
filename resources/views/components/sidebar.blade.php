@@ -567,6 +567,16 @@
           <i class="gd-star mr-2"></i>{{ __('THR') }}
         </a>
       </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/bpjs*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.bpjs.index') }}">
+          <i class="gd-shield mr-2"></i>{!! __('BPJS &amp; Pengaturan Payroll') !!}
+        </a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('hr/holidays*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('hr.holidays.index') }}">
+          <i class="gd-calendar mr-2"></i>{{ __('Kalender Libur Nasional') }}
+        </a>
+      </li>
       <li class="side-nav-menu-item {{ Request::is('hr/compensation*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('hr.compensation.comparison') }}">
           <i class="gd-bar-chart mr-2"></i>{!! __('Kompensasi &amp; Benchmark') !!}

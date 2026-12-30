@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\HR\BonusPayment;
 use App\Models\HR\PayrollSlip;
 use App\Models\HR\SalaryComponent;
+use App\Services\Payroll\Pph21Annual;
 use App\Services\Payroll\Pph21Calculator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -59,6 +60,31 @@ class BuktiPotongController extends Controller
         return $pdf->download('bukti-potong-pph21-' . $employee->nip . '-' . $year . '.pdf');
     }
 
+    /** Data tahunan per karyawan dalam kolom ala 1721-A1 — bahan input/unggah e-Bupot/Coretax oleh Finance. */
+    public function annualCsv(Request $request)
+    {
+        $companyId = (int) $request->get('company_id');
+        $year      = (int) $request->get('year', now()->year - 1);
+        $company   = Company::findOrFail($companyId);
+        $rows      = $this->build($companyId, $year);
+
+        return response()->streamDownload(function () use ($rows, $company) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['NPWP Pemotong', 'Nama Pemotong', 'NIP', 'NPWP Penerima', 'Nama', 'Status PTKP', 'Masa Awal', 'Masa Akhir', 'Jumlah Masa',
+                'Penghasilan Bruto Gaji/Tunjangan', 'Bonus/Insentif Bruto', 'Total Bruto', 'Biaya Jabatan', 'Iuran Pensiun/JHT', 'Penghasilan Neto',
+                'PTKP', 'PKP', 'PPh21 Terutang Setahun', 'PPh21 Telah Dipotong', 'Kurang/(Lebih) Potong', 'Catatan']);
+            foreach ($rows as $r) {
+                $a = $r['annual'];
+                fputcsv($out, [$company->npwp, $company->name, $r['employee']->nip, $r['employee']->npwp_number, $r['employee']->name, $r['ptkp_status'],
+                    $r['month_from'], $r['month_to'], $r['period_count'], $r['bruto_taxable'], $r['bonus_gross'], $a['gross'], $a['biaya_jabatan'], $a['pension'],
+                    $a['neto'], $a['ptkp'], $a['pkp'], $r['pph_terutang'], $r['pph21'], $r['selisih'],
+                    $r['has_npwp'] ? '' : 'Tanpa NPWP: tarif +20%']);
+            }
+            fclose($out);
+        }, 'pph21-tahunan-' . $company->code . '-' . $year . '.csv', ['Content-Type' => 'text/csv']);
+    }
+
     /** @return array<int, array<string, mixed>> */
     private function build(int $companyId, int $year): array
     {
@@ -69,12 +95,12 @@ class BuktiPotongController extends Controller
                 ->where('company_id', $companyId)->where('year', $year)->where('status', 'closed'))
             ->get();
 
-        $bonusTaxByEmployee = BonusPayment::query()
-            ->selectRaw('employee_id, SUM(tax_amount) as tax')
+        $bonusRows = BonusPayment::query()
+            ->selectRaw('employee_id, SUM(tax_amount) as tax, SUM(gross_amount) as gross')
             ->whereHas('period', fn ($q) => $q
                 ->where('company_id', $companyId)->whereYear('payment_date', $year)->where('is_taxable', true))
             ->groupBy('employee_id')
-            ->pluck('tax', 'employee_id');
+            ->get()->keyBy('employee_id');
 
         $calc = app(Pph21Calculator::class);
         $result = [];
@@ -86,6 +112,7 @@ class BuktiPotongController extends Controller
             }
 
             $brutoTaxable = 0;
+            $pension      = 0;
             $pph21        = 0;
             $months       = [];
 
@@ -95,17 +122,30 @@ class BuktiPotongController extends Controller
                     if ($d->type === 'allowance' && $d->salary_component_id && in_array($d->salary_component_id, $taxableComponentIds)) {
                         $brutoTaxable += (int) $d->amount;
                     }
+                    if ($d->type === 'deduction' && in_array($d->component_name, ['Jaminan Pensiun', 'BPJS Ketenagakerjaan', 'Jaminan Hari Tua (JHT)'], true)) {
+                        $pension += (int) $d->amount;
+                    }
                     if ($d->type === 'deduction' && $d->component_name === 'Potongan PPh 21') {
                         $pph21 += (int) $d->amount;
                     }
                 }
             }
 
-            $bonusTax     = (int) ($bonusTaxByEmployee[$employeeId] ?? 0);
+            $bonusTax     = (int) ($bonusRows[$employeeId]->tax ?? 0);
+            $bonusGross   = (int) ($bonusRows[$employeeId]->gross ?? 0);
             $pph21        += $bonusTax;
 
             sort($months);
+            // Rincian setahun ala 1721-A1: bruto (slip + bonus kena pajak) − biaya jabatan − iuran pensiun/JHT − PTKP → PKP → pajak terutang.
+            $ptkpStatus = $calc->resolvePtkpStatus($employee);
+            $annual = app(Pph21Annual::class)->annualTax($brutoTaxable + $bonusGross, $pension, $ptkpStatus, max(1, count($months)), ! empty($employee->npwp_number));
             $result[] = [
+                'bonus_gross'   => $bonusGross,
+                'pension'       => $pension,
+                'annual'        => $annual,
+                'pph_terutang'  => $annual['tax'],
+                'selisih'       => $annual['tax'] - $pph21,   // + kurang potong, − lebih potong
+                'has_npwp'      => ! empty($employee->npwp_number),
                 'employee_id'   => $employeeId,
                 'employee'      => $employee,
                 'bruto_taxable' => $brutoTaxable,

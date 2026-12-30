@@ -51,11 +51,18 @@
 
   <table class="amt">
     <tr><th>Uraian</th><th class="r">Jumlah (Rp)</th></tr>
-    <tr><td>Penghasilan Bruto Kena Pajak (setahun)</td><td class="r">{{ number_format($data['bruto_taxable'], 0, ',', '.') }}</td></tr>
-    @if($data['bonus_tax'] > 0)
-    <tr><td>PPh21 atas Bonus / Insentif</td><td class="r">{{ number_format($data['bonus_tax'], 0, ',', '.') }}</td></tr>
-    @endif
+    @php $A = $data['annual']; $f = fn ($n) => number_format((int) $n, 0, ',', '.'); @endphp
+    <tr><td>Gaji, tunjangan & penghasilan teratur lain (kena pajak)</td><td class="r">{{ $f($data['bruto_taxable']) }}</td></tr>
+    @if($data['bonus_gross'] > 0)<tr><td>Bonus / insentif (kena pajak)</td><td class="r">{{ $f($data['bonus_gross']) }}</td></tr>@endif
+    <tr><td>Jumlah penghasilan bruto</td><td class="r">{{ $f($A['gross']) }}</td></tr>
+    <tr><td>Biaya jabatan (5%, maks. Rp 500.000/bulan)</td><td class="r">({{ $f($A['biaya_jabatan']) }})</td></tr>
+    <tr><td>Iuran pensiun / JHT yang dibayar karyawan</td><td class="r">({{ $f($A['pension']) }})</td></tr>
+    <tr><td>Penghasilan neto setahun</td><td class="r">{{ $f($A['neto']) }}</td></tr>
+    <tr><td>PTKP ({{ $data['ptkp_status'] }})</td><td class="r">({{ $f($A['ptkp']) }})</td></tr>
+    <tr><td>Penghasilan Kena Pajak (PKP)</td><td class="r">{{ $f($A['pkp']) }}</td></tr>
+    <tr><td>PPh Pasal 21 terutang setahun (tarif Pasal 17){{ $data['has_npwp'] ? '' : ' + 20% tanpa NPWP' }}</td><td class="r">{{ $f($data['pph_terutang']) }}</td></tr>
     <tr class="total"><td>PPh Pasal 21 Yang Telah Dipotong (setahun)</td><td class="r">{{ number_format($data['pph21'], 0, ',', '.') }}</td></tr>
+    <tr><td>{{ $data['selisih'] > 0 ? 'Kurang potong' : ($data['selisih'] < 0 ? 'Lebih potong' : 'Selisih') }}</td><td class="r">{{ number_format(abs($data['selisih']), 0, ',', '.') }}</td></tr>
   </table>
 
   <div class="sign">

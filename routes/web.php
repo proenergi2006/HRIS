@@ -76,6 +76,9 @@ use App\Http\Controllers\HR\ThrController;
 use App\Http\Controllers\HR\BonusController;
 use App\Http\Controllers\HR\LoanController;
 use App\Http\Controllers\HR\BuktiPotongController;
+use App\Http\Controllers\HR\HolidayController;
+use App\Http\Controllers\HR\BpjsController;
+use App\Http\Controllers\HR\SeveranceController;
 use App\Http\Controllers\HR\RosterController;
 use App\Http\Controllers\HR\OffboardingController;
 use App\Http\Controllers\AnnouncementController;
@@ -493,6 +496,22 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::post('/salary/{employee}',   [PayrollController::class, 'salaryUpdate'])->name('salary.update');
     });
 
+    // Kepatuhan payroll: kalender libur nasional, tarif & rekap BPJS, pengaturan lembur
+    Route::middleware('permission:payroll.view')->group(function () {
+        Route::get('/holidays',               [HolidayController::class, 'index'])->name('holidays.index');
+        Route::post('/holidays',              [HolidayController::class, 'store'])->name('holidays.store');
+        Route::post('/holidays/seed-fixed',   [HolidayController::class, 'seedFixed'])->name('holidays.seed');
+        Route::delete('/holidays/{holiday}',  [HolidayController::class, 'destroy'])->name('holidays.destroy');
+
+        Route::get('/bpjs',                   [BpjsController::class, 'index'])->name('bpjs.index');
+        Route::post('/bpjs',                  [BpjsController::class, 'save'])->name('bpjs.save');
+        Route::post('/bpjs/settings',         [BpjsController::class, 'saveSettings'])->name('bpjs.settings');
+        Route::post('/bpjs/apply',            [BpjsController::class, 'applyToComponents'])->name('bpjs.apply');
+        Route::get('/bpjs/recap/{period}',    [BpjsController::class, 'recap'])->name('bpjs.recap');
+
+        Route::get('/payroll-tax/annual',     [BuktiPotongController::class, 'annualCsv'])->name('tax.annual-csv');
+    });
+
     // THR (Tunjangan Hari Raya)
     Route::middleware('permission:payroll.view')->prefix('thr')->name('thr.')->group(function () {
         Route::get('/',                  [ThrController::class, 'index'])->name('index');
@@ -569,6 +588,11 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::get('/{employee}',                 [OffboardingController::class, 'show'])->name('show');
         Route::post('/{employee}/tasks/{task}/toggle', [OffboardingController::class, 'toggleTask'])->name('tasks.toggle');
         Route::put('/{employee}/exit',            [OffboardingController::class, 'updateExit'])->name('exit.update');
+    });
+
+    Route::middleware('permission:offboarding.view')->prefix('severance')->name('severance.')->group(function () {
+        Route::get('/{employee}',        [SeveranceController::class, 'show'])->name('show');
+        Route::post('/{employee}/apply', [SeveranceController::class, 'apply'])->name('apply');
     });
 
     // Kebijakan cuti (carry-forward / kuota per golongan)

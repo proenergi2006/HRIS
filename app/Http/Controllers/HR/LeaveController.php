@@ -112,9 +112,10 @@ class LeaveController extends Controller
         $start     = \Carbon\Carbon::parse($data['start_date']);
         $end       = \Carbon\Carbon::parse($data['end_date']);
         $totalDays = 0;
+        $holidays  = \App\Models\HR\PublicHoliday::between($start, $end);   // libur nasional & cuti bersama tidak memotong jatah cuti
         $current   = $start->copy();
         while ($current->lte($end)) {
-            if (! $current->isWeekend()) $totalDays++;
+            if (! $current->isWeekend() && ! isset($holidays[$current->toDateString()])) $totalDays++;
             $current->addDay();
         }
 
@@ -267,8 +268,9 @@ class LeaveController extends Controller
         $start = \Carbon\Carbon::parse($data['start_date']);
         $end   = \Carbon\Carbon::parse($data['end_date']);
         $totalDays = 0;
+        $holidays  = \App\Models\HR\PublicHoliday::between($start, $end);
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
-            if (! $d->isWeekend()) $totalDays++;
+            if (! $d->isWeekend() && ! isset($holidays[$d->toDateString()])) $totalDays++;
         }
 
         $attachPath = null;
