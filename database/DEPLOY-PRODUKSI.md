@@ -170,6 +170,17 @@ Menjalankan (lihat `routes/console.php`):
 `backup:database` 01:00 (**butuh `mysqldump` di PATH**) · `leave:expire-carry` 02:30 ·
 `leave:year-end` 1 Jan 02:00 · `hr:remind-birthdays` 07:00 (ulang tahun & hari jadi
 kerja) · `survey:auto-recur` 06:00 (buka otomatis putaran pulse/eNPS berkala).
+`attendance:auto-fill` 03:00 (cuti → absensi + alpha otomatis, 7 hari terakhir).
+
+> ⚠️ **JANGAN LUPA — aktifkan `schedule:run` di server.** Tanpa baris cron di atas, SEMUA tugas
+> terjadwal tidak jalan (alpha otomatis, backup DB, pengingat kontrak, dst). Langkah:
+> 1. `sudo crontab -u www-data -e` (ganti `www-data` dengan user pemilik folder `storage/`),
+>    tempel baris cron di atas dengan path aplikasi & PHP yang benar (`which php`).
+> 2. Cek: `crontab -l` dan `php artisan schedule:list` (harus muncul `attendance:auto-fill`).
+> 3. Cek zona waktu: `APP_TIMEZONE=Asia/Jakarta` di `.env`, lalu `php artisan config:clear`
+>    (kalau UTC, "03:00" jatuh di 10:00 WIB).
+> 4. Uji tanpa menunggu: `php artisan attendance:auto-fill --dry`.
+> Panel hosting: aaPanel → Cron → Shell Script tiap 1 menit; cPanel → Cron Jobs tiap menit.
 
 ---
 

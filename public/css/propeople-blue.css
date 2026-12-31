@@ -310,6 +310,9 @@ hr { border-top-color: var(--pp-line); }
   html.pp-h body.has-sidebar .main { padding-left: 0; padding-top: calc(4.0625rem + 44px); }
   html.pp-h #sidebar, html.pp-h .js-side-nav, html.pp-h .mobile-nav-backdrop { display: none !important; }
   html.pp-h .navbar-brand-wrapper { width: auto; min-width: 190px; }
+  /* header (profil, bahasa, notifikasi) harus di atas bar menu horizontal agar dropdown tidak tertutup */
+  html.pp-h header.header { z-index: 20; }
+  html.pp-h header.header .unfold, html.pp-h header.header .dropdown-menu { z-index: 21; }
 
   html.pp-h #ppHnav { display: block; position: fixed; z-index: 11; left: 0; right: 0; top: 4.0625rem; height: 44px;
     background: var(--pp-surface); border-bottom: 1px solid var(--pp-line); }
