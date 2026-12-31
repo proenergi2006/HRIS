@@ -138,6 +138,7 @@
     var st = window.PPTheme ? window.PPTheme.get() : { theme: 'light', primary: 'navy' };
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppLayout]'), function (r) { r.checked = r.value === mode(); });
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppTheme]'), function (r) { r.checked = r.value === st.theme; });
+    Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppDensity]'), function (r) { r.checked = r.value === (root.classList.contains('pp-dense') ? 'compact' : 'comfortable'); });
     Array.prototype.forEach.call(panelEl.querySelectorAll('.pp-sw'), function (b) {
       var on = b.getAttribute('data-c') === st.primary; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
@@ -172,18 +173,26 @@
         '<div class="pp-cfg-title pp-mt">' + (T.layout || 'Tata letak menu') + '</div>' +
         '<label class="pp-cfg-opt"><input type="radio" name="ppLayout" value="vertical"> <span>' + (T.vertical || 'Vertikal (samping)') + '</span></label>' +
         '<label class="pp-cfg-opt"><input type="radio" name="ppLayout" value="horizontal"> <span>' + (T.horizontal || 'Horizontal (atas)') + '</span></label>' +
+        '<div class="pp-cfg-title pp-mt">' + (T.density || 'Kepadatan tabel') + '</div>' +
+        '<div class="pp-seg pp-seg-2">' +
+          '<label><input type="radio" name="ppDensity" value="comfortable"><span>' + (T.comfortable || 'Lega') + '</span></label>' +
+          '<label><input type="radio" name="ppDensity" value="compact"><span>' + (T.compact || 'Rapat') + '</span></label>' +
+        '</div>' +
         '<button type="button" class="pp-cfg-reset">' + (T.reset || 'Kembalikan ke bawaan') + '</button>' +
         '<div class="pp-cfg-note">' + (T.note || 'Pilihan tersimpan di browser ini.') + '</div>' +
       '</div>';
     document.body.appendChild(wrap);
     var btn = wrap.querySelector('.pp-cfg-btn'); panelEl = wrap.querySelector('.pp-cfg-panel');
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppLayout]'), function (r) { r.addEventListener('change', function () { setMode(r.value); }); });
+    Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppDensity]'), function (r) { r.addEventListener('change', function () {
+      var c = r.value === 'compact'; root.classList.toggle('pp-dense', c); try { localStorage.setItem('pp-density', r.value); } catch (e) {} syncUI(); }); });
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppTheme]'), function (r) { r.addEventListener('change', function () { window.PPTheme && window.PPTheme.set('pp-theme', r.value); syncUI(); }); });
     Array.prototype.forEach.call(panelEl.querySelectorAll('button.pp-sw'), function (b) { b.addEventListener('click', function () { window.PPTheme && window.PPTheme.set('pp-primary', b.getAttribute('data-c')); syncUI(); }); });
     var ci = panelEl.querySelector('input[type=color]');
     ci.addEventListener('input', function () { window.PPTheme && window.PPTheme.set('pp-primary', ci.value); syncUI(); });
     panelEl.querySelector('.pp-cfg-reset').addEventListener('click', function () {
       if (window.PPTheme) { window.PPTheme.set('pp-theme', 'light'); window.PPTheme.set('pp-primary', 'navy'); }
+      root.classList.remove('pp-dense'); try { localStorage.removeItem('pp-density'); } catch (e) {}
       setMode('vertical'); syncUI();
     });
     btn.addEventListener('click', function () {

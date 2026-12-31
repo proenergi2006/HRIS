@@ -65,4 +65,37 @@ class KudosController extends Controller
 
         return back()->with('success', __('Apresiasi terkirim ke :name.', ['name' => $kudos->toEmployee?->name]));
     }
+
+    /** Ucapan ulang tahun satu klik dari dashboard: sekali per pasangan per tahun, hanya untuk yang berulang tahun dalam jendela ±3 hari. */
+    public function birthday(Request $request)
+    {
+        $me = $request->user()->employee;
+        abort_unless($me, 403, __('Akun Anda belum terhubung ke data karyawan.'));
+        $data = $request->validate(['to_employee_id' => 'required|exists:employees,id', 'note' => 'nullable|string|max:200']);
+        $to = \App\Models\Employee::findOrFail($data['to_employee_id']);
+        abort_if($to->id === $me->id, 422, __('Tidak bisa memberi apresiasi ke diri sendiri.'));
+
+        $near = $to->birth_date && collect(range(-3, 7))->contains(function ($d) use ($to) {
+            return $to->birth_date->format('m-d') === now()->addDays($d)->format('m-d');
+        });
+        abort_unless($near, 422, __('Belum waktunya mengucapkan ulang tahun.'));
+
+        $already = Kudos::where('from_employee_id', $me->id)->where('to_employee_id', $to->id)
+            ->where('category', 'birthday')->whereYear('created_at', now()->year)->exists();
+        if ($already) {
+            return back()->with('success', __('Anda sudah mengirim ucapan ke :name.', ['name' => $to->name]));
+        }
+
+        $note = trim((string) ($data['note'] ?? ''));
+        $msg = $note !== '' ? $note : __('Selamat ulang tahun! Semoga sehat, bahagia, dan sukses selalu.');
+        Kudos::create(['from_employee_id' => $me->id, 'to_employee_id' => $to->id, 'company_id' => $me->company_id, 'category' => 'birthday', 'message' => $msg]);
+
+        if ($toUser = $to->user) {
+            $toUser->notify(new GenericNotification(
+                __('Ucapan ulang tahun untuk Anda'), $me->name . ': "' . \Illuminate\Support\Str::limit($msg, 80) . '"', route('dashboard'), Kudos::$categoryIcons['birthday']
+            ));
+        }
+
+        return back()->with('success', __('Ucapan terkirim ke :name.', ['name' => $to->name]));
+    }
 }

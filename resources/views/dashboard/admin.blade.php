@@ -24,6 +24,9 @@
     </span>
 </form>
 
+@include('dashboard._kpi-strip')
+
+
 {{-- ── Tab Navigation ── --}}
 <ul class="nav nav-tabs mb-4" id="dashTabs" role="tablist">
     <li class="nav-item">

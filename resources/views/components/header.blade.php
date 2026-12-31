@@ -502,6 +502,12 @@ $notifCount = $notifItems->count();
                   {{ __('common.profile') }}
                 </a>
               </li>
+              <li class="unfold-item">
+                <a class="unfold-link d-flex align-items-center text-nowrap" href="#" data-pp-tour>
+                  <span class="unfold-item-icon mr-3"><i class="gd-light-bulb"></i></span>
+                  {{ __('Tur singkat') }}
+                </a>
+              </li>
               <li class="unfold-item unfold-item-has-divider">
                 <a class="unfold-link d-flex align-items-center text-nowrap" href="{{ route('logout') }}"
                    onclick="event.preventDefault();ppLogout(document.getElementById('logout-form'));">

@@ -171,6 +171,7 @@ Menjalankan (lihat `routes/console.php`):
 `leave:year-end` 1 Jan 02:00 · `hr:remind-birthdays` 07:00 (ulang tahun & hari jadi
 kerja) · `survey:auto-recur` 06:00 (buka otomatis putaran pulse/eNPS berkala).
 `attendance:auto-fill` 03:00 (cuti → absensi + alpha otomatis, 7 hari terakhir).
+`hr:weekly-digest` Senin 07:30 (ringkasan SDM ke email peran `hr_manager`, `ceo`, `cfo`). **Mati bawaan** — nyalakan dengan `HR_DIGEST_ENABLED=true` di `.env` setelah `MAIL_*` terisi; uji dulu: `php artisan hr:weekly-digest --dry` lalu `php artisan hr:weekly-digest --to=emailanda@…`. Ubah penerima lewat `HR_DIGEST_ROLES=hr_manager,ceo,cfo`.
 
 > ⚠️ **JANGAN LUPA — aktifkan `schedule:run` di server.** Tanpa baris cron di atas, SEMUA tugas
 > terjadwal tidak jalan (alpha otomatis, backup DB, pengingat kontrak, dst). Langkah:

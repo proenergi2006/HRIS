@@ -349,6 +349,12 @@
       <li class="side-nav-menu-item {{ Request::is('kudos*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('kudos.index') }}"><i class="gd-heart mr-2"></i>{{ __('Apresiasi / Kudos') }}</a>
       </li>
+      <li class="side-nav-menu-item {{ Request::is('kalender-tim*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('team-calendar.index') }}"><i class="gd-calendar mr-2"></i>{{ __('Kalender Tim') }}</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('direktori*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('directory.index') }}"><i class="gd-id-badge mr-2"></i>{{ __('Direktori Karyawan') }}</a>
+      </li>
       @if($sidebarUser?->employee)
       <li class="side-nav-menu-item {{ Request::is('referrals*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('recruitment.referrals.index') }}"><i class="gd-user mr-2"></i>{{ __('Referensikan Kandidat') }}</a>

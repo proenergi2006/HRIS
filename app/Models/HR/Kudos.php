@@ -19,6 +19,7 @@ class Kudos extends Model
         'customer_focus' => 'Fokus Pelanggan',
         'integrity'      => 'Integritas',
         'excellence'     => 'Kinerja Unggul',
+        'birthday'       => 'Ucapan Ulang Tahun',
     ];
 
     public static array $categoryIcons = [
@@ -28,6 +29,7 @@ class Kudos extends Model
         'customer_focus' => 'gd-heart',
         'integrity'      => 'gd-shield',
         'excellence'     => 'gd-star',
+        'birthday'       => 'gd-gift',
     ];
 
     public function fromEmployee(): BelongsTo { return $this->belongsTo(Employee::class, 'from_employee_id'); }

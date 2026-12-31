@@ -24,4 +24,11 @@ return [
         // Kota asal default perjalanan dinas (titik berangkat & kembali).
         'home_base' => env('COMPANY_HOME_BASE', 'Jakarta'),
     ],
+
+    // Ringkasan SDM mingguan lewat email (Senin 07:30). Mati secara bawaan —
+    // nyalakan dengan HR_DIGEST_ENABLED=true setelah MAIL_* di .env terkonfigurasi.
+    'digest' => [
+        'enabled' => (bool) env('HR_DIGEST_ENABLED', false),
+        'roles'   => array_filter(array_map('trim', explode(',', (string) env('HR_DIGEST_ROLES', 'hr_manager,ceo,cfo')))),
+    ],
 ];

@@ -49,3 +49,6 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} apply(); }
   };
 })();
+
+/* Kepadatan tabel (lega/rapat) — diterapkan lebih awal agar tidak berkedip */
+(function () { try { if (localStorage.getItem('pp-density') === 'compact') document.documentElement.classList.add('pp-dense'); } catch (e) {} })();

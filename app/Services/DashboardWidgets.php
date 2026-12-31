@@ -41,6 +41,7 @@ class DashboardWidgets
             'announcements' => $this->safe(fn () => $this->announcements($user), collect()),
             'celebrations'  => $this->safe(fn () => $this->celebrations($employee), ['birthdays' => collect(), 'anniversaries' => collect(), 'newcomers' => collect()]),
             'mine'          => $this->safe(fn () => $this->mine($employee), null),
+            'actions'       => $this->safe(fn () => $this->actions($user), []),
             'shortcuts'     => $this->safe(fn () => \App\Models\UserShortcut::where('user_id', $user->id)->orderBy('id')->get(['title', 'url']), collect()),
             'moment'        => $this->safe(fn () => $this->moment($employee), ['birthday' => false, 'anniversary' => null, 'keys' => []]),
         ];
@@ -99,6 +100,16 @@ class DashboardWidgets
             ->map(fn ($e) => ['name' => $e->name, 'avatar' => $e->avatarUrl(), 'id' => $e->id, 'in' => $within($e->birth_date), 'date' => $e->birth_date])
             ->filter(fn ($r) => $r['in'] !== null)->sortBy('in')->values();
 
+        $wished = $viewer
+            ? \App\Models\HR\Kudos::where('from_employee_id', $viewer->id)->where('category', 'birthday')->whereYear('created_at', now()->year)->pluck('to_employee_id')->all()
+            : [];
+        $birthdays = $birthdays->map(function ($r) use ($wished, $viewer) {
+            $r['can_wish'] = $viewer && $r['id'] !== $viewer->id && $r['in'] <= 3;
+            $r['wished']   = in_array($r['id'], $wished, true);
+
+            return $r;
+        });
+
         $anniversaries = (clone $base)->whereNotNull('start_date')
             ->where('start_date', '<=', $today->copy()->subYear()->addDays(self::WINDOW_DAYS))
             ->get(['id', 'name', 'photo', 'start_date'])
@@ -120,6 +131,39 @@ class DashboardWidgets
             ->map(fn ($e) => ['name' => $e->name, 'avatar' => $e->avatarUrl(), 'id' => $e->id, 'since' => $e->start_date]);
 
         return compact('birthdays', 'anniversaries', 'newcomers');
+    }
+
+    /** Hal yang menunggu tindakan pengguna ini: persetujuan, onboarding, draft cuti, pengumuman belum dibaca. */
+    public function actions(User $user): array
+    {
+        $out = [];
+
+        $engine = app(ApprovalEngine::class);
+        $pending = $engine->pendingStepsFor($user)->with('request')->limit(100)->get()
+            ->filter(fn ($s) => $engine->canActOn($s, $user))->count();
+        if ($pending > 0) {
+            $out[] = ['n' => $pending, 'tone' => 'warn', 'label' => __('Persetujuan menunggu keputusan Anda'), 'cta' => __('Buka kotak persetujuan'), 'url' => route('approval.inbox.index')];
+        }
+
+        $employee = $user->employee;
+        if ($employee) {
+            $ob = $employee->onboardingTasks()->where('is_done', false)->count();
+            if ($ob > 0) {
+                $out[] = ['n' => $ob, 'tone' => 'info', 'label' => __('Langkah onboarding belum selesai'), 'cta' => __('Lanjutkan'), 'url' => route('onboarding.mine')];
+            }
+            $draft = \App\Models\HR\LeaveRequest::where('employee_id', $employee->id)->where('status', 'draft')->count();
+            if ($draft > 0) {
+                $out[] = ['n' => $draft, 'tone' => 'info', 'label' => __('Pengajuan cuti masih draft'), 'cta' => __('Selesaikan'), 'url' => route('leave.mine.index')];
+            }
+        }
+
+        $read = \App\Models\AnnouncementRead::where('user_id', $user->id)->pluck('announcement_id');
+        $unread = Announcement::published()->visibleTo($user)->whereNotIn('id', $read)->count();
+        if ($unread > 0) {
+            $out[] = ['n' => $unread, 'tone' => 'info', 'label' => __('Pengumuman belum dibaca'), 'cta' => __('Baca'), 'url' => route('announcements.index')];
+        }
+
+        return $out;
     }
 
     /** Momen pribadi hari ini: ulang tahun, hari jadi kerja, cuti baru disetujui → dasar confetti & banner. */
@@ -144,6 +188,9 @@ class DashboardWidgets
             $out['keys'][] = 'leave-' . $id;
         }
         $out['leaveApproved'] = $approved->count();
+        $out['wishes'] = \App\Models\HR\Kudos::with('fromEmployee:id,name')->where('to_employee_id', $employee->id)
+            ->where('category', 'birthday')->where('created_at', '>=', now()->subDays(7))->latest('id')->limit(6)->get()
+            ->map(fn ($k) => ['name' => $k->fromEmployee?->name, 'message' => $k->message])->filter(fn ($w) => $w['name'])->values();
 
         return $out;
     }

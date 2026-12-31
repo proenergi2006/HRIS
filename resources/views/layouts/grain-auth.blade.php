@@ -9,7 +9,12 @@
 
     <title>{{ config('app.name', 'ProPeople') }} - @yield('title')</title>
     <link rel="icon" type="image/png" href="{{ asset('img/propeople-icon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('img/propeople-icon-512.png') }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <meta name="theme-color" content="#0F2A4A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ProPeople">
+    <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 
     <!-- Styles -->
     <link href="{{ asset('graindashboard/css/graindashboard.css') }}" rel="stylesheet">

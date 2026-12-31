@@ -9,7 +9,12 @@
 
     <title>{{ config('app.name', 'ProPeople') }} - @yield('title')</title>
     <link rel="icon" type="image/png" href="{{ asset('img/propeople-icon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('img/propeople-icon-512.png') }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <meta name="theme-color" content="#0F2A4A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ProPeople">
+    <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 
     <!-- Styles -->
     <link href="{{ asset('graindashboard/css/graindashboard.css') }}" rel="stylesheet">
@@ -179,13 +184,35 @@
       $ppI18n = ['menu' => __('Menu'), 'settings' => __('Pengaturan tampilan'), 'layout' => __('Tata letak menu'),
                  'vertical' => __('Vertikal (samping)'), 'horizontal' => __('Horizontal (atas)'), 'note' => __('Pilihan tersimpan di browser ini.'),
                  'appearance' => __('Tema'), 'light' => __('Terang'), 'dark' => __('Gelap'), 'system' => __('Sistem'),
+                 'density' => __('Kepadatan tabel'), 'comfortable' => __('Lega'), 'compact' => __('Rapat'),
                  'color' => __('Warna utama'), 'custom' => __('Warna sendiri'), 'reset' => __('Kembalikan ke bawaan'),
                  'searchTitle' => __('Pencarian cepat'), 'searchPlaceholder' => __('Cari halaman atau karyawan…'), 'searchRecent' => __('Terakhir dibuka'),
                  'searchPages' => __('Halaman'), 'searchEmployees' => __('Karyawan'), 'searchEmpty' => __('Tidak ada hasil untuk'), 'searchInactive' => __('nonaktif'),
-                 'searchMove' => __('pilih'), 'searchOpen' => __('buka'), 'searchClose' => __('tutup')];
+                 'searchMove' => __('pilih'), 'searchOpen' => __('buka'), 'searchClose' => __('tutup'),
+                 'kbTitle' => __('Pintasan keyboard'), 'kbSearch' => __('Pencarian cepat'), 'kbHelp' => __('Bantuan pintasan ini'), 'kbDashboard' => __('Dashboard'),
+                 'kbLeave' => __('Cuti saya'), 'kbPayslip' => __('Slip gaji saya'), 'kbAnnouncements' => __('Pengumuman'), 'kbCalendar' => __('Kalender tim'),
+                 'kbDirectory' => __('Direktori karyawan'), 'kbProfile' => __('Profil saya'), 'kbPending' => __('Tekan huruf berikutnya…'), 'kbHelpShort' => __('bantuan'),
+                 'tourReplay' => __('Ulangi tur singkat'), 'tourSkip' => __('Lewati'), 'tourPrev' => __('Kembali'), 'tourNext' => __('Lanjut'), 'tourDone' => __('Selesai'),
+                 'tourMenuTitle' => __('Menu utama'), 'tourMenu' => __('Semua modul ada di sini sesuai hak akses Anda. Bisa diganti ke tata letak horizontal lewat tombol pengaturan.'),
+                 'tourSearchTitle' => __('Pencarian cepat'), 'tourSearch' => __('Tekan Ctrl+K (atau /) untuk loncat ke halaman mana pun, atau mencari karyawan.'),
+                 'tourPinTitle' => __('Sematkan halaman'), 'tourPin' => __('Klik bintang untuk menyematkan halaman favorit. Muncul sebagai pintasan di dashboard.'),
+                 'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
+                 'tourCfgTitle' => __('Tampilan'), 'tourCfg' => __('Ganti tema terang/gelap, warna utama, tata letak menu, dan kepadatan tabel. Tekan ? kapan saja untuk daftar pintasan keyboard.')];
+      $ppRoutes = array_filter([
+          'dashboard' => route('dashboard'),
+          'leave' => \Illuminate\Support\Facades\Route::has('leave.mine.index') ? route('leave.mine.index') : null,
+          'payslip' => \Illuminate\Support\Facades\Route::has('payroll.my.index') ? route('payroll.my.index') : null,
+          'announcements' => route('announcements.index'),
+          'calendar' => \Illuminate\Support\Facades\Route::has('team-calendar.index') ? route('team-calendar.index') : null,
+          'directory' => \Illuminate\Support\Facades\Route::has('directory.index') ? route('directory.index') : null,
+          'profile' => route('profile.edit'),
+      ]);
     @endphp
     <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
     @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees'));</script>@endcan
+    <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); }); }</script>
+    <script>window.PP_ROUTES = {!! json_encode($ppRoutes, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    <script src="{{ asset('js/propeople-extras.js') }}?v={{ @filemtime(public_path('js/propeople-extras.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-search.js') }}?v={{ @filemtime(public_path('js/propeople-search.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-polish.js') }}?v={{ @filemtime(public_path('js/propeople-polish.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-hnav.js') }}?v={{ @filemtime(public_path('js/propeople-hnav.js')) }}" defer></script>

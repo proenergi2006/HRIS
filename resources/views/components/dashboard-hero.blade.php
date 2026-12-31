@@ -14,6 +14,14 @@
     @elseif(!empty($w['moment']['leaveApproved']))
         <div class="pp-moment">{{ __('Kabar baik: pengajuan cuti Anda sudah disetujui.') }}</div>
     @endif
+    @if(!empty($w['moment']['wishes']) && $w['moment']['wishes']->count())
+        <div class="pp-wishes">
+            <div class="pp-wishes-title">{{ __('Ucapan untuk Anda') }}</div>
+            @foreach($w['moment']['wishes'] as $wish)
+                <div class="pp-wish-item"><strong>{{ $wish['name'] }}</strong> — {{ $wish['message'] }}</div>
+            @endforeach
+        </div>
+    @endif
     <div class="pp-hero-main">
         <div>
             <div class="pp-hero-hello">{{ __($w['greeting']) }}{{ $w['firstName'] !== '' ? ', ' . $w['firstName'] : '' }}</div>
@@ -81,6 +89,21 @@
     @endif
 </div>
 
+@if(count($w['actions']))
+<div class="card mb-3 mb-md-4 pp-actions">
+    <div class="card-header font-weight-bold">{{ __('Perlu tindakan saya') }}</div>
+    <div class="card-body p-0">
+        @foreach($w['actions'] as $act)
+        <div class="pp-act">
+            <span class="pp-act-n pp-act-{{ $act['tone'] }}">{{ $act['n'] }}</span>
+            <span class="pp-act-label">{{ $act['label'] }}</span>
+            <a href="{{ $act['url'] }}" class="btn btn-sm btn-outline-primary">{{ $act['cta'] }}</a>
+        </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
 <div class="row mb-3 mb-md-4">
     <div class="col-lg-7 mb-3 mb-lg-0">
         <div class="card h-100">
@@ -118,7 +141,16 @@
                         @include('components.avatar', ['name' => $b['name'], 'url' => $b['avatar'], 'tone' => ''])
                         <span class="pp-cel-body"><span class="pp-cel-name">{{ $b['name'] }}</span>
                             <span class="pp-cel-sub">{{ __('Ulang tahun') }} · {{ $b['date']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j F') }}</span></span>
-                        <span class="pp-cel-when {{ $b['in'] === 0 ? 'is-today' : '' }}">{{ $when($b['in']) }}</span>
+                        @if($b['can_wish'] && ! $b['wished'])
+                            <form method="POST" action="{{ route('kudos.birthday') }}" class="m-0" data-no-loading>@csrf
+                                <input type="hidden" name="to_employee_id" value="{{ $b['id'] }}">
+                                <button class="btn btn-sm btn-outline-primary pp-wish">{{ __('Beri ucapan') }}</button>
+                            </form>
+                        @elseif($b['wished'])
+                            <span class="pp-cel-when">{{ __('Terkirim') }}</span>
+                        @else
+                            <span class="pp-cel-when {{ $b['in'] === 0 ? 'is-today' : '' }}">{{ $when($b['in']) }}</span>
+                        @endif
                     </div>
                 @endforeach
                 @foreach($cel['anniversaries'] as $b)

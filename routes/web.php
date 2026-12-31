@@ -276,6 +276,27 @@ Route::middleware('auth')->group(function () {
 // ── Pintasan favorit (sematkan halaman) — per pengguna ──
 Route::middleware('auth')->post('/shortcuts/toggle', [\App\Http\Controllers\ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
 
+// ── PWA: manifest dinamis (mengikuti base URL) ──
+Route::get('/manifest.webmanifest', function () {
+    return response()->json([
+        'name' => 'ProPeople', 'short_name' => 'ProPeople', 'description' => 'HRIS PT. Pro Energi',
+        'start_url' => route('dashboard'), 'scope' => url('/') . '/', 'display' => 'standalone',
+        'background_color' => '#F6F7F9', 'theme_color' => '#0F2A4A', 'lang' => 'id',
+        'icons' => [
+            ['src' => asset('pwa/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => asset('pwa/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+        ],
+    ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES);
+})->name('pwa.manifest');
+
+// ── Kalender tim & direktori karyawan — semua user login ──
+Route::middleware('auth')->group(function () {
+    Route::get('/kalender-tim', [\App\Http\Controllers\TeamCalendarController::class, 'index'])->name('team-calendar.index');
+    Route::get('/direktori', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
+    Route::get('/direktori/{employee}', [\App\Http\Controllers\DirectoryController::class, 'show'])->name('directory.show');
+    Route::get('/direktori/{employee}/vcard', [\App\Http\Controllers\DirectoryController::class, 'vcard'])->name('directory.vcard');
+});
+
 // ── Avatar karyawan — semua user login ──
 Route::middleware('auth')->get('/avatar/{employee}', [\App\Http\Controllers\AvatarController::class, 'show'])->name('employees.avatar');
 
@@ -300,6 +321,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('kudos')->name('kudos.')->group(function () {
     Route::get('/',  [KudosController::class, 'index'])->name('index');
     Route::post('/', [KudosController::class, 'store'])->name('store');
+    Route::post('/ulang-tahun', [KudosController::class, 'birthday'])->name('birthday');
 });
 
 // ── Survey Engagement — semua user login isi; kelola pakai permission survey.edit ──

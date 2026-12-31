@@ -28,6 +28,7 @@
               <label class="small font-weight-bold">{{ __('Kategori') }}</label>
               <select name="category" class="form-control form-control-sm" required>
                 @foreach(\App\Models\HR\Kudos::$categoryLabels as $k => $lbl)
+                  @continue($k === 'birthday')
                   <option value="{{ $k }}" @selected(old('category') === $k)>{{ $lbl }}</option>
                 @endforeach
               </select>
