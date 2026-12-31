@@ -7,6 +7,9 @@
 @endphp
 
 <div class="pp-hero card mb-3 mb-md-4"@if(!empty($w['moment']['keys'])) data-confetti='@json($w['moment']['keys'])'@endif>
+    @if(!empty($w['moment']['season']))
+        <div class="pp-moment pp-moment-season">{{ $w['moment']['season']['text'] }}</div>
+    @endif
     @if($w['moment']['birthday'])
         <div class="pp-moment">{{ __('Selamat ulang tahun, :name! Semoga sehat dan sukses selalu.', ['name' => $w['firstName']]) }}</div>
     @elseif($w['moment']['anniversary'])
@@ -134,6 +137,39 @@
         <div class="small text-muted mb-1">{{ __('Belum lengkap:') }}</div>
         <div>@foreach(array_slice($mine['complete']['missing'], 0, 5) as $m)<span class="pp-miss">{{ __($m) }}</span>@endforeach @if(count($mine['complete']['missing']) > 5)<span class="pp-miss">+{{ count($mine['complete']['missing']) - 5 }}</span>@endif</div>
         <div class="small text-muted mt-2">{{ __('Hubungi HR untuk melengkapi data Anda.') }}</div>
+      </div>
+    </div>
+  </div>
+  @endif
+</div>
+@endif
+
+@php $out = $w['outToday'] ?? null; $pulse = $w['pulse'] ?? null; @endphp
+@if(($out && ($out['today']->count())) || $pulse)
+<div class="row mb-3 mb-md-4">
+  @if($out && $out['today']->count())
+  <div class="{{ $pulse ? 'col-lg-7' : 'col-12' }} mb-3 mb-lg-0">
+    <div class="card h-100 pp-out">
+      <div class="card-header font-weight-bold d-flex justify-content-between"><span>{{ $out['hr'] ? __('Tidak masuk hari ini') : __('Tim yang tidak masuk hari ini') }}</span><span class="badge badge-light">{{ $out['today']->count() }}</span></div>
+      <div class="card-body py-2">
+        @foreach($out['today']->take(8) as $o)
+          <div class="pp-out-row">@include('components.avatar', ['name' => $o['name'], 'url' => null, 'tone' => 'pp-av-navy'])<span class="pp-out-name">{{ $o['name'] }}</span><span class="pp-out-type">{{ $o['type'] }}</span><span class="pp-out-until">{{ __('s/d') }} {{ $o['until']->format('d/m') }}</span></div>
+        @endforeach
+        @if($out['today']->count() > 8)<div class="small text-muted mt-1">+{{ $out['today']->count() - 8 }} {{ __('lainnya') }}</div>@endif
+        @if($out['back']->count())<div class="small text-muted mt-2">{{ __('Kembali besok') }}: {{ $out['back']->pluck('name')->take(4)->implode(', ') }}</div>@endif
+      </div>
+    </div>
+  </div>
+  @endif
+  @if($pulse)
+  <div class="{{ ($out && $out['today']->count()) ? 'col-lg-5' : 'col-12' }}">
+    <div class="card h-100 pp-pulse">
+      <div class="card-header font-weight-bold">{{ __('Bagaimana minggu ini?') }}</div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('pulse.store') }}" class="pp-pulse-faces">@csrf
+          @foreach($pulse['faces'] as $sc => $face)<button name="score" value="{{ $sc }}" type="submit" class="pp-face" aria-label="{{ $sc }}/5">{{ $face }}</button>@endforeach
+        </form>
+        <div class="small text-muted mt-2">{{ __('Satu klik, anonim. HR hanya melihat rata-rata tim.') }}</div>
       </div>
     </div>
   </div>

@@ -31,4 +31,9 @@ return [
         'enabled' => (bool) env('HR_DIGEST_ENABLED', false),
         'roles'   => array_filter(array_map('trim', explode(',', (string) env('HR_DIGEST_ROLES', 'hr_manager,ceo,cfo')))),
     ],
+
+    // Notifikasi ringkasan "Minggu saya" (Jumat 16:00) — hanya di bel notifikasi, tidak kirim email.
+    'my_week' => [
+        'enabled' => (bool) env('HR_MYWEEK_ENABLED', true),
+    ],
 ];

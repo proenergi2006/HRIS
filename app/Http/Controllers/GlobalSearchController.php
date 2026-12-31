@@ -35,4 +35,33 @@ class GlobalSearchController extends Controller
             'initials' => $e->initials(),
         ])->values()]);
     }
+
+    /** Pengumuman, dokumen/kebijakan, dan kudos — untuk semua user login. */
+    public function content(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $q = trim((string) $request->query('q', ''));
+        if (! $user || mb_strlen($q) < 2) {
+            return response()->json(['results' => []]);
+        }
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        $out = [];
+
+        try {
+            foreach (\App\Models\Announcement::published()->visibleTo($user)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('body', 'like', $like))->latest('id')->limit(4)->get() as $a) {
+                $out[] = ['title' => $a->title, 'sub' => __('Pengumuman'), 'url' => route('announcements.show', $a), 'kind' => 'content'];
+            }
+            if (\App\Models\PolicyDocument::ready()) {
+                foreach (\App\Models\PolicyDocument::visibleTo($user)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like))->limit(4)->get() as $d) {
+                    $out[] = ['title' => $d->title, 'sub' => __('Dokumen') . ' · ' . __(\App\Models\PolicyDocument::$categories[$d->category] ?? $d->category), 'url' => route('policies.index', ['q' => $d->title]), 'kind' => 'content'];
+                }
+            }
+            foreach (\App\Models\HR\Kudos::with('toEmployee:id,name', 'fromEmployee:id,name')->where('message', 'like', $like)->latest('id')->limit(3)->get() as $k) {
+                $out[] = ['title' => \Illuminate\Support\Str::limit($k->message, 60), 'sub' => __('Apresiasi') . ' · ' . ($k->fromEmployee?->name ?? '') . ' → ' . ($k->toEmployee?->name ?? ''), 'url' => route('kudos.index'), 'kind' => 'content'];
+            }
+        } catch (\Throwable) {
+        }
+
+        return response()->json(['results' => $out]);
+    }
 }

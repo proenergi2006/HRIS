@@ -41,9 +41,11 @@ class DashboardWidgets
             'announcements' => $this->safe(fn () => $this->announcements($user), collect()),
             'celebrations'  => $this->safe(fn () => $this->celebrations($employee), ['birthdays' => collect(), 'anniversaries' => collect(), 'newcomers' => collect()]),
             'mine'          => $this->safe(fn () => $this->mine($employee), null),
+            'outToday'      => $this->safe(fn () => $this->outToday($user, $employee), ['today' => collect(), 'back' => collect()]),
+            'pulse'         => $this->safe(fn () => $this->pulse($user), null),
             'actions'       => $this->safe(fn () => $this->actions($user), []),
             'shortcuts'     => $this->safe(fn () => \App\Models\UserShortcut::where('user_id', $user->id)->orderBy('id')->get(['title', 'url']), collect()),
-            'moment'        => $this->safe(fn () => $this->moment($employee), ['birthday' => false, 'anniversary' => null, 'keys' => []]),
+            'moment'        => $this->safe(fn () => $this->moment($employee), ['birthday' => false, 'anniversary' => null, 'welcome' => false, 'milestone' => null, 'season' => null, 'keys' => []]),
         ];
     }
 
@@ -166,10 +168,85 @@ class DashboardWidgets
         return $out;
     }
 
+
+    /** Sapaan hari besar dari kalender libur nasional (hari-H atau besoknya). */
+    public function season(): ?array
+    {
+        $today = now()->startOfDay();
+        $hol = \App\Models\HR\PublicHoliday::between($today, $today->copy()->addDay());
+        $todayName = $hol[$today->toDateString()] ?? null;
+        $tomName = $hol[$today->copy()->addDay()->toDateString()] ?? null;
+
+        if ($todayName) {
+            $n = mb_strtolower($todayName);
+            $msg = match (true) {
+                str_contains($n, 'idul fitri'), str_contains($n, 'idulfitri'), str_contains($n, 'lebaran') => __('Selamat Hari Raya Idulfitri! Mohon maaf lahir dan batin.'),
+                str_contains($n, 'idul adha'), str_contains($n, 'iduladha') => __('Selamat Hari Raya Iduladha!'),
+                str_contains($n, 'natal') => __('Selamat Natal! Semoga damai dan sukacita menyertai Anda.'),
+                str_contains($n, 'tahun baru') && ! str_contains($n, 'imlek') && ! str_contains($n, 'islam') => __('Selamat Tahun Baru! Semoga tahun ini penuh kebaikan.'),
+                str_contains($n, 'imlek') => __('Gong Xi Fa Cai! Selamat Tahun Baru Imlek.'),
+                str_contains($n, 'kemerdekaan') => __('Dirgahayu Republik Indonesia! Merdeka!'),
+                default => __('Selamat memperingati :name.', ['name' => $todayName]),
+            };
+
+            return ['today' => true, 'text' => $msg];
+        }
+        if ($tomName) {
+            return ['today' => false, 'text' => __('Besok libur nasional: :name.', ['name' => $tomName])];
+        }
+
+        return null;
+    }
+
+    /** Rekan yang tidak masuk hari ini (cuti/izin/sakit disetujui) + yang kembali besok. */
+    public function outToday(User $user, ?Employee $employee): array
+    {
+        $today = today();
+        $isHr = $user->hasAnyRole(['admin', 'hr_manager', 'hr_admin']);
+
+        $ids = Employee::where('is_active', true)
+            ->when($employee, fn ($q) => $q->where('id', '!=', $employee->id))
+            ->when(! $isHr, function ($q) use ($employee) {
+                if (! $employee) {
+                    return $q->whereRaw('1 = 0');
+                }
+
+                return $q->where(function ($w) use ($employee) {
+                    $w->where('manager_id', $employee->id)
+                        ->when($employee->department_id, fn ($x, $d) => $x->orWhere('department_id', $d))
+                        ->when($employee->manager_id, fn ($x, $m) => $x->orWhere('id', $m)->orWhere('manager_id', $m));
+                });
+            })->pluck('id');
+
+        $leaves = \App\Models\HR\LeaveRequest::with(['employee:id,name', 'leaveType:id,name'])
+            ->whereIn('employee_id', $ids)->whereIn('status', ['approved', 'approved_hr'])
+            ->whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today)
+            ->orderBy('end_date')->limit(40)->get();
+
+        $map = fn ($l) => ['name' => $l->employee?->name, 'type' => $l->leaveType?->name, 'until' => $l->end_date];
+
+        return [
+            'today' => $leaves->map($map)->filter(fn ($r) => $r['name'])->values(),
+            'back'  => $leaves->filter(fn ($l) => $l->end_date->isSameDay($today))->map($map)->filter(fn ($r) => $r['name'])->values(),
+            'hr'    => $isHr,
+        ];
+    }
+
+    /** Kartu denyut mingguan: hanya bila tabel ada dan user belum menjawab minggu ini. */
+    public function pulse(User $user): ?array
+    {
+        if (! \App\Models\PulseCheck::ready()) {
+            return null;
+        }
+        $done = \App\Models\PulseCheck::where('user_id', $user->id)->where('week', \App\Models\PulseCheck::currentWeek())->exists();
+
+        return $done ? null : ['faces' => \App\Models\PulseCheck::FACES];
+    }
+
     /** Momen pribadi hari ini: ulang tahun, hari jadi kerja, cuti baru disetujui → dasar confetti & banner. */
     public function moment(?Employee $employee): array
     {
-        $out = ['birthday' => false, 'anniversary' => null, 'welcome' => false, 'milestone' => null, 'keys' => []];
+        $out = ['birthday' => false, 'anniversary' => null, 'welcome' => false, 'milestone' => null, 'season' => null, 'keys' => []];
         if (! $employee) {
             return $out;
         }
@@ -181,6 +258,10 @@ class DashboardWidgets
         if ($employee->start_date && $employee->start_date->format('m-d') === $today->format('m-d') && $employee->start_date->year < $today->year) {
             $out['anniversary'] = $today->year - $employee->start_date->year;
             $out['keys'][] = 'anniv-' . $today->toDateString();
+        }
+        $out['season'] = $this->season();
+        if ($out['season'] && $out['season']['today']) {
+            $out['keys'][] = 'season-' . $today->toDateString();
         }
         // Karyawan baru: 14 hari pertama → kartu sambutan.
         if ($employee->start_date && $employee->start_date->lte($today) && $employee->start_date->diffInDays($today) <= 14) {

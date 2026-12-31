@@ -168,7 +168,7 @@
       pop.innerHTML = labels.map(function (l, c) {
         return l ? '<label><input type="checkbox" data-c="' + c + '"' + (hidden.indexOf(c) < 0 ? ' checked' : '') + '> ' + esc(l) + '</label>' : '';
       }).join('') + '<button type="button" class="pp-cols-all">' + esc(T.colsAll || 'Tampilkan semua') + '</button>';
-      holder.appendChild(btn); holder.appendChild(pop);
+      holder.appendChild(btn); holder.appendChild(pop); tb.__ppHolder = holder;
       var anchor = tb.closest('.table-responsive') || tb;
       anchor.parentNode.insertBefore(holder, anchor);
       btn.addEventListener('click', function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
@@ -260,11 +260,152 @@
     setTimeout(function () { if (!document.querySelector('.pp-sr-overlay.is-open')) whatsNew(false); }, 1500);
   }
 
+
+  /* ── 8. Ekspor CSV + sorot baris ─────────────────────────────────── */
+  function initCsv() {
+    document.querySelectorAll('table.table').forEach(function (tb) {
+      if (tb.hasAttribute('data-pp-nocsv') || tb.closest('.modal, #ppCfg, .pp-sr-overlay, .pp-cal, .pp-dir, .pp-idc')) return;
+      var hr = tb.tHead && tb.tHead.rows.length === 1 ? tb.tHead.rows[0] : null;
+      var body = tb.tBodies.length ? tb.tBodies[0] : null;
+      if (!hr || !body || body.rows.length < 5 || hr.cells.length < 2) return;
+      var holder = tb.__ppHolder;
+      if (!holder) {
+        holder = document.createElement('div'); holder.className = 'pp-cols';
+        var anchor = tb.closest('.table-responsive') || tb;
+        anchor.parentNode.insertBefore(holder, anchor);
+      }
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-xs btn-outline-secondary ml-1'; b.textContent = T.csv || 'CSV';
+      holder.insertBefore(b, holder.firstChild);
+      b.addEventListener('click', function () {
+        var n = hr.cells.length, keep = [];
+        for (var c = 0; c < n; c++) {
+          var hidden = hr.cells[c].style.display === 'none';
+          var label = hr.cells[c].textContent.trim();
+          if (!hidden && label) keep.push(c);
+        }
+        function cell(t) { t = String(t).replace(/\s+/g, ' ').trim(); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }
+        var lines = [keep.map(function (c) { return cell(hr.cells[c].textContent); }).join(',')];
+        Array.prototype.forEach.call(body.rows, function (r) {
+          if (r.style.display === 'none' || r.cells.length !== n) return;
+          lines.push(keep.map(function (c) { return cell(r.cells[c].textContent); }).join(','));
+        });
+        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = ((document.title || 'tabel').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'tabel') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var tr = e.target.closest && e.target.closest('table.table tbody tr');
+    if (!tr || e.target.closest('a, button, input, select, textarea, label, summary, form')) return;
+    var was = tr.classList.contains('pp-row-hl');
+    document.querySelectorAll('tr.pp-row-hl').forEach(function (x) { x.classList.remove('pp-row-hl'); });
+    if (!was) tr.classList.add('pp-row-hl');
+  });
+
+  /* ── 9. Header tabel menempel saat scroll ────────────────────────── */
+  function stickyTop() {
+    var t = 0, h = document.querySelector('header.header'), hn = document.getElementById('ppHnav');
+    if (h) t = h.getBoundingClientRect().bottom;
+    if (hn && getComputedStyle(hn).display !== 'none') t = Math.max(t, hn.getBoundingClientRect().bottom);
+    return Math.max(0, t);
+  }
+  function initSticky() {
+    document.querySelectorAll('table.table').forEach(function (tb) {
+      if (tb.hasAttribute('data-pp-nosticky') || tb.closest('.modal, #ppCfg, .pp-sr-overlay') || !tb.tHead || !tb.tBodies.length || tb.tBodies[0].rows.length < 12) return;
+      var wrap = document.createElement('div'); wrap.className = 'pp-sticky'; wrap.hidden = true;
+      var clone = document.createElement('table'); clone.className = tb.className;
+      wrap.appendChild(clone); document.body.appendChild(wrap);
+      var scroller = tb.closest('.table-responsive'), shown = false, queued = false;
+      function build() {
+        clone.innerHTML = '';
+        var th = tb.tHead.cloneNode(true);
+        clone.appendChild(th);
+        var o = tb.tHead.rows[0].cells, c = th.rows[0].cells;
+        for (var i = 0; i < o.length; i++) { c[i].style.width = c[i].style.minWidth = c[i].style.maxWidth = o[i].getBoundingClientRect().width + 'px'; c[i].style.boxSizing = 'border-box'; }
+        clone.style.tableLayout = 'fixed';
+      }
+      function update() {
+        queued = false;
+        var r = tb.getBoundingClientRect(), top = stickyTop();
+        var show = r.top < top && r.bottom > top + 80;
+        if (!show) { if (shown) { wrap.hidden = true; shown = false; } return; }
+        if (!shown) { build(); wrap.hidden = false; shown = true; }
+        var box = (scroller || tb).getBoundingClientRect();
+        wrap.style.top = top + 'px'; wrap.style.left = box.left + 'px'; wrap.style.width = (scroller ? scroller.clientWidth : box.width) + 'px';
+        clone.style.width = r.width + 'px'; clone.style.marginLeft = (r.left - box.left) + 'px';
+      }
+      function q() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', q, { passive: true });
+      window.addEventListener('resize', function () { shown = false; q(); });
+      if (scroller) scroller.addEventListener('scroll', q, { passive: true });
+      update();
+    });
+  }
+
+  /* ── 10. Tombol melayang: masukan + mode fokus ───────────────────── */
+  function initFab() {
+    if (document.getElementById('ppFab')) return;
+    var fab = document.createElement('div'); fab.id = 'ppFab';
+    fab.innerHTML =
+      '<button type="button" data-fab="focus" title="' + esc(T.focusOn || 'Mode fokus') + '" aria-label="' + esc(T.focusOn || 'Mode fokus') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
+      '<button type="button" data-fab="fb" title="' + esc(T.fbBtn || 'Kirim masukan') + '" aria-label="' + esc(T.fbBtn || 'Kirim masukan') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>';
+    document.body.appendChild(fab);
+    fab.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fab]'); if (!b) return;
+      if (b.getAttribute('data-fab') === 'focus') toggleFocus(); else openFeedback();
+    });
+  }
+  function toggleFocus(force) {
+    var on = typeof force === 'boolean' ? force : !document.documentElement.classList.contains('pp-focus');
+    document.documentElement.classList.toggle('pp-focus', on);
+    try { on ? sessionStorage.setItem('pp-focus', '1') : sessionStorage.removeItem('pp-focus'); } catch (e) {}
+    var b = document.querySelector('#ppFab [data-fab="focus"]');
+    if (b) { var t = on ? (T.focusOff || 'Keluar') : (T.focusOn || 'Mode fokus'); b.title = t; b.setAttribute('aria-label', t); b.classList.toggle('is-on', on); }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.documentElement.classList.contains('pp-focus') && !document.querySelector('.pp-sr-overlay.is-open')) toggleFocus(false);
+  });
+  function openFeedback() {
+    if (document.getElementById('ppFb')) return;
+    var ov = document.createElement('div');
+    ov.id = 'ppFb'; ov.className = 'pp-sr-overlay is-open'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="pp-sr-box pp-fb"><div class="pp-wn-head"><strong>' + esc(T.fbTitle || '') + '</strong></div>' +
+      '<label class="small">' + esc(T.fbType || '') + '</label><select class="form-control form-control-sm mb-2"><option value="bug">' + esc(T.fbBug || '') + '</option><option value="saran" selected>' + esc(T.fbIdea || '') + '</option><option value="lainnya">' + esc(T.fbOther || '') + '</option></select>' +
+      '<textarea class="form-control form-control-sm" rows="5" maxlength="2000" placeholder="' + esc(T.fbMsg || '') + '"></textarea>' +
+      '<div class="small text-muted mt-1" data-err></div>' +
+      '<div class="pp-wn-foot mt-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-x>' + esc(T.fbCancel || '') + '</button><button type="button" class="btn btn-sm btn-primary" data-send>' + esc(T.fbSend || '') + '</button></div></div>';
+    document.body.appendChild(ov);
+    document.documentElement.classList.add('pp-sr-lock');
+    var ta = ov.querySelector('textarea'), sel = ov.querySelector('select'), err = ov.querySelector('[data-err]'); ta.focus();
+    function close() { ov.remove(); document.documentElement.classList.remove('pp-sr-lock'); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.closest('[data-x]')) return close();
+      if (!e.target.closest('[data-send]')) return;
+      if (ta.value.trim().length < 5) { err.textContent = T.fbShort || ''; return; }
+      var btn = e.target.closest('[data-send]'); btn.disabled = true;
+      fetch(window.PP_FEEDBACK_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: sel.value, message: ta.value.trim(), url: location.href }) })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function () { close(); toast(T.fbThanks || 'OK', 'success'); })
+        .catch(function () { btn.disabled = false; err.textContent = T.fbFail || ''; });
+    });
+  }
+
   function init() {
     recordPage(); renderRecentBar();
     try { initSavedFilters(); } catch (e) {}
     try { initColumnToggle(); } catch (e) {}
     try { initDrop(); } catch (e) {}
+    try { initCsv(); } catch (e) {}
+    try { initSticky(); } catch (e) {}
+    try { if (window.PP_FEEDBACK_URL) { initFab(); if (sessionStorage.getItem('pp-focus')) toggleFocus(true); } } catch (e) {}
     if (document.querySelector('.pp-hero')) autoWhatsNew();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

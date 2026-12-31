@@ -327,7 +327,7 @@
   @endif
 
   {{-- Komunitas & Engagement — Pengumuman/Survey/Kudos untuk semua user login; Referensikan Kandidat butuh data karyawan --}}
-  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*'); @endphp
+  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $komunitasActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subKomunitas">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-announcement"></i></span>
@@ -355,6 +355,19 @@
       <li class="side-nav-menu-item {{ Request::is('direktori*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('directory.index') }}"><i class="gd-id-badge mr-2"></i>{{ __('Direktori Karyawan') }}</a>
       </li>
+      <li class="side-nav-menu-item {{ Request::is('dokumen*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('policies.index') }}"><i class="gd-files mr-2"></i>{{ __('Dokumen & Kebijakan') }}</a>
+      </li>
+      @can('employee-master.view')
+      <li class="side-nav-menu-item {{ Request::is('denyut*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('pulse.index') }}"><i class="gd-pulse mr-2"></i>{{ __('Denyut Tim') }}</a>
+      </li>
+      @endcan
+      @can('announcement.edit')
+      <li class="side-nav-menu-item {{ Request::is('masukan*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('feedback.index') }}"><i class="gd-comment mr-2"></i>{{ __('Masukan Pengguna') }}</a>
+      </li>
+      @endcan
       @if($sidebarUser?->employee)
       <li class="side-nav-menu-item {{ Request::is('referrals*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('recruitment.referrals.index') }}"><i class="gd-user mr-2"></i>{{ __('Referensikan Kandidat') }}</a>

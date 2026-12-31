@@ -197,6 +197,9 @@
                  'tourSearchTitle' => __('Pencarian cepat'), 'tourSearch' => __('Tekan Ctrl+K (atau /) untuk loncat ke halaman mana pun, atau mencari karyawan.'),
                  'tourPinTitle' => __('Sematkan halaman'), 'tourPin' => __('Klik bintang untuk menyematkan halaman favorit. Muncul sebagai pintasan di dashboard.'),
                  'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
+                 'searchContent' => __('Konten'), 'fbBtn' => __('Kirim masukan'), 'fbTitle' => __('Kirim masukan'), 'fbType' => __('Jenis'), 'fbBug' => __('Ada yang error'), 'fbIdea' => __('Saran'), 'fbOther' => __('Lainnya'),
+                 'fbMsg' => __('Ceritakan singkat apa yang terjadi atau yang Anda inginkan…'), 'fbSend' => __('Kirim'), 'fbCancel' => __('Batal'), 'fbThanks' => __('Terima kasih, masukan Anda terkirim.'), 'fbFail' => __('Gagal mengirim masukan.'), 'fbShort' => __('Tulis minimal 5 karakter.'),
+                 'focusOn' => __('Mode fokus'), 'focusOff' => __('Keluar mode fokus (Esc)'), 'csv' => __('CSV'),
                  'undo' => __('Urungkan'), 'undoDone' => __('Dibatalkan'), 'recent' => __('Terakhir dibuka'),
                  'filterSave' => __('Simpan filter'), 'filterSaved' => __('Filter tersimpan'), 'filterNone' => __('Belum ada filter tersimpan'), 'filterName' => __('Nama filter ini?'),
                  'filterOk' => __('Filter disimpan'), 'filterDel' => __('Hapus'), 'cols' => __('Kolom'), 'colsAll' => __('Tampilkan semua'),
@@ -214,6 +217,7 @@
       ]);
     @endphp
     <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    <script>window.PP_CONTENT_URL = @json(route('search.content')); window.PP_FEEDBACK_URL = @json(route('feedback.store'));</script>
     @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees'));</script>@endcan
     <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); }); }</script>
     <script>window.PP_ROUTES = {!! json_encode($ppRoutes, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>

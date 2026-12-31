@@ -33,6 +33,11 @@
     @endif
   </div>
 
+  @php $dirSkills = $e->skills()->orderBy('name')->get(); @endphp
+  @if($dirSkills->isNotEmpty())
+  <div class="pp-idc-sec"><div class="pp-idc-h">{{ __('Tanya saya tentang') }}</div>
+    <div>@foreach($dirSkills as $sk)<a href="{{ route('directory.index', ['q' => $sk->name]) }}" class="pp-miss">{{ $sk->name }}</a>@endforeach</div></div>
+  @endif
   @if($reports->isNotEmpty())
   <div class="pp-idc-sec"><div class="pp-idc-h">{{ __('Bawahan langsung') }}</div>
     <div class="pp-idc-people">@foreach($reports as $p)<a href="{{ route('directory.show', $p) }}" class="pp-idc-p">@include('components.avatar', ['name' => $p->name, 'url' => $p->avatarUrl(), 'tone' => ''])<span>{{ $p->name }}</span></a>@endforeach</div></div>

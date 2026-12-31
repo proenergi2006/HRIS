@@ -89,7 +89,11 @@
         html += '<div class="pp-sr-group">' + esc(T.searchEmployees || 'Karyawan') + '</div>';
         remote.forEach(function (it) { html += row(it); });
       }
-      if (!hits.length && !remote.length && remoteState !== 'loading') {
+      if (content.length) {
+        html += '<div class="pp-sr-group">' + esc(T.searchContent || 'Konten') + '</div>';
+        content.forEach(function (it) { html += row(it); });
+      }
+      if (!hits.length && !remote.length && !content.length && remoteState !== 'loading') {
         html += '<div class="pp-sr-empty">' + esc(T.searchEmpty || 'Tidak ada hasil untuk') + ' &ldquo;' + esc(input.value.trim()) + '&rdquo;</div>';
       }
     }
@@ -98,21 +102,27 @@
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
   }
 
+  var content = [];
+  function getJson(url, q) {
+    return fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : { results: [] }; }).catch(function () { return { results: [] }; });
+  }
   function fetchEmployees() {
     var q = input.value.trim();
     clearTimeout(timer);
-    if (q.length < 2 || !window.PP_SEARCH_URL) { remote = []; remoteState = 'idle'; return; }
+    if (q.length < 2 || (!window.PP_SEARCH_URL && !window.PP_CONTENT_URL)) { remote = []; content = []; remoteState = 'idle'; return; }
     remoteState = 'loading';
     var id = ++reqId;
     timer = setTimeout(function () {
-      fetch(window.PP_SEARCH_URL + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
-        .then(function (r) { return r.ok ? r.json() : { results: [] }; })
-        .then(function (j) {
-          if (id !== reqId) return;
-          remote = (j.results || []).map(function (e) { return { title: e.title, sub: e.sub, url: e.url, kind: 'employee', inactive: !e.active, avatar: e.avatar, initials: e.initials }; });
-          remoteState = 'done'; render();
-        })
-        .catch(function () { if (id === reqId) { remote = []; remoteState = 'done'; render(); } });
+      Promise.all([
+        window.PP_SEARCH_URL ? getJson(window.PP_SEARCH_URL, q) : { results: [] },
+        window.PP_CONTENT_URL ? getJson(window.PP_CONTENT_URL, q) : { results: [] }
+      ]).then(function (res) {
+        if (id !== reqId) return;
+        remote = (res[0].results || []).map(function (e) { return { title: e.title, sub: e.sub, url: e.url, kind: 'employee', inactive: !e.active, avatar: e.avatar, initials: e.initials }; });
+        content = (res[1].results || []).map(function (e) { return { title: e.title, sub: e.sub, url: e.url, kind: 'content' }; });
+        remoteState = 'done'; render();
+      });
     }, 250);
   }
 
@@ -121,7 +131,7 @@
     pages = collectPages();
     overlay.classList.add('is-open');
     document.documentElement.classList.add('pp-sr-lock');
-    input.value = ''; remote = []; remoteState = 'idle'; active = 0;
+    input.value = ''; remote = []; content = []; remoteState = 'idle'; active = 0;
     render();
     setTimeout(function () { input.focus(); }, 30);
   }

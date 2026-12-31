@@ -164,6 +164,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile',  [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/keahlian', [\App\Http\Controllers\ProfileSkillController::class, 'store'])->name('profile.skills.store');
+    Route::delete('/profile/keahlian/{skill}', [\App\Http\Controllers\ProfileSkillController::class, 'destroy'])->name('profile.skills.destroy');
 
     // Notification Center — bel notifikasi in-app, semua user login.
     Route::get('/notifications',            [NotificationController::class, 'index'])->name('notifications.index');
@@ -319,6 +321,26 @@ Route::middleware('auth')->group(function () {
 });
 
 // ── Recognition / Kudos — semua user login, tanpa permission khusus ──────
+// Denyut tim, dokumen & kebijakan, masukan pengguna.
+Route::middleware('auth')->group(function () {
+    Route::post('/denyut', [\App\Http\Controllers\PulseController::class, 'store'])->name('pulse.store');
+    Route::get('/denyut-tim', [\App\Http\Controllers\PulseController::class, 'index'])->middleware('permission:employee-master.view')->name('pulse.index');
+
+    Route::get('/dokumen', [\App\Http\Controllers\PolicyController::class, 'index'])->name('policies.index');
+    Route::middleware('permission:announcement.edit')->group(function () {
+        Route::get('/dokumen/kelola', [\App\Http\Controllers\PolicyController::class, 'manage'])->name('policies.manage');
+        Route::post('/dokumen', [\App\Http\Controllers\PolicyController::class, 'store'])->name('policies.store');
+        Route::put('/dokumen/{document}', [\App\Http\Controllers\PolicyController::class, 'update'])->name('policies.update');
+        Route::delete('/dokumen/{document}', [\App\Http\Controllers\PolicyController::class, 'destroy'])->name('policies.destroy');
+        Route::get('/masukan', [\App\Http\Controllers\FeedbackController::class, 'index'])->name('feedback.index');
+        Route::post('/masukan/{feedback}/status', [\App\Http\Controllers\FeedbackController::class, 'status'])->name('feedback.status');
+    });
+    Route::get('/dokumen/{document}/unduh', [\App\Http\Controllers\PolicyController::class, 'download'])->name('policies.download');
+    Route::post('/dokumen/{document}/baca', [\App\Http\Controllers\PolicyController::class, 'ack'])->name('policies.ack');
+    Route::post('/masukan', [\App\Http\Controllers\FeedbackController::class, 'store'])->middleware('throttle:10,1')->name('feedback.store');
+    Route::get('/search/content', [\App\Http\Controllers\GlobalSearchController::class, 'content'])->name('search.content');
+});
+
 Route::post('/reaksi', [\App\Http\Controllers\ReactionController::class, 'toggle'])->middleware('auth')->name('reactions.toggle');
 
 Route::middleware('auth')->prefix('kudos')->name('kudos.')->group(function () {

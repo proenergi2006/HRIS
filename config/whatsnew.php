@@ -5,12 +5,12 @@
  * Naikkan 'version' + tulis 'items' baru setiap rilis fitur yang terlihat karyawan.
  */
 return [
-    'version' => '2027.01',
+    'version' => '2027.02',
     'items' => [
-        'Saldo cuti & plafon medical tampil sebagai cincin di dashboard, lengkap dengan tombol ajukan.',
-        'Slip gaji bisa dilihat langsung di layar, lengkap dengan grafik komposisi potongan.',
-        'Kelengkapan profil, reaksi emoji di pengumuman & kudos, serta ucapan hari jadi kerja.',
-        'Tombol Urungkan setelah menghapus, dan daftar halaman terakhir dibuka di pencarian cepat (Ctrl+K).',
-        'Tabel bisa menyimpan filter favorit dan memilih kolom yang tampil.',
+        'Tidak masuk, cuti, dan sapaan hari besar kini tampil di dashboard, ditambah satu klik "Bagaimana minggu ini?".',
+        'Menu baru Dokumen & Kebijakan (dengan konfirmasi sudah baca) dan tombol Kirim masukan di setiap halaman.',
+        'Keahlian di profil, pencarian Ctrl+K kini mencari pengumuman, dokumen, dan apresiasi.',
+        'Tabel: header menempel saat scroll, ekspor CSV, sorot baris. Mode fokus untuk form panjang.',
+        'Pengingat otomatis kontrak, dokumen, dan cuti hangus, plus ringkasan "Minggu saya" tiap Jumat.',
     ],
 ];

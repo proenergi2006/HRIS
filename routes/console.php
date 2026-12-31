@@ -18,3 +18,6 @@ Schedule::command('hr:remind-birthdays')->dailyAt('07:00');
 Schedule::command('survey:auto-recur')->dailyAt('06:00');
 Schedule::command('attendance:auto-fill')->dailyAt('03:00');
 Schedule::command('hr:weekly-digest')->weeklyOn(1, '07:30')->when(fn () => (bool) config('sipro.digest.enabled'));
+
+Schedule::command('hr:smart-reminders')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('hr:my-week')->weeklyOn(5, '16:00')->when(fn () => (bool) config('sipro.my_week.enabled', true));

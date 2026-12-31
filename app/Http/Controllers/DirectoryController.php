@@ -20,7 +20,8 @@ class DirectoryController extends Controller
             ->when($companyId, fn ($w, $c) => $w->where('company_id', $c))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', $like)->orWhere('nip', 'like', $like)
                 ->orWhereHas('position', fn ($p) => $p->where('name', 'like', $like))
-                ->orWhereHas('department', fn ($d) => $d->where('name', 'like', $like))))
+                ->orWhereHas('department', fn ($d) => $d->where('name', 'like', $like))
+                ->orWhereHas('skills', fn ($k) => $k->where('name', 'like', $like))))
             ->orderBy('name')->paginate(24)->withQueryString();
 
         return view('directory.index', [

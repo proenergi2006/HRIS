@@ -24,6 +24,29 @@
 </div>
 @endif
 
+@if($ppEmp)
+@php $ppSkills = $ppEmp->skills()->orderBy('name')->get(); @endphp
+<div class="card mb-3 mb-md-4">
+    <div class="card-body">
+        <strong>{{ __('Keahlian saya') }}</strong>
+        <div class="small text-muted mb-2">{{ __('Tampil di direktori sebagai "Tanya saya tentang…" dan bisa dicari rekan kerja.') }}</div>
+        <div class="mb-2">
+            @forelse($ppSkills as $sk)
+                <form method="POST" action="{{ route('profile.skills.destroy', $sk) }}" class="d-inline">@csrf @method('DELETE')
+                    <span class="pp-chip"><span style="padding:3px 4px 3px 12px">{{ $sk->name }}</span><button type="submit" aria-label="{{ __('Hapus') }}">&times;</button></span>
+                </form>
+            @empty
+                <span class="small text-muted">{{ __('Belum ada keahlian.') }}</span>
+            @endforelse
+        </div>
+        <form method="POST" action="{{ route('profile.skills.store') }}" class="d-flex" style="gap:.5rem;max-width:460px">@csrf
+            <input name="name" class="form-control form-control-sm" maxlength="80" placeholder="{{ __('Mis. Excel, Pajak PPh21, Public speaking (pisahkan dengan koma)') }}" required>
+            <button class="btn btn-sm btn-primary">{{ __('Tambah') }}</button>
+        </form>
+    </div>
+</div>
+@endif
+
 <div class="card mb-3 mb-md-4">
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">

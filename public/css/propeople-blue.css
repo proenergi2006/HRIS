@@ -727,3 +727,41 @@ html[data-theme="dark"] .pp-up { color: #68D391; } html[data-theme="dark"] .pp-d
 .pp-wn-badge { font-size: .72rem; padding: 2px 9px; border-radius: 999px; background: var(--pp-blue-soft); color: var(--pp-blue); font-weight: 700; }
 .pp-wn ul { padding-left: 18px; margin: 0 0 16px; color: var(--pp-ink); font-size: .9rem; } .pp-wn li { margin-bottom: 8px; }
 .pp-wn-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+
+/* ===== Pemanis tahap 5 ===== */
+.pp-moment-season { border-left-color: #E8B04A; }
+.pp-out-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--pp-line); font-size: .88rem; }
+.pp-out-row:last-child { border-bottom: 0; }
+.pp-out-name { font-weight: 600; color: var(--pp-ink); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-out-type { color: var(--pp-muted); font-size: .8rem; } .pp-out-until { color: var(--pp-muted); font-size: .78rem; min-width: 64px; text-align: right; }
+.pp-pulse-faces { display: flex; gap: 8px; flex-wrap: wrap; }
+.pp-face { font-size: 1.8rem; line-height: 1; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--pp-line); background: var(--pp-surface); cursor: pointer; transition: transform .12s, border-color .12s, background .12s; }
+.pp-face:hover { transform: translateY(-3px) scale(1.08); border-color: var(--pp-accent); background: var(--pp-blue-soft); }
+.pp-pulse-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.pp-pulse-col { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; color: var(--pp-muted); }
+.pp-pulse-val { font-weight: 600; color: var(--pp-head); }
+.pp-pulse-bar { width: 100%; max-width: 38px; height: 120px; border-radius: 8px; background: var(--pp-line); display: flex; align-items: flex-end; overflow: hidden; }
+.pp-pulse-bar span { width: 100%; background: linear-gradient(180deg, var(--pp-accent), var(--pp-blue)); border-radius: 8px 8px 0 0; transition: height .5s ease; }
+.pp-pulse-face { height: 1.2em; } .pp-pulse-n { font-size: .68rem; }
+.pp-read-ok { color: #2F855A; font-weight: 600; font-size: .85rem; }
+.pp-doc:hover { border-color: var(--pp-line-strong); }
+a.pp-miss { text-decoration: none; } a.pp-miss:hover { border-color: var(--pp-accent); color: var(--pp-blue); }
+.pp-sr-ico-content { background: var(--pp-blue-tint); }
+
+/* tombol melayang */
+#ppFab { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; gap: 8px; }
+#ppFab button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--pp-line-strong); background: var(--pp-surface); color: var(--pp-muted); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(16, 28, 52, .15); opacity: .75; transition: opacity .15s, transform .15s, color .15s; }
+#ppFab button:hover, #ppFab button.is-on { opacity: 1; color: var(--pp-blue); transform: translateY(-2px); }
+.pp-fb { max-width: 460px; padding: 20px 22px; align-self: center; }
+@media print { #ppFab, .pp-sticky, .pp-cols { display: none !important; } }
+
+/* mode fokus */
+html.pp-focus header.header, html.pp-focus #sidebar, html.pp-focus .js-side-nav, html.pp-focus #ppHnav, html.pp-focus .mobile-nav-backdrop, html.pp-focus .pp-footer { display: none !important; }
+html.pp-focus body.has-sidebar .main, html.pp-focus .main { padding-left: 0 !important; padding-top: 0 !important; }
+html.pp-focus .content { max-width: 1200px; margin-left: auto; margin-right: auto; }
+
+/* header tabel menempel + sorot baris */
+.pp-sticky { position: fixed; z-index: 9; overflow: hidden; background: var(--pp-surface); box-shadow: 0 4px 10px rgba(16, 28, 52, .08); }
+.pp-sticky table { margin: 0; background: var(--pp-surface); }
+tr.pp-row-hl > td { background: var(--pp-blue-soft) !important; }
