@@ -21,6 +21,7 @@
     <link rel="preload" href="{{ asset('fonts/ibm-plex-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/source-serif-4-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ asset('js/propeople-charts.js') }}?v={{ @filemtime(public_path('js/propeople-charts.js')) }}"></script>
     <style>
       /* graindashboard.css menyembunyikan semua badge di sidebar (opacity:0) tanpa
          ada aturan yang menampilkannya lagi — override supaya badge notifikasi

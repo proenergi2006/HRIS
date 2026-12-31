@@ -171,6 +171,24 @@ class Employee extends Model
         return $this->hasMany(Appraisal\Appraisal::class);
     }
 
+    /** URL foto untuk avatar; null bila belum ada foto (tampilkan inisial). */
+    public function avatarUrl(): ?string
+    {
+        return $this->photo ? route('employees.avatar', $this) : null;
+    }
+
+    public function initials(): string
+    {
+        return self::initialsOf((string) $this->name);
+    }
+
+    public static function initialsOf(string $name): string
+    {
+        $parts = preg_split('/\s+/', trim($name)) ?: [];
+
+        return mb_strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

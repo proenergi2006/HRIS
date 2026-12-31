@@ -1012,7 +1012,8 @@
 @section('scripts')
 <script>
 (function(){
-    var palette = ['#0f2a4a','#1a3f6f','#2563eb','#0ea5e9','#22c55e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6'];
+    var palette = (window.PP_CHART && window.PP_CHART.palette) || ['#0f2a4a','#1a3f6f','#2563eb','#0ea5e9','#22c55e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6'];
+    var pp = window.PP_CHART || {};
     var monthNames = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
     function doughnut(id, map) {
@@ -1021,7 +1022,7 @@
         if (!data.reduce(function(a,b){return a+(+b);},0)) return;
         new Chart(el, {
             type: 'doughnut',
-            data: { labels: labels, datasets: [{ data: data, backgroundColor: palette, borderWidth: 2, borderColor: '#fff' }] },
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: palette, borderWidth: 2, borderColor: pp.surface || '#fff' }] },
             options: { plugins: { legend: { position: 'bottom', labels: { padding: 10, font: { size: 11 } } } }, cutout: '58%', maintainAspectRatio: false }
         });
     }
@@ -1031,9 +1032,9 @@
         if (!data.length) return;
         new Chart(el, {
             type: 'bar',
-            data: { labels: labels, datasets: [{ data: data, backgroundColor: '#1a3f6f', borderRadius: 4 }] },
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: palette[0], borderRadius: 4 }] },
             options: { indexAxis: 'y', plugins: { legend: { display: false } },
-                scales: { x: { grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }, y: { grid: { display: false } } },
+                scales: { x: { grid: {}, ticks: { precision: 0 } }, y: { grid: { display: false } } },
                 maintainAspectRatio: false }
         });
     }
@@ -1043,9 +1044,9 @@
         if (!data.length) return;
         new Chart(el, {
             type: 'bar',
-            data: { labels: labels, datasets: [{ data: data, backgroundColor: '#2563eb', borderRadius: 4 }] },
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: palette[1], borderRadius: 4 }] },
             options: { plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+                scales: { y: { beginAtZero: true, grid: {}, ticks: { precision: 0 } }, x: { grid: { display: false } } },
                 maintainAspectRatio: false }
         });
     }
@@ -1055,24 +1056,24 @@
         for (var m = 1; m <= 12; m++) { labels.push(monthNames[m]); data.push(+(map[m] || 0)); }
         new Chart(el, {
             type: 'line',
-            data: { labels: labels, datasets: [{ data: data, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.15)', fill: true, tension: .3 }] },
+            data: { labels: labels, datasets: [{ data: data, borderColor: palette[2], backgroundColor: palette[2] + '26', fill: true, tension: .3 }] },
             options: { plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } },
+                scales: { y: { beginAtZero: true, grid: {} }, x: { grid: { display: false } } },
                 maintainAspectRatio: false }
         });
     }
     function multiLine(id, labels, series) {
         var el = document.getElementById(id); if (!el) return;
-        var colors = { 'Masuk': '#22c55e', 'Keluar': '#ef4444' };
+        var colors = { 'Masuk': pp.up || '#22c55e', 'Keluar': pp.down || '#ef4444' };
         new Chart(el, {
             type: 'line',
             data: { labels: labels.map(function(s){ var p = s.split('-'); return monthNames[+p[1]] + " '" + p[0].slice(2); }),
                 datasets: Object.keys(series).map(function(k){
-                    return { label: k, data: series[k], borderColor: colors[k] || '#2563eb',
+                    return { label: k, data: series[k], borderColor: colors[k] || palette[1],
                         backgroundColor: 'transparent', tension: .3, pointRadius: 2 };
                 }) },
             options: { plugins: { legend: { position: 'bottom' } },
-                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+                scales: { y: { beginAtZero: true, grid: {}, ticks: { precision: 0 } }, x: { grid: { display: false } } },
                 maintainAspectRatio: false }
         });
     }
@@ -1082,7 +1083,7 @@
         type: 'doughnut',
         data: {
             labels: {!! $gradeDistrib->keys()->toJson() !!},
-            datasets: [{ data: {!! $gradeDistrib->values()->toJson() !!}, backgroundColor: palette, borderWidth: 3, borderColor: '#fff' }]
+            datasets: [{ data: {!! $gradeDistrib->values()->toJson() !!}, backgroundColor: palette, borderWidth: 3, borderColor: pp.surface || '#fff' }]
         },
         options: { cutout: '65%', plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } } }, maintainAspectRatio: true }
     });

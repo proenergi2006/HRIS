@@ -41,6 +41,8 @@ class DashboardWidgets
             'announcements' => $this->safe(fn () => $this->announcements($user), collect()),
             'celebrations'  => $this->safe(fn () => $this->celebrations($employee), ['birthdays' => collect(), 'anniversaries' => collect(), 'newcomers' => collect()]),
             'mine'          => $this->safe(fn () => $this->mine($employee), null),
+            'shortcuts'     => $this->safe(fn () => \App\Models\UserShortcut::where('user_id', $user->id)->orderBy('id')->get(['title', 'url']), collect()),
+            'moment'        => $this->safe(fn () => $this->moment($employee), ['birthday' => false, 'anniversary' => null, 'keys' => []]),
         ];
     }
 
@@ -94,7 +96,7 @@ class DashboardWidgets
         };
 
         $birthdays = (clone $base)->whereNotNull('birth_date')->get(['id', 'name', 'photo', 'birth_date'])
-            ->map(fn ($e) => ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'in' => $within($e->birth_date), 'date' => $e->birth_date])
+            ->map(fn ($e) => ['name' => $e->name, 'avatar' => $e->avatarUrl(), 'id' => $e->id, 'in' => $within($e->birth_date), 'date' => $e->birth_date])
             ->filter(fn ($r) => $r['in'] !== null)->sortBy('in')->values();
 
         $anniversaries = (clone $base)->whereNotNull('start_date')
@@ -108,16 +110,42 @@ class DashboardWidgets
                 $years = $e->start_date->diffInYears($today->copy()->addDays($in));
 
                 return $years >= 1
-                    ? ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'in' => $in, 'years' => (int) round($years)]
+                    ? ['name' => $e->name, 'avatar' => $e->avatarUrl(), 'id' => $e->id, 'in' => $in, 'years' => (int) round($years)]
                     : null;
             })->filter()->sortBy('in')->values();
 
         $newcomers = (clone $base)->whereNotNull('start_date')
             ->whereBetween('start_date', [$today->copy()->subDays(30), $today])
             ->orderByDesc('start_date')->limit(6)->get(['id', 'name', 'photo', 'start_date'])
-            ->map(fn ($e) => ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'since' => $e->start_date]);
+            ->map(fn ($e) => ['name' => $e->name, 'avatar' => $e->avatarUrl(), 'id' => $e->id, 'since' => $e->start_date]);
 
         return compact('birthdays', 'anniversaries', 'newcomers');
+    }
+
+    /** Momen pribadi hari ini: ulang tahun, hari jadi kerja, cuti baru disetujui → dasar confetti & banner. */
+    public function moment(?Employee $employee): array
+    {
+        $out = ['birthday' => false, 'anniversary' => null, 'keys' => []];
+        if (! $employee) {
+            return $out;
+        }
+        $today = now();
+        if ($employee->birth_date && $employee->birth_date->format('m-d') === $today->format('m-d')) {
+            $out['birthday'] = true;
+            $out['keys'][] = 'bday-' . $today->toDateString();
+        }
+        if ($employee->start_date && $employee->start_date->format('m-d') === $today->format('m-d') && $employee->start_date->year < $today->year) {
+            $out['anniversary'] = $today->year - $employee->start_date->year;
+            $out['keys'][] = 'anniv-' . $today->toDateString();
+        }
+        $approved = \App\Models\HR\LeaveRequest::where('employee_id', $employee->id)
+            ->whereIn('status', ['approved', 'approved_hr'])->where('updated_at', '>=', now()->subDays(3))->pluck('id');
+        foreach ($approved as $id) {
+            $out['keys'][] = 'leave-' . $id;
+        }
+        $out['leaveApproved'] = $approved->count();
+
+        return $out;
     }
 
     /** Ringkasan pribadi: sisa cuti, absen hari ini, slip gaji terakhir. */
@@ -139,7 +167,11 @@ class DashboardWidgets
             ->whereHas('period', fn ($q) => $q->where('status', 'closed'))
             ->latest('id')->with('period')->first();
 
+        $tasks = $employee->onboardingTasks()->get(['id', 'is_done']);
+
         return [
+            'onboarding' => $tasks->count() && $tasks->where('is_done', false)->count()
+                ? ['done' => $tasks->where('is_done', true)->count(), 'total' => $tasks->count()] : null,
             'leave'      => $annual ? ['name' => $annual->leaveType->name, 'remaining' => $annual->getRemaining(), 'allocated' => (float) $annual->allocated] : null,
             'attendance' => $att ? ['status' => $att->status, 'check_in' => $att->check_in, 'check_out' => $att->check_out] : null,
             'slip'       => $slip,

@@ -31,6 +31,8 @@ class GlobalSearchController extends Controller
             'sub'    => trim(($e->nip ? $e->nip . ' · ' : '') . ($e->position?->name ?? '') . ($e->department?->name ? ' · ' . $e->department->name : ''), ' ·'),
             'url'    => route('appraisal.employees.show', $e),
             'active' => (bool) $e->is_active,
+            'avatar' => $e->avatarUrl(),
+            'initials' => $e->initials(),
         ])->values()]);
     }
 }

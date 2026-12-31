@@ -2,12 +2,18 @@
     $w = app(\App\Services\DashboardWidgets::class)->build(auth()->user());
     $mine = $w['mine'];
     $cel  = $w['celebrations'];
-    $initials = fn ($n) => mb_strtoupper(mb_substr(trim($n), 0, 1)) . mb_strtoupper(mb_substr((string) (preg_split('/\s+/', trim($n))[1] ?? ''), 0, 1));
     $when = fn ($d) => $d === 0 ? __('Hari ini') : ($d === 1 ? __('Besok') : __(':n hari lagi', ['n' => $d]));
     $attStatus = \App\Models\HR\AttendanceRecord::$statusLabels;
 @endphp
 
-<div class="pp-hero card mb-3 mb-md-4">
+<div class="pp-hero card mb-3 mb-md-4"@if(!empty($w['moment']['keys'])) data-confetti='@json($w['moment']['keys'])'@endif>
+    @if($w['moment']['birthday'])
+        <div class="pp-moment">{{ __('Selamat ulang tahun, :name! Semoga sehat dan sukses selalu.', ['name' => $w['firstName']]) }}</div>
+    @elseif($w['moment']['anniversary'])
+        <div class="pp-moment">{{ __('Selamat hari jadi kerja ke-:n, :name! Terima kasih sudah bersama kami.', ['n' => $w['moment']['anniversary'], 'name' => $w['firstName']]) }}</div>
+    @elseif(!empty($w['moment']['leaveApproved']))
+        <div class="pp-moment">{{ __('Kabar baik: pengajuan cuti Anda sudah disetujui.') }}</div>
+    @endif
     <div class="pp-hero-main">
         <div>
             <div class="pp-hero-hello">{{ __($w['greeting']) }}{{ $w['firstName'] !== '' ? ', ' . $w['firstName'] : '' }}</div>
@@ -17,6 +23,24 @@
             <a href="{{ route('kudos.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Kirim apresiasi') }}</a>
         </div>
     </div>
+
+    @if($w['shortcuts']->count())
+    <div class="pp-shortcuts">
+        <span class="pp-shortcuts-label">{{ __('Pintasan saya') }}</span>
+        @foreach($w['shortcuts'] as $sc)
+            <span class="pp-chip"><a href="{{ $sc->url }}">{{ $sc->title }}</a><button type="button" data-pp-unpin data-url="{{ $sc->url }}" data-title="{{ $sc->title }}" aria-label="{{ __('Lepas pintasan') }}">&times;</button></span>
+        @endforeach
+    </div>
+    @endif
+
+    @if($mine && $mine['onboarding'])
+    @php $ob = $mine['onboarding']; $obPct = (int) round($ob['done'] / max(1, $ob['total']) * 100); @endphp
+    <a class="pp-onb" href="{{ route('onboarding.mine') }}">
+        <span class="pp-onb-text"><strong>{{ __('Onboarding Anda') }}</strong> · {{ __(':a dari :b langkah selesai', ['a' => $ob['done'], 'b' => $ob['total']]) }}</span>
+        <span class="pp-onb-bar"><span style="width:{{ $obPct }}%"></span></span>
+        <span class="pp-onb-go">{{ __('Lanjutkan') }} &rarr;</span>
+    </a>
+    @endif
 
     @if($mine)
     <div class="pp-hero-tiles">
@@ -91,7 +115,7 @@
                 @php $any = $cel['birthdays']->count() + $cel['anniversaries']->count() + $cel['newcomers']->count(); @endphp
                 @foreach($cel['birthdays'] as $b)
                     <div class="pp-cel">
-                        <span class="pp-av">{{ $initials($b['name']) }}</span>
+                        @include('components.avatar', ['name' => $b['name'], 'url' => $b['avatar'], 'tone' => ''])
                         <span class="pp-cel-body"><span class="pp-cel-name">{{ $b['name'] }}</span>
                             <span class="pp-cel-sub">{{ __('Ulang tahun') }} · {{ $b['date']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j F') }}</span></span>
                         <span class="pp-cel-when {{ $b['in'] === 0 ? 'is-today' : '' }}">{{ $when($b['in']) }}</span>
@@ -99,7 +123,7 @@
                 @endforeach
                 @foreach($cel['anniversaries'] as $b)
                     <div class="pp-cel">
-                        <span class="pp-av pp-av-navy">{{ $initials($b['name']) }}</span>
+                        @include('components.avatar', ['name' => $b['name'], 'url' => $b['avatar'], 'tone' => 'pp-av-navy'])
                         <span class="pp-cel-body"><span class="pp-cel-name">{{ $b['name'] }}</span>
                             <span class="pp-cel-sub">{{ __(':n tahun bersama kami', ['n' => $b['years']]) }}</span></span>
                         <span class="pp-cel-when {{ $b['in'] === 0 ? 'is-today' : '' }}">{{ $when($b['in']) }}</span>
@@ -107,7 +131,7 @@
                 @endforeach
                 @foreach($cel['newcomers'] as $b)
                     <div class="pp-cel">
-                        <span class="pp-av pp-av-green">{{ $initials($b['name']) }}</span>
+                        @include('components.avatar', ['name' => $b['name'], 'url' => $b['avatar'], 'tone' => 'pp-av-green'])
                         <span class="pp-cel-body"><span class="pp-cel-name">{{ $b['name'] }}</span>
                             <span class="pp-cel-sub">{{ __('Karyawan baru') }} · {{ $b['since']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j F') }}</span></span>
                         <span class="pp-cel-when">{{ __('Selamat datang') }}</span>

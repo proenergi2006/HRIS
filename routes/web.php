@@ -273,6 +273,12 @@ Route::middleware('auth')->group(function () {
     });
 });
 
+// ── Pintasan favorit (sematkan halaman) — per pengguna ──
+Route::middleware('auth')->post('/shortcuts/toggle', [\App\Http\Controllers\ShortcutController::class, 'toggle'])->name('shortcuts.toggle');
+
+// ── Avatar karyawan — semua user login ──
+Route::middleware('auth')->get('/avatar/{employee}', [\App\Http\Controllers\AvatarController::class, 'show'])->name('employees.avatar');
+
 // ── Pencarian cepat (Ctrl+K) — hanya hasil karyawan, dicek permission di controller ──
 Route::middleware('auth')->get('/search/employees', [\App\Http\Controllers\GlobalSearchController::class, 'employees'])->name('search.employees');
 
@@ -785,6 +791,7 @@ Route::middleware(['auth', 'permission:employee-master.view'])->prefix('appraisa
 Route::middleware(['auth', 'permission:org-structure.view'])->prefix('appraisal')->name('appraisal.')->group(function () {
     Route::get('org-chart', [OrgChartController::class, 'index'])->name('org-chart.index');
     Route::get('org-chart/pdf', [OrgChartController::class, 'pdf'])->name('org-chart.pdf');
+    Route::get('reporting-tree', [\App\Http\Controllers\Appraisal\ReportingTreeController::class, 'index'])->name('reporting-tree.index');
 
     Route::resource('branches',    BranchController::class)->except(['show', 'create', 'edit']);
     Route::resource('divisions',   DivisionController::class)->except(['show', 'create', 'edit']);

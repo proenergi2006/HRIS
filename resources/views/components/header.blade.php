@@ -264,7 +264,8 @@ if ($authUser) {
         'url'   => route('notifications.read', $n->id),
         'time'  => $n->created_at->diffForHumans(),
     ]);
-    $notifItems = collect()->merge($persistedNotifs)->merge($notifItems)->take(8);
+    $personalNotifs = app(\App\Services\PersonalNotifications::class)->for($authUser);
+    $notifItems = collect()->merge($persistedNotifs)->merge($personalNotifs)->merge($notifItems)->take(8);
     $persistedUnreadCount = $authUser->unreadNotifications()->count();
 } // end if ($authUser)
 } catch (\Throwable $e) {
@@ -340,6 +341,17 @@ $notifCount = $notifItems->count();
           </script>
 
           {{-- ── Pencarian cepat (Ctrl+K) ── --}}
+          @php
+            $ppCur = request()->getRequestUri();
+            $ppPinnable = request()->isMethod('GET') && ! request()->routeIs('dashboard', 'login', 'logout');
+            $ppPinned = $ppPinnable && Auth::check() && \App\Models\UserShortcut::where('user_id', Auth::id())->where('url', $ppCur)->exists();
+          @endphp
+          @if($ppPinnable)
+          <button type="button" class="pp-pinbtn {{ $ppPinned ? 'is-on' : '' }}" data-pp-pin data-url="{{ $ppCur }}" data-title="{{ trim($__env->yieldContent('title')) ?: config('app.name') }}"
+                  title="{{ __('Sematkan halaman ini ke dashboard') }}" aria-pressed="{{ $ppPinned ? 'true' : 'false' }}" aria-label="{{ __('Sematkan halaman ini ke dashboard') }}">
+            <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg>
+          </button>
+          @endif
           <button type="button" class="pp-searchbtn d-none d-md-inline-flex" data-pp-search aria-label="{{ __('Pencarian cepat') }}">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <span>{{ __('Cari…') }}</span><kbd>Ctrl K</kbd>
@@ -474,7 +486,8 @@ $notifCount = $notifItems->count();
                data-unfold-duration="300"
                data-unfold-animation-in="fadeIn"
                data-unfold-animation-out="fadeOut">
-              <span class="mr-md-2 avatar-placeholder">{{ substr(Auth::user()->name, 0, 1) }}</span>
+              @php $hdrAvatar = Auth::user()->employee?->avatarUrl(); @endphp
+              <span class="mr-md-2 avatar-placeholder pp-hdr-av">@if($hdrAvatar)<img src="{{ $hdrAvatar }}" alt="" onerror="this.remove()">@endif<span>{{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span></span>
               <span class="d-none d-md-block">{{ Auth::user()->name }}</span>
               <i class="gd-angle-down d-none d-md-block ml-2"></i>
             </a>

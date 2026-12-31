@@ -67,7 +67,7 @@
       items.push(it);
       var cls = 'pp-sr-item' + (n === active ? ' is-active' : '');
       var out = '<a class="' + cls + '" role="option" data-i="' + n + '" href="' + esc(it.url) + '">' +
-        '<span class="pp-sr-ico pp-sr-ico-' + it.kind + '">' + (it.kind === 'employee' ? '&#9786;' : '&#9656;') + '</span>' +
+        '<span class="pp-sr-ico pp-sr-ico-' + it.kind + '">' + (it.kind === 'employee' ? (it.avatar ? '<img src="' + esc(it.avatar) + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(it.initials || '') + '</b>' : '&#9656;') + '</span>' +
         '<span class="pp-sr-txt"><span class="pp-sr-title">' + hl(it.title, tokens) + (it.inactive ? ' <em>' + esc(T.searchInactive || 'nonaktif') + '</em>' : '') + '</span>' +
         (it.sub ? '<span class="pp-sr-sub">' + esc(it.sub) + '</span>' : '') + '</span></a>';
       n++;
@@ -109,7 +109,7 @@
         .then(function (r) { return r.ok ? r.json() : { results: [] }; })
         .then(function (j) {
           if (id !== reqId) return;
-          remote = (j.results || []).map(function (e) { return { title: e.title, sub: e.sub, url: e.url, kind: 'employee', inactive: !e.active }; });
+          remote = (j.results || []).map(function (e) { return { title: e.title, sub: e.sub, url: e.url, kind: 'employee', inactive: !e.active, avatar: e.avatar, initials: e.initials }; });
           remoteState = 'done'; render();
         })
         .catch(function () { if (id === reqId) { remote = []; remoteState = 'done'; render(); } });

@@ -471,6 +471,9 @@
       <li class="side-nav-menu-item {{ Request::is('appraisal/org-chart*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('appraisal.org-chart.index') }}"><i class="gd-layers-alt mr-2"></i>{{ __('nav.org_chart') }}</a>
       </li>
+      <li class="side-nav-menu-item {{ Request::is('appraisal/reporting-tree*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('appraisal.reporting-tree.index') }}"><i class="gd-share mr-2"></i>{{ __('Bagan Atasan–Bawahan') }}</a>
+      </li>
       <li class="side-nav-menu-item {{ Request::is('appraisal/org-log*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('appraisal.org-log.index') }}"><i class="gd-list mr-2"></i>{{ __('nav.org_history') }}</a>
       </li>

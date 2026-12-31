@@ -80,6 +80,73 @@
   window.addEventListener('pageshow', hideSkeleton);
   window.addEventListener('beforeunload', function () { clearTimeout(skelTimer); });
 
-  function init() { initCountUp(); initEmpty(); }
+
+  /* ── 4. Confetti sekali per momen (ulang tahun, hari jadi, cuti disetujui) ── */
+  function confetti() {
+    if (reduce) return;
+    var c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10040';
+    document.body.appendChild(c);
+    var ctx = c.getContext('2d'), W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+    var cols = ['#0F2A4A', '#1E4FA3', '#E46A1F', '#F2B134', '#2F855A', '#FFFFFF'];
+    var P = [], i;
+    for (i = 0; i < 140; i++) {
+      P.push({ x: W / 2 + (Math.random() - .5) * 200, y: H * 0.35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 4,
+        w: 6 + Math.random() * 6, h: 4 + Math.random() * 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    }
+    var t0 = null;
+    (function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var el = ts - t0;
+      ctx.clearRect(0, 0, W, H);
+      P.forEach(function (p) {
+        p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.globalAlpha = Math.max(0, 1 - el / 3200);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (el < 3200) requestAnimationFrame(frame); else c.remove();
+    })(0);
+  }
+  function initConfetti() {
+    var host = document.querySelector('[data-confetti]');
+    if (!host) return;
+    var keys; try { keys = JSON.parse(host.getAttribute('data-confetti')); } catch (e) { return; }
+    var seen; try { seen = JSON.parse(localStorage.getItem('pp-confetti') || '[]'); } catch (e) { seen = []; }
+    var fresh = keys.filter(function (k) { return seen.indexOf(k) < 0; });
+    if (!fresh.length) return;
+    try { localStorage.setItem('pp-confetti', JSON.stringify(seen.concat(fresh).slice(-40))); } catch (e) {}
+    setTimeout(confetti, 450);
+  }
+
+  /* ── 5. Pintasan: sematkan / lepas halaman ── */
+  function csrf() { var m = document.querySelector('meta[name="csrf-token"]'); return m ? m.getAttribute('content') : ''; }
+  function toggleShortcut(btn, done) {
+    fetch('/shortcuts/toggle', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ url: btn.getAttribute('data-url'), title: btn.getAttribute('data-title') }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (window.siproToast) window.siproToast(x.j.message || '', x.ok ? 'success' : 'warning', 3);
+        if (x.ok) done(x.j.pinned);
+      })
+      .catch(function () { if (window.siproToast) window.siproToast('Gagal menyimpan pintasan.', 'error', 3); });
+  }
+  document.addEventListener('click', function (e) {
+    var pin = e.target.closest && e.target.closest('[data-pp-pin]');
+    if (pin) {
+      e.preventDefault();
+      toggleShortcut(pin, function (on) { pin.classList.toggle('is-on', on); pin.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      return;
+    }
+    var un = e.target.closest && e.target.closest('[data-pp-unpin]');
+    if (un) {
+      e.preventDefault();
+      toggleShortcut(un, function () { var chip = un.closest('.pp-chip'); if (chip) chip.remove(); });
+    }
+  });
+
+  function init() { initCountUp(); initEmpty(); initConfetti(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
