@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Announcement;
+use App\Models\Employee;
+use App\Models\HR\AttendanceRecord;
+use App\Models\HR\LeaveBalance;
+use App\Models\HR\PayrollSlip;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * Data pemanis halaman depan: sapaan, pengumuman, ulang tahun & masa kerja, ringkasan pribadi.
+ * Semua query ringan dan dibungkus agar kegagalan satu widget tidak merusak dashboard.
+ */
+class DashboardWidgets
+{
+    public const WINDOW_DAYS = 7;
+
+    public function greetingKey(?Carbon $now = null): string
+    {
+        $h = ($now ?? now())->hour;
+
+        return match (true) {
+            $h < 11 => 'Selamat pagi',
+            $h < 15 => 'Selamat siang',
+            $h < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
+    }
+
+    public function build(User $user): array
+    {
+        $employee = $user->employee;
+
+        return [
+            'greeting'      => $this->greetingKey(),
+            'firstName'     => $this->firstName($employee?->name ?: $user->name),
+            'announcements' => $this->safe(fn () => $this->announcements($user), collect()),
+            'celebrations'  => $this->safe(fn () => $this->celebrations($employee), ['birthdays' => collect(), 'anniversaries' => collect(), 'newcomers' => collect()]),
+            'mine'          => $this->safe(fn () => $this->mine($employee), null),
+        ];
+    }
+
+    private function firstName(string $name): string
+    {
+        $name = trim(preg_replace('/\s+/', ' ', $name));
+
+        return $name === '' ? '' : (explode(' ', $name)[0]);
+    }
+
+    private function safe(callable $fn, $fallback)
+    {
+        try {
+            return $fn();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $fallback;
+        }
+    }
+
+    public function announcements(User $user): Collection
+    {
+        return Announcement::published()->visibleTo($user)
+            ->orderByDesc('is_pinned')->orderByDesc('published_at')->orderByDesc('id')
+            ->limit(3)->get();
+    }
+
+    /** Ulang tahun & hari jadi dalam WINDOW_DAYS ke depan, plus karyawan baru 30 hari terakhir. */
+    public function celebrations(?Employee $viewer): array
+    {
+        $today = now()->startOfDay();
+        $base  = Employee::query()->where('is_active', true)
+            ->when($viewer?->company_id, fn ($q, $c) => $q->where('company_id', $c));
+
+        $within = function (?Carbon $date) use ($today): ?int {
+            if (! $date) {
+                return null;
+            }
+            // Hari berikutnya ulang tahun/jadi (tahun ini atau tahun depan).
+            $next = $date->copy()->year($today->year)->startOfDay();
+            if ($date->month === 2 && $date->day === 29 && ! $today->isLeapYear()) {
+                $next = Carbon::create($today->year, 2, 28)->startOfDay();
+            }
+            if ($next->lt($today)) {
+                $next = $next->addYear();
+            }
+            $diff = (int) $today->diffInDays($next);
+
+            return $diff <= self::WINDOW_DAYS ? $diff : null;
+        };
+
+        $birthdays = (clone $base)->whereNotNull('birth_date')->get(['id', 'name', 'photo', 'birth_date'])
+            ->map(fn ($e) => ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'in' => $within($e->birth_date), 'date' => $e->birth_date])
+            ->filter(fn ($r) => $r['in'] !== null)->sortBy('in')->values();
+
+        $anniversaries = (clone $base)->whereNotNull('start_date')
+            ->where('start_date', '<=', $today->copy()->subYear()->addDays(self::WINDOW_DAYS))
+            ->get(['id', 'name', 'photo', 'start_date'])
+            ->map(function ($e) use ($within, $today) {
+                $in = $within($e->start_date);
+                if ($in === null) {
+                    return null;
+                }
+                $years = $e->start_date->diffInYears($today->copy()->addDays($in));
+
+                return $years >= 1
+                    ? ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'in' => $in, 'years' => (int) round($years)]
+                    : null;
+            })->filter()->sortBy('in')->values();
+
+        $newcomers = (clone $base)->whereNotNull('start_date')
+            ->whereBetween('start_date', [$today->copy()->subDays(30), $today])
+            ->orderByDesc('start_date')->limit(6)->get(['id', 'name', 'photo', 'start_date'])
+            ->map(fn ($e) => ['name' => $e->name, 'photo' => $e->photo, 'id' => $e->id, 'since' => $e->start_date]);
+
+        return compact('birthdays', 'anniversaries', 'newcomers');
+    }
+
+    /** Ringkasan pribadi: sisa cuti, absen hari ini, slip gaji terakhir. */
+    public function mine(?Employee $employee): ?array
+    {
+        if (! $employee) {
+            return null;
+        }
+
+        $bal = LeaveBalance::with('leaveType')
+            ->where('employee_id', $employee->id)->where('year', now()->year)->get()
+            ->filter(fn ($b) => $b->leaveType && $b->leaveType->is_active);
+        $annual = $bal->first(fn ($b) => preg_match('/tahunan|annual/i', $b->leaveType->name))
+            ?? $bal->sortByDesc(fn ($b) => (float) $b->allocated)->first();
+
+        $att = AttendanceRecord::where('employee_id', $employee->id)->whereDate('date', today())->first();
+
+        $slip = PayrollSlip::where('employee_id', $employee->id)
+            ->whereHas('period', fn ($q) => $q->where('status', 'closed'))
+            ->latest('id')->with('period')->first();
+
+        return [
+            'leave'      => $annual ? ['name' => $annual->leaveType->name, 'remaining' => $annual->getRemaining(), 'allocated' => (float) $annual->allocated] : null,
+            'attendance' => $att ? ['status' => $att->status, 'check_in' => $att->check_in, 'check_out' => $att->check_out] : null,
+            'slip'       => $slip,
+        ];
+    }
+}

@@ -146,3 +146,11 @@ html[data-theme="dark"] [style*="color:#495057"] { color: var(--pp-ink) !importa
 /* logo berwarna navy: beri alas putih supaya terbaca di header gelap */
 html[data-theme="dark"] header.header .navbar-brand img { background: #fff; padding: 4px 8px; border-radius: 8px; }
 html[data-theme="dark"] .login-card img, html[data-theme="dark"] #pp-intro .pp-intro-logo { filter: none; }
+
+/* Toast & pemanis di mode gelap */
+html[data-theme="dark"] .sipro-toast { background: var(--pp-surface); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+html[data-theme="dark"] .sipro-toast-title { color: var(--pp-head); }
+html[data-theme="dark"] .sipro-toast-msg { color: var(--pp-ink); }
+html[data-theme="dark"] .sipro-toast-close { color: var(--pp-muted); }
+html[data-theme="dark"] .pp-sr-overlay { background: rgba(0, 0, 0, .6); }
+html[data-theme="dark"] .pp-av { color: #fff; }

@@ -339,6 +339,12 @@ $notifCount = $notifItems->count();
             })();
           </script>
 
+          {{-- ── Pencarian cepat (Ctrl+K) ── --}}
+          <button type="button" class="pp-searchbtn d-none d-md-inline-flex" data-pp-search aria-label="{{ __('Pencarian cepat') }}">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>{{ __('Cari…') }}</span><kbd>Ctrl K</kbd>
+          </button>
+
           {{-- ── Language Switcher ── --}}
           <div class="dropdown">
             <a class="header-invoker d-flex align-items-center px-2" href="#"

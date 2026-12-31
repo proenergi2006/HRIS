@@ -3,6 +3,7 @@
 
 @section('content')
 @include('components.notification')
+@include('components.dashboard-hero')
 
 <div class="mb-3 mb-md-4 d-flex justify-content-between align-items-center">
     <div class="h3 mb-0">{{ __('Dashboard') }}</div>

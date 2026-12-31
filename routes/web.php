@@ -273,6 +273,9 @@ Route::middleware('auth')->group(function () {
     });
 });
 
+// ── Pencarian cepat (Ctrl+K) — hanya hasil karyawan, dicek permission di controller ──
+Route::middleware('auth')->get('/search/employees', [\App\Http\Controllers\GlobalSearchController::class, 'employees'])->name('search.employees');
+
 // ── Pengumuman — semua user login lihat; kelola pakai permission announcement.edit ──
 Route::middleware('auth')->group(function () {
     Route::get('/pengumuman',              [AnnouncementController::class, 'index'])->name('announcements.index');

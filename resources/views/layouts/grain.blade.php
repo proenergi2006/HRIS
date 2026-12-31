@@ -178,9 +178,15 @@
       $ppI18n = ['menu' => __('Menu'), 'settings' => __('Pengaturan tampilan'), 'layout' => __('Tata letak menu'),
                  'vertical' => __('Vertikal (samping)'), 'horizontal' => __('Horizontal (atas)'), 'note' => __('Pilihan tersimpan di browser ini.'),
                  'appearance' => __('Tema'), 'light' => __('Terang'), 'dark' => __('Gelap'), 'system' => __('Sistem'),
-                 'color' => __('Warna utama'), 'custom' => __('Warna sendiri'), 'reset' => __('Kembalikan ke bawaan')];
+                 'color' => __('Warna utama'), 'custom' => __('Warna sendiri'), 'reset' => __('Kembalikan ke bawaan'),
+                 'searchTitle' => __('Pencarian cepat'), 'searchPlaceholder' => __('Cari halaman atau karyawan…'), 'searchRecent' => __('Terakhir dibuka'),
+                 'searchPages' => __('Halaman'), 'searchEmployees' => __('Karyawan'), 'searchEmpty' => __('Tidak ada hasil untuk'), 'searchInactive' => __('nonaktif'),
+                 'searchMove' => __('pilih'), 'searchOpen' => __('buka'), 'searchClose' => __('tutup')];
     @endphp
     <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees'));</script>@endcan
+    <script src="{{ asset('js/propeople-search.js') }}?v={{ @filemtime(public_path('js/propeople-search.js')) }}" defer></script>
+    <script src="{{ asset('js/propeople-polish.js') }}?v={{ @filemtime(public_path('js/propeople-polish.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-hnav.js') }}?v={{ @filemtime(public_path('js/propeople-hnav.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-motion.js') }}?v={{ @filemtime(public_path('js/propeople-motion.js')) }}" defer></script>
 
