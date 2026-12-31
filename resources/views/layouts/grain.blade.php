@@ -197,6 +197,11 @@
                  'tourSearchTitle' => __('Pencarian cepat'), 'tourSearch' => __('Tekan Ctrl+K (atau /) untuk loncat ke halaman mana pun, atau mencari karyawan.'),
                  'tourPinTitle' => __('Sematkan halaman'), 'tourPin' => __('Klik bintang untuk menyematkan halaman favorit. Muncul sebagai pintasan di dashboard.'),
                  'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
+                 'undo' => __('Urungkan'), 'undoDone' => __('Dibatalkan'), 'recent' => __('Terakhir dibuka'),
+                 'filterSave' => __('Simpan filter'), 'filterSaved' => __('Filter tersimpan'), 'filterNone' => __('Belum ada filter tersimpan'), 'filterName' => __('Nama filter ini?'),
+                 'filterOk' => __('Filter disimpan'), 'filterDel' => __('Hapus'), 'cols' => __('Kolom'), 'colsAll' => __('Tampilkan semua'),
+                 'dropTitle' => __('Seret file ke sini atau klik untuk memilih'), 'dropTooBig' => __('Ukuran file melebihi batas :n MB'), 'dropRemove' => __('Hapus file'),
+                 'wnTitle' => __('Apa yang baru'), 'wnClose' => __('Mengerti'), 'wnTour' => __('Lihat tur'),
                  'tourCfgTitle' => __('Tampilan'), 'tourCfg' => __('Ganti tema terang/gelap, warna utama, tata letak menu, dan kepadatan tabel. Tekan ? kapan saja untuk daftar pintasan keyboard.')];
       $ppRoutes = array_filter([
           'dashboard' => route('dashboard'),
@@ -212,6 +217,10 @@
     @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees'));</script>@endcan
     <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); }); }</script>
     <script>window.PP_ROUTES = {!! json_encode($ppRoutes, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    @php $ppWn = config('whatsnew'); @endphp
+    <script>window.PP_WN = {!! json_encode(['v' => $ppWn['version'] ?? '', 'items' => array_map(fn ($t) => __($t), $ppWn['items'] ?? [])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+    <script src="{{ asset('js/propeople-more.js') }}?v={{ @filemtime(public_path('js/propeople-more.js')) }}" defer></script>
+    <script>window.PP_RX_URL = @json(route('reactions.toggle'));</script>
     <script src="{{ asset('js/propeople-extras.js') }}?v={{ @filemtime(public_path('js/propeople-extras.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-search.js') }}?v={{ @filemtime(public_path('js/propeople-search.js')) }}" defer></script>
     <script src="{{ asset('js/propeople-polish.js') }}?v={{ @filemtime(public_path('js/propeople-polish.js')) }}" defer></script>

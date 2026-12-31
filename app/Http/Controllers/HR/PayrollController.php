@@ -237,6 +237,22 @@ class PayrollController extends Controller
         return view('hr.payroll.my-slips', compact('slips', 'taxYears'));
     }
 
+    /** Pratinjau slip di layar (ESS): ringkasan, rincian pendapatan/potongan, donat komposisi. */
+    public function mySlipShow(Request $request, PayrollSlip $slip)
+    {
+        $employee = $request->user()->employee;
+        abort_unless($employee && $slip->employee_id === $employee->id, 403);
+        abort_unless($slip->period?->status === 'closed', 403, __('Slip belum final.'));
+
+        $slip->load('period', 'details');
+        $earnings   = $slip->details->where('type', '!=', 'deduction')->values();
+        $deductions = $slip->details->where('type', 'deduction')->values();
+        $prev = PayrollSlip::where('employee_id', $employee->id)->where('id', '<', $slip->id)
+            ->whereHas('period', fn ($q) => $q->where('status', 'closed'))->orderByDesc('id')->first();
+
+        return view('hr.payroll.my-slip-show', compact('slip', 'earnings', 'deductions', 'prev'));
+    }
+
     public function mySlipPdf(Request $request, PayrollSlip $slip)
     {
         $employee = $request->user()->employee;

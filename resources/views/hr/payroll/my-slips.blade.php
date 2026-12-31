@@ -21,7 +21,7 @@
               <td class="text-right">Rp {{ number_format($s->gross_salary, 0, ',', '.') }}</td>
               <td class="text-right">Rp {{ number_format($s->total_deductions, 0, ',', '.') }}</td>
               <td class="text-right font-weight-bold">Rp {{ number_format($s->net_salary, 0, ',', '.') }}</td>
-              <td><a href="{{ route('payroll.my.pdf', $s) }}" class="btn btn-xs btn-outline-info"><i class="gd-download mr-1"></i>PDF</a></td>
+              <td class="text-nowrap"><a href="{{ route('payroll.my.show', $s) }}" class="btn btn-xs btn-outline-primary mr-1">{{ __('Lihat') }}</a><a href="{{ route('payroll.my.pdf', $s) }}" class="btn btn-xs btn-outline-info"><i class="gd-download mr-1"></i>PDF</a></td>
             </tr>
           @endforeach
           </tbody>

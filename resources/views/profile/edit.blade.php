@@ -4,6 +4,26 @@
 @section('content')
 @include('components.notification')
 
+@php $ppEmp = auth()->user()->employee; $ppComp = $ppEmp ? app(\App\Services\ProfileCompleteness::class)->for($ppEmp) : null; @endphp
+@if($ppComp)
+<div class="card mb-3 mb-md-4 pp-complete">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <strong class="mr-3">{{ __('Kelengkapan profil') }}</strong>
+            <div class="pp-bar flex-grow-1"><span style="width:{{ $ppComp['pct'] }}%"></span></div>
+            <strong class="ml-3">{{ $ppComp['pct'] }}%</strong>
+        </div>
+        @if($ppComp['missing'])
+            <div class="small text-muted mb-1">{{ __('Belum lengkap:') }}</div>
+            <div>@foreach($ppComp['missing'] as $m)<span class="pp-miss">{{ __($m) }}</span>@endforeach</div>
+            <div class="small text-muted mt-2">{{ __('Hubungi HR untuk melengkapi data Anda.') }}</div>
+        @else
+            <div class="small text-success">{{ __('Data Anda sudah lengkap. Terima kasih!') }}</div>
+        @endif
+    </div>
+</div>
+@endif
+
 <div class="card mb-3 mb-md-4">
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">

@@ -15,6 +15,8 @@
       @if($announcement->createdBy) {{ __('— oleh :name', ['name' => $announcement->createdBy->name]) }}@endif
     </div>
     <div style="white-space:pre-wrap">{{ $announcement->body }}</div>
+    @php $rxA = \App\Models\Reaction::ready() ? (\App\Models\Reaction::summary('announcement', [$announcement->id], auth()->id())[$announcement->id] ?? []) : []; @endphp
+    <div class="mt-3">@include('components.reactions', ['type' => 'announcement', 'id' => $announcement->id, 'summary' => $rxA])</div>
 
     @if($announcement->attachment_path)
       <div class="mt-3">

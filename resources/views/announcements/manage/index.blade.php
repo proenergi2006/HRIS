@@ -30,7 +30,7 @@
             </td>
             <td>
               <a href="{{ route('announcements.edit', $a) }}" class="btn btn-xs btn-outline-warning"><i class="gd-pencil"></i></a>
-              <form method="POST" action="{{ route('announcements.destroy', $a) }}" class="d-inline" onsubmit="return confirm('{{ __('Hapus pengumuman :title?', ['title' => $a->title]) }}')">
+              <form method="POST" action="{{ route('announcements.destroy', $a) }}" class="d-inline" data-pp-undo="{{ __('Pengumuman dihapus') }}" data-pp-undo-row="tr">
                 @csrf @method('DELETE')
                 <button class="btn btn-xs btn-outline-danger"><i class="gd-trash"></i></button>
               </form>

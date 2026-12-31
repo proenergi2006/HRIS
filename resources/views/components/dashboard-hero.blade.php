@@ -11,6 +11,11 @@
         <div class="pp-moment">{{ __('Selamat ulang tahun, :name! Semoga sehat dan sukses selalu.', ['name' => $w['firstName']]) }}</div>
     @elseif($w['moment']['anniversary'])
         <div class="pp-moment">{{ __('Selamat hari jadi kerja ke-:n, :name! Terima kasih sudah bersama kami.', ['n' => $w['moment']['anniversary'], 'name' => $w['firstName']]) }}</div>
+    @elseif($w['moment']['milestone'])
+        <div class="pp-moment">{{ __('Selamat! :n tahun bersama ProPeople. Terima kasih atas dedikasi Anda, :name.', ['n' => $w['moment']['milestone'], 'name' => $w['firstName']]) }}</div>
+    @elseif($w['moment']['welcome'])
+        <div class="pp-moment">{{ __('Selamat bergabung, :name! Mulai dari onboarding dan kenali rekan-rekan di direktori.', ['name' => $w['firstName']]) }}
+            @if(\Illuminate\Support\Facades\Route::has('directory.index'))<a href="{{ route('directory.index') }}" class="pp-moment-link">{{ __('Buka direktori') }} &rarr;</a>@endif</div>
     @elseif(!empty($w['moment']['leaveApproved']))
         <div class="pp-moment">{{ __('Kabar baik: pengajuan cuti Anda sudah disetujui.') }}</div>
     @endif
@@ -40,6 +45,8 @@
         @endforeach
     </div>
     @endif
+
+    <div class="pp-shortcuts pp-recentbar" data-pp-recent hidden></div>
 
     @if($mine && $mine['onboarding'])
     @php $ob = $mine['onboarding']; $obPct = (int) round($ob['done'] / max(1, $ob['total']) * 100); @endphp
@@ -88,6 +95,51 @@
     </div>
     @endif
 </div>
+
+@if($mine && ($mine['leave'] || $mine['medical'] || $mine['complete']))
+@php
+    $ring = fn ($rem, $tot) => $tot > 0 ? max(0, min(100, (int) round($rem / $tot * 100))) : 0;
+    $fmt = fn ($n) => rtrim(rtrim(number_format((float) $n, 1, '.', ''), '0'), '.') ?: '0';
+@endphp
+<div class="row mb-3 mb-md-4">
+  @if($mine['leave'] || $mine['medical'])
+  <div class="{{ $mine['complete'] ? 'col-lg-8' : 'col-12' }} mb-3 mb-lg-0">
+    <div class="card h-100 pp-rings">
+      <div class="card-header font-weight-bold">{{ __('Saldo saya') }}</div>
+      <div class="card-body d-flex flex-wrap align-items-center" style="gap:1.5rem">
+        @if($mine['leave'])
+        <div class="pp-ring-item">
+          <div class="pp-ring" style="--p: {{ $ring($mine['leave']['remaining'], $mine['leave']['allocated']) }}"><div class="pp-ring-in"><strong>{{ $fmt($mine['leave']['remaining']) }}</strong><small>{{ __('hari') }}</small></div></div>
+          <div class="pp-ring-txt"><div class="font-weight-bold">{{ $mine['leave']['name'] }}</div><div class="small text-muted">{{ __('dari :n hari', ['n' => $fmt($mine['leave']['allocated'])]) }}</div>
+            <a href="{{ route('leave.mine.create') }}" class="btn btn-sm btn-outline-primary mt-2">{{ __('Ajukan cuti') }}</a></div>
+        </div>
+        @endif
+        @if($mine['medical'])
+        <div class="pp-ring-item">
+          <div class="pp-ring pp-ring-b" style="--p: {{ $ring($mine['medical']['remaining'], $mine['medical']['initial']) }}"><div class="pp-ring-in"><strong>{{ $ring($mine['medical']['remaining'], $mine['medical']['initial']) }}%</strong><small>{{ __('sisa') }}</small></div></div>
+          <div class="pp-ring-txt"><div class="font-weight-bold">{{ __('Plafon medical') }}</div><div class="small text-muted">Rp {{ number_format($mine['medical']['remaining'], 0, ',', '.') }} / {{ number_format($mine['medical']['initial'], 0, ',', '.') }}</div>
+            <a href="{{ route('reimbursement.create') }}" class="btn btn-sm btn-outline-primary mt-2">{{ __('Ajukan klaim') }}</a></div>
+        </div>
+        @endif
+      </div>
+    </div>
+  </div>
+  @endif
+  @if($mine['complete'])
+  <div class="{{ ($mine['leave'] || $mine['medical']) ? 'col-lg-4' : 'col-12' }}">
+    <div class="card h-100 pp-complete">
+      <div class="card-header font-weight-bold">{{ __('Kelengkapan profil') }}</div>
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2"><div class="pp-bar flex-grow-1"><span style="width:{{ $mine['complete']['pct'] }}%"></span></div><strong class="ml-2">{{ $mine['complete']['pct'] }}%</strong></div>
+        <div class="small text-muted mb-1">{{ __('Belum lengkap:') }}</div>
+        <div>@foreach(array_slice($mine['complete']['missing'], 0, 5) as $m)<span class="pp-miss">{{ __($m) }}</span>@endforeach @if(count($mine['complete']['missing']) > 5)<span class="pp-miss">+{{ count($mine['complete']['missing']) - 5 }}</span>@endif</div>
+        <div class="small text-muted mt-2">{{ __('Hubungi HR untuk melengkapi data Anda.') }}</div>
+      </div>
+    </div>
+  </div>
+  @endif
+</div>
+@endif
 
 @if(count($w['actions']))
 <div class="card mb-3 mb-md-4 pp-actions">

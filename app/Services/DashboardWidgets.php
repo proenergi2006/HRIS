@@ -169,7 +169,7 @@ class DashboardWidgets
     /** Momen pribadi hari ini: ulang tahun, hari jadi kerja, cuti baru disetujui → dasar confetti & banner. */
     public function moment(?Employee $employee): array
     {
-        $out = ['birthday' => false, 'anniversary' => null, 'keys' => []];
+        $out = ['birthday' => false, 'anniversary' => null, 'welcome' => false, 'milestone' => null, 'keys' => []];
         if (! $employee) {
             return $out;
         }
@@ -181,6 +181,21 @@ class DashboardWidgets
         if ($employee->start_date && $employee->start_date->format('m-d') === $today->format('m-d') && $employee->start_date->year < $today->year) {
             $out['anniversary'] = $today->year - $employee->start_date->year;
             $out['keys'][] = 'anniv-' . $today->toDateString();
+        }
+        // Karyawan baru: 14 hari pertama → kartu sambutan.
+        if ($employee->start_date && $employee->start_date->lte($today) && $employee->start_date->diffInDays($today) <= 14) {
+            $out['welcome'] = true;
+            $out['keys'][] = 'welcome-' . $employee->id;
+        }
+        // Hari jadi besar (1,3,5,10,15,20,25,30 th): banner bertahan 7 hari setelah tanggalnya.
+        if ($employee->start_date && ! $out['anniversary']) {
+            foreach ([1, 3, 5, 10, 15, 20, 25, 30] as $yr) {
+                $d = $employee->start_date->copy()->addYears($yr);
+                if ($d->lte($today) && $d->diffInDays($today) <= 7) {
+                    $out['milestone'] = $yr;
+                    $out['keys'][] = 'mile-' . $yr . '-' . $employee->id;
+                }
+            }
         }
         $approved = \App\Models\HR\LeaveRequest::where('employee_id', $employee->id)
             ->whereIn('status', ['approved', 'approved_hr'])->where('updated_at', '>=', now()->subDays(3))->pluck('id');
@@ -216,12 +231,17 @@ class DashboardWidgets
 
         $tasks = $employee->onboardingTasks()->get(['id', 'is_done']);
 
+        $med = $employee->user_id ? \App\Models\Reimbursement\ReimbursementBalance::forUser((int) $employee->user_id) : null;
+        $complete = app(ProfileCompleteness::class)->for($employee);
+
         return [
             'onboarding' => $tasks->count() && $tasks->where('is_done', false)->count()
                 ? ['done' => $tasks->where('is_done', true)->count(), 'total' => $tasks->count()] : null,
             'leave'      => $annual ? ['name' => $annual->leaveType->name, 'remaining' => $annual->getRemaining(), 'allocated' => (float) $annual->allocated] : null,
             'attendance' => $att ? ['status' => $att->status, 'check_in' => $att->check_in, 'check_out' => $att->check_out] : null,
             'slip'       => $slip,
+            'medical'    => $med ? ['remaining' => (int) $med->remaining_balance, 'initial' => (int) $med->initial_balance] : null,
+            'complete'   => $complete['pct'] < 100 ? $complete : null,
         ];
     }
 }

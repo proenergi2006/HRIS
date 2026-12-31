@@ -49,6 +49,7 @@
     <div class="card">
       <div class="card-header font-weight-bold">{{ __('Kudos Wall') }}</div>
       <div class="card-body p-0">
+        @php $rxAll = \App\Models\Reaction::ready() ? \App\Models\Reaction::summary('kudos', $feed->pluck('id'), auth()->id()) : []; @endphp
         @forelse($feed as $k)
           <div class="d-flex align-items-start px-3 py-3 border-bottom">
             <div class="mr-3 mt-1"><i class="{{ \App\Models\HR\Kudos::$categoryIcons[$k->category] ?? 'gd-star' }}" style="font-size:1.3rem;color:#0F2A4A"></i></div>
@@ -60,6 +61,7 @@
               </div>
               <div class="text-muted small mt-1">{{ $k->message }}</div>
               <div class="text-muted mt-1" style="font-size:.72rem"><i class="gd-time mr-1"></i>{{ $k->created_at->diffForHumans() }}</div>
+              @include('components.reactions', ['type' => 'kudos', 'id' => $k->id, 'summary' => $rxAll[$k->id] ?? []])
             </div>
           </div>
         @empty

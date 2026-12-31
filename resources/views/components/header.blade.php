@@ -508,6 +508,12 @@ $notifCount = $notifItems->count();
                   {{ __('Tur singkat') }}
                 </a>
               </li>
+              <li class="unfold-item">
+                <a class="unfold-link d-flex align-items-center text-nowrap" href="#" data-pp-wn>
+                  <span class="unfold-item-icon mr-3"><i class="gd-gift"></i></span>
+                  {{ __('Apa yang baru') }}
+                </a>
+              </li>
               <li class="unfold-item unfold-item-has-divider">
                 <a class="unfold-link d-flex align-items-center text-nowrap" href="{{ route('logout') }}"
                    onclick="event.preventDefault();ppLogout(document.getElementById('logout-form'));">

@@ -184,6 +184,7 @@ Route::middleware('auth')->group(function () {
     // Slip Gaji — self-service ESS (PRD Bab 4: "lihat slip gaji"), cuma periode closed.
     Route::prefix('my-payslips')->name('payroll.my.')->group(function () {
         Route::get('/',                       [PayrollController::class, 'mySlips'])->name('index');
+        Route::get('/{slip}',                 [PayrollController::class, 'mySlipShow'])->whereNumber('slip')->name('show');
         Route::get('/{slip}/pdf',             [PayrollController::class, 'mySlipPdf'])->name('pdf');
         Route::get('/bukti-potong/{year}/pdf', [BuktiPotongController::class, 'myPdf'])->name('bukti-potong-pdf');
     });
@@ -318,6 +319,8 @@ Route::middleware('auth')->group(function () {
 });
 
 // ── Recognition / Kudos — semua user login, tanpa permission khusus ──────
+Route::post('/reaksi', [\App\Http\Controllers\ReactionController::class, 'toggle'])->middleware('auth')->name('reactions.toggle');
+
 Route::middleware('auth')->prefix('kudos')->name('kudos.')->group(function () {
     Route::get('/',  [KudosController::class, 'index'])->name('index');
     Route::post('/', [KudosController::class, 'store'])->name('store');
