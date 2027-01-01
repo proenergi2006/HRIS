@@ -211,6 +211,9 @@ Route::middleware('auth')->group(function () {
     Route::get('onboarding-materi/{item}',                  [OnboardingController::class, 'viewMaterial'])->name('onboarding.material');
     Route::get('onboarding-materi/{item}/unduh',             [OnboardingController::class, 'downloadMaterial'])->name('onboarding.material.download');
 
+    // Clearance Saya — ESS, hanya-baca progres clearance resign milik sendiri.
+    Route::get('clearance-saya', [OffboardingController::class, 'mine'])->name('offboarding.mine');
+
     // 1-on-1 Saya
     Route::get('checkins-saya', [PerformanceCheckinController::class, 'mine'])->name('appraisal.checkins.mine');
 
@@ -274,6 +277,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/{letterRequest}/cancel',  [LetterRequestController::class, 'cancel'])->name('cancel');
             Route::post('/{letterRequest}/process', [LetterRequestController::class, 'process'])->name('process');
             Route::post('/{letterRequest}/reject',  [LetterRequestController::class, 'reject'])->name('reject');
+            Route::post('/{letterRequest}/issue',   [LetterRequestController::class, 'issue'])->name('issue');
+            Route::get('/{letterRequest}/unduh',    [LetterRequestController::class, 'download'])->name('download');
         });
     });
 });
@@ -297,6 +302,25 @@ Route::get('/manifest.webmanifest', function () {
 // ── Kalender tim & direktori karyawan — semua user login ──
 Route::middleware('auth')->group(function () {
     Route::get('/kalender-tim', [\App\Http\Controllers\TeamCalendarController::class, 'index'])->name('team-calendar.index');
+    Route::match(['post', 'delete'], '/kalender-tim/langganan', [\App\Http\Controllers\TeamCalendarController::class, 'subscribe'])->middleware('throttle:10,1')->name('team-calendar.subscribe');
+
+    // Tiket layanan HR
+    Route::get('/tiket', [\App\Http\Controllers\HrTicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tiket/baru', [\App\Http\Controllers\HrTicketController::class, 'create'])->name('tickets.create');
+    Route::post('/tiket', [\App\Http\Controllers\HrTicketController::class, 'store'])->middleware('throttle:10,1')->name('tickets.store');
+    Route::get('/tiket/kelola', [\App\Http\Controllers\HrTicketController::class, 'manage'])->name('tickets.manage');
+    Route::get('/tiket/{ticket}', [\App\Http\Controllers\HrTicketController::class, 'show'])->name('tickets.show');
+    Route::post('/tiket/{ticket}/balas', [\App\Http\Controllers\HrTicketController::class, 'reply'])->middleware('throttle:30,1')->name('tickets.reply');
+    Route::post('/tiket/{ticket}/status', [\App\Http\Controllers\HrTicketController::class, 'status'])->name('tickets.status');
+    Route::post('/tiket/{ticket}/tutup', [\App\Http\Controllers\HrTicketController::class, 'close'])->name('tickets.close');
+
+    // Sertifikasi & lisensi
+    Route::get('/sertifikasi-saya', [\App\Http\Controllers\CertificationController::class, 'mine'])->name('certifications.mine');
+    Route::get('/sertifikasi', [\App\Http\Controllers\CertificationController::class, 'overview'])->name('certifications.overview');
+    Route::post('/sertifikasi', [\App\Http\Controllers\CertificationController::class, 'store'])->middleware('throttle:30,1')->name('certifications.store');
+    Route::put('/sertifikasi/{cert}', [\App\Http\Controllers\CertificationController::class, 'update'])->name('certifications.update');
+    Route::delete('/sertifikasi/{cert}', [\App\Http\Controllers\CertificationController::class, 'destroy'])->name('certifications.destroy');
+    Route::get('/sertifikasi/{cert}/berkas', [\App\Http\Controllers\CertificationController::class, 'download'])->name('certifications.download');
     Route::get('/direktori', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
     Route::get('/direktori/{employee}', [\App\Http\Controllers\DirectoryController::class, 'show'])->name('directory.show');
     Route::get('/direktori/{employee}/vcard', [\App\Http\Controllers\DirectoryController::class, 'vcard'])->name('directory.vcard');
@@ -1046,3 +1070,6 @@ Route::middleware('auth')->prefix('appraisal/checkins')->name('appraisal.checkin
     Route::delete('/entry/{checkin}', [PerformanceCheckinController::class, 'destroy'])->name('destroy');
     Route::post('/entry/{checkin}/comment', [PerformanceCheckinController::class, 'comment'])->name('comment');
 });
+
+// Feed iCal Kalender Tim — publik, dilindungi token rahasia per pengguna.
+Route::get('/kalender/{token}.ics', [\App\Http\Controllers\TeamCalendarController::class, 'feed'])->middleware('throttle:60,1')->where('token', '[A-Za-z0-9]{32,64}')->name('team-calendar.feed');

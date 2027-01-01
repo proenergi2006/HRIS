@@ -5,12 +5,12 @@
  * Naikkan 'version' + tulis 'items' baru setiap rilis fitur yang terlihat karyawan.
  */
 return [
-    'version' => '2027.04',
+    'version' => '2027.05',
     'items' => [
-        'Halaman Tim Saya untuk manajer, pusat notifikasi dengan filter, dan preferensi notifikasi.',
-        'Ctrl+K kini menjalankan aksi cepat (ajukan cuti, ganti tema, mode fokus), dan dashboard bisa diatur urutannya.',
-        'Keamanan akun: login terakhir dan sesi aktif. Unduh data pribadi Anda kapan saja.',
-        'Aksesibilitas: ukuran teks, kurangi animasi, dan kontras tinggi di panel pengaturan.',
-        'Lencana pencapaian di profil dan petunjuk singkat untuk fitur baru.',
+        'Halaman Tiket HR, Sertifikasi, dan langganan Kalender Tim (Google/Outlook).',
+        'Surat keterangan kini bisa diterbitkan otomatis dan diunduh PDF-nya langsung oleh pemohon.',
+        'Clearance Saya untuk karyawan resign, dan notifikasi saat onboarding/clearance selesai.',
+        'Pengingat sertifikasi kedaluwarsa dan kartu baru di dashboard (tiket, surat, sertifikasi).',
+        'Tim Saya kini menampilkan progres onboarding, clearance, dan sertifikasi anggota tim.',
     ],
 ];

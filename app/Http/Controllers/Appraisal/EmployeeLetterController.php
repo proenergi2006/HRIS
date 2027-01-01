@@ -106,6 +106,10 @@ class EmployeeLetterController extends Controller
                 'handled_by_user_id' => auth()->id(),
                 'handled_at'         => now(),
             ]);
+            $employee->loadMissing('user');
+            $employee->user?->notify(new \App\Notifications\GenericNotification(
+                __('Surat Anda sudah terbit'), $letter->title, route('appraisal.letter-requests.download', \App\Models\LetterRequest::find($letterRequestId)), 'gd-receipt'
+            ));
         }
 
         return redirect()->route('appraisal.employee-letters.show', $letter)
@@ -138,7 +142,7 @@ class EmployeeLetterController extends Controller
         return redirect()->route('appraisal.employee-letters.index')->with('success', __('Surat dihapus.'));
     }
 
-    private function merge(string $body, Employee $employee): string
+    public function merge(string $body, Employee $employee): string
     {
         $map = [
             '{{nama}}'        => $employee->name,
@@ -155,7 +159,7 @@ class EmployeeLetterController extends Controller
         return strtr($body, $map);
     }
 
-    private function generateNumber(Employee $employee): string
+    public function generateNumber(Employee $employee): string
     {
         $count = EmployeeLetter::whereYear('created_at', now()->year)->count() + 1;
 

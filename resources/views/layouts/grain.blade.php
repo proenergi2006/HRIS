@@ -199,7 +199,7 @@
                  'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
                  'searchContent' => __('Konten'), 'fbBtn' => __('Kirim masukan'), 'fbTitle' => __('Kirim masukan'), 'fbType' => __('Jenis'), 'fbBug' => __('Ada yang error'), 'fbIdea' => __('Saran'), 'fbOther' => __('Lainnya'),
                  'fbMsg' => __('Ceritakan singkat apa yang terjadi atau yang Anda inginkan…'), 'fbSend' => __('Kirim'), 'fbCancel' => __('Batal'), 'fbThanks' => __('Terima kasih, masukan Anda terkirim.'), 'fbFail' => __('Gagal mengirim masukan.'), 'fbShort' => __('Tulis minimal 5 karakter.'),
-                 'actionLabel' => __('Aksi'), 'actionsTitle' => __('Aksi cepat'), 'actLeave' => __('Ajukan cuti'), 'actKudos' => __('Kirim apresiasi'), 'actPayslip' => __('Lihat slip gaji saya'), 'actSim' => __('Buka simulator take-home'), 'actHelp' => __('Buka Pusat Bantuan'),
+                 'actionLabel' => __('Aksi'), 'actionsTitle' => __('Aksi cepat'), 'actLeave' => __('Ajukan cuti'), 'actTicket' => __('Buat tiket HR'), 'actCert' => __('Sertifikasi saya'), 'actKudos' => __('Kirim apresiasi'), 'actPayslip' => __('Lihat slip gaji saya'), 'actSim' => __('Buka simulator take-home'), 'actHelp' => __('Buka Pusat Bantuan'),
                  'actTheme' => __('Ganti tema terang/gelap'), 'actFocus' => __('Mode fokus (sembunyikan menu)'), 'actFeedback' => __('Kirim masukan'), 'actTour' => __('Ulangi tur singkat'), 'actWn' => __('Apa yang baru'),
                  'a11y' => __('Aksesibilitas'), 'fsText' => __('Ukuran teks'), 'fsSm' => __('Kecil'), 'fsMd' => __('Normal'), 'fsLg' => __('Besar'), 'fsXl' => __('Sangat besar'), 'rm' => __('Kurangi animasi'), 'hc' => __('Kontras tinggi'),
                  'dashCfg' => __('Atur tampilan'), 'dashCfgTitle' => __('Kartu dashboard'), 'dashUp' => __('Naik'), 'dashDown' => __('Turun'), 'dashReset' => __('Kembalikan urutan'), 'hintOk' => __('Mengerti'),
@@ -226,6 +226,8 @@
           'leaveCreate' => \Illuminate\Support\Facades\Route::has('leave.mine.create') ? route('leave.mine.create') : null,
           'kudos' => route('kudos.index'),
           'simulator' => \Illuminate\Support\Facades\Route::has('simulator.index') ? route('simulator.index') : null,
+          'ticketCreate' => route('tickets.create'),
+          'certs' => route('certifications.mine'),
           'help' => \Illuminate\Support\Facades\Route::has('help.index') ? route('help.index') : null,
       ]);
     @endphp

@@ -36,7 +36,13 @@ class TeamController extends Controller
                 return $a ? $a->getRemaining() : null;
             });
 
-        $rows = $team->map(function ($e) use ($att, $leaves, $lateMonth, $bal, $today) {
+        $onb = \App\Models\EmployeeOnboardingTask::whereIn('employee_id', $ids)->selectRaw('employee_id, count(*) t, sum(is_done) d')->groupBy('employee_id')->get()->keyBy('employee_id');
+        $offb = \App\Models\EmployeeOffboardingTask::whereIn('employee_id', $ids)->selectRaw('employee_id, count(*) t, sum(is_done) d')->groupBy('employee_id')->get()->keyBy('employee_id');
+        $certs = \Illuminate\Support\Facades\Schema::hasTable('employee_certifications')
+            ? \App\Models\EmployeeCertification::whereIn('employee_id', $ids)->attention()->selectRaw('employee_id, count(*) c')->groupBy('employee_id')->pluck('c', 'employee_id')
+            : collect();
+
+        $rows = $team->map(function ($e) use ($att, $leaves, $lateMonth, $bal, $today, $onb, $offb, $certs) {
             $state = 'unknown';
             $label = null;
             if ($leaves->has($e->id)) {
@@ -49,7 +55,10 @@ class TeamController extends Controller
             }
             $ends = $e->contract_end_date && $e->contract_end_date->between($today, $today->copy()->addDays(60)) ? (int) $today->diffInDays($e->contract_end_date) : null;
 
-            return ['e' => $e, 'state' => $state, 'label' => $label, 'late_month' => (int) ($lateMonth[$e->id] ?? 0), 'balance' => $bal[$e->id] ?? null, 'ends_in' => $ends];
+            return ['e' => $e, 'state' => $state, 'label' => $label, 'late_month' => (int) ($lateMonth[$e->id] ?? 0), 'balance' => $bal[$e->id] ?? null, 'ends_in' => $ends,
+                'onb' => isset($onb[$e->id]) && $onb[$e->id]->d < $onb[$e->id]->t ? [(int) $onb[$e->id]->d, (int) $onb[$e->id]->t] : null,
+                'offb' => isset($offb[$e->id]) && $offb[$e->id]->d < $offb[$e->id]->t ? [(int) $offb[$e->id]->d, (int) $offb[$e->id]->t] : null,
+                'cert' => (int) ($certs[$e->id] ?? 0)];
         });
 
         $sum = [

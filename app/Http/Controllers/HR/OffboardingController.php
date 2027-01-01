@@ -120,7 +120,28 @@ class OffboardingController extends Controller
                 ->update(['returned_date' => now()->toDateString()]);
         }
 
+        if ($isDone && ! $employee->offboardingTasks()->where('is_done', false)->exists()
+            && \Illuminate\Support\Facades\Cache::add('offb-complete:' . $employee->id, 1, now()->addYear())) {
+            $employee->loadMissing('manager.user', 'user');
+            $hr = \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['hr_manager', 'hr_admin']))->get();
+            collect([$employee->manager?->user, $employee->user])->merge($hr)->filter()->unique('id')->each(fn ($u) => $u->notify(new \App\Notifications\GenericNotification(
+                __('Clearance selesai'), __('Seluruh langkah clearance :n telah selesai.', ['n' => $employee->name]), $u->id === $employee->user?->id ? route('offboarding.mine') : route('hr.offboarding.show', $employee), 'gd-check-box'
+            )));
+        }
+
         return back()->with('status', $isDone ? __('Task ditandai selesai.') : __('Task dibatalkan.'));
+    }
+
+    /** Clearance Saya (ESS) — karyawan melihat progres clearance resign miliknya, hanya-baca. */
+    public function mine()
+    {
+        $employee = auth()->user()?->employee;
+        abort_unless($employee, 404, __('Akun Anda belum terhubung ke data karyawan.'));
+
+        $tasks = $employee->offboardingTasks()->with('item')->get()->sortBy('item.sort_order');
+        abort_if($tasks->isEmpty(), 404, __('Belum ada proses clearance untuk Anda.'));
+
+        return view('hr.offboarding.mine', compact('employee', 'tasks'));
     }
 
     /** Materialisasi task dari template aktif (company_id null = global) untuk 1 karyawan. */

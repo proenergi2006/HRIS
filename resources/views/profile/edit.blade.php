@@ -38,6 +38,8 @@
     <a href="{{ route('account.security') }}" class="btn btn-sm btn-outline-secondary">{{ __('Keamanan akun') }}</a>
     <a href="{{ route('account.notifications') }}" class="btn btn-sm btn-outline-secondary">{{ __('Preferensi notifikasi') }}</a>
     @if($ppEmp)<a href="{{ route('account.data') }}" class="btn btn-sm btn-outline-secondary">{{ __('Unduh data saya') }}</a>@endif
+    @if($ppEmp)<a href="{{ route('certifications.mine') }}" class="btn btn-sm btn-outline-secondary">{{ __('Sertifikasi saya') }}</a>
+    <a href="{{ route('tickets.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Tiket HR') }}</a>@endif
 </div></div>
 
 @if($ppEmp)

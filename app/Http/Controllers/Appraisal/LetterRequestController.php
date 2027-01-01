@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Appraisal;
 
 use App\Http\Controllers\Controller;
 use App\Models\LetterRequest;
+use App\Models\EmployeeLetter;
 use App\Models\LetterTemplate;
+use App\Notifications\GenericNotification;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Self-service permintaan surat (Fase 2 HRD) — lightweight, HR-managed langsung
@@ -85,6 +89,54 @@ class LetterRequestController extends Controller
         ]);
     }
 
+    /** HR: terbitkan otomatis — isi template dari data karyawan, beri nomor, tandai selesai, kabari pemohon. */
+    public function issue(Request $request, LetterRequest $letterRequest)
+    {
+        abort_unless($request->user()->can('employee-master.edit'), 403);
+        abort_unless($letterRequest->status === 'pending', 422);
+
+        $letterRequest->load(['employee.company', 'employee.position', 'employee.department', 'employee.level', 'employee.user', 'template']);
+        $employee = $letterRequest->employee;
+        $tpl = $letterRequest->template;
+        abort_unless($employee && $tpl, 422, __('Template surat tidak ditemukan.'));
+
+        $ctl = app(EmployeeLetterController::class);
+        $letter = DB::transaction(function () use ($ctl, $employee, $tpl, $request, $letterRequest) {
+            $letter = EmployeeLetter::create([
+                'employee_id'        => $employee->id,
+                'letter_template_id' => $tpl->id,
+                'letter_number'      => $ctl->generateNumber($employee),
+                'category'           => $tpl->category,
+                'title'              => $tpl->title,
+                'body'               => $ctl->merge($tpl->body, $employee),
+                'issued_date'        => today(),
+                'issued_by_user_id'  => $request->user()->id,
+            ]);
+            $letterRequest->update([
+                'status' => 'processed', 'employee_letter_id' => $letter->id,
+                'handled_by_user_id' => $request->user()->id, 'handled_at' => now(),
+            ]);
+
+            return $letter;
+        });
+
+        $employee->user?->notify(new GenericNotification(__('Surat Anda sudah terbit'), $letter->title, route('appraisal.letter-requests.download', $letterRequest), 'gd-receipt'));
+
+        return back()->with('status', __('Surat :n diterbitkan dan pemohon sudah dikabari.', ['n' => $letter->letter_number]));
+    }
+
+    /** Unduh PDF surat yang sudah terbit — pemohon sendiri atau HR. */
+    public function download(Request $request, LetterRequest $letterRequest)
+    {
+        $this->authorizeOwn($request, $letterRequest);
+        abort_unless($letterRequest->status === 'processed' && $letterRequest->issuedLetter, 404);
+
+        $letter = $letterRequest->issuedLetter->load(['employee.company']);
+        $pdf = Pdf::loadView('appraisal.employee.letter.pdf', ['letter' => $letter]);
+
+        return $pdf->download('surat-' . str_replace(['/', '\\'], '-', $letter->letter_number) . '.pdf');
+    }
+
     public function reject(Request $request, LetterRequest $letterRequest)
     {
         abort_unless($request->user()->can('employee-master.edit'), 403);
@@ -98,6 +150,11 @@ class LetterRequestController extends Controller
             'handled_by_user_id' => $request->user()->id,
             'handled_at'      => now(),
         ]);
+
+        $letterRequest->loadMissing('employee.user');
+        $letterRequest->employee?->user?->notify(new GenericNotification(
+            __('Permintaan surat ditolak'), ($letterRequest->template?->title ?? __('Surat')) . ($data['rejection_note'] ? ': ' . $data['rejection_note'] : ''), route('appraisal.letter-requests.index'), 'gd-receipt'
+        ));
 
         return back()->with('status', __('Permintaan surat ditolak.'));
     }

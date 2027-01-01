@@ -125,6 +125,14 @@
         $hasOnboarding = $onb['total'] > 0;
         $onboardingPending = $onb['pending'];
     }
+    $hasClearance = $sidebarUser?->employee
+        ? Cache::remember('sb_offb_'.$uid, 120, function () use ($sidebarUser) {
+            try { return $sidebarUser->employee->offboardingTasks()->exists(); } catch (\Throwable $e) { return false; }
+        }) : false;
+    $openTickets = ($sidebarUser && $sidebarUser->can('employee-master.edit'))
+        ? Cache::remember('sb_tickets', 60, function () {
+            try { return \App\Models\HrTicket::whereIn('status', ['open', 'in_progress'])->count(); } catch (\Throwable $e) { return 0; }
+        }) : 0;
 
     // ── Kondisi tampil per-heading (heading disembunyikan kalau tidak ada item di bawahnya) ──
     $can = fn ($p) => (bool) $sidebarUser?->can($p);
@@ -164,6 +172,14 @@
     </a>
   </li>
   @endif
+  @if($hasClearance || Request::is('clearance-saya*'))
+  <li class="side-nav-menu-item {{ Request::is('clearance-saya*') ? 'active' : '' }}">
+    <a class="side-nav-menu-link" href="{{ route('offboarding.mine') }}">
+      <span class="side-nav-menu-icon mr-3"><i class="gd-check-box"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">{{ __('Clearance Saya') }}</span>
+    </a>
+  </li>
+  @endif
   {{-- Absensi & Cuti --}}
   @php $absCutiActive = Request::is('my-leave*') || Request::is('hr/overtime-requests*') || Request::is('hr/izin-datang*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $absCutiActive ? 'active' : '' }}">
@@ -187,7 +203,7 @@
   </li>
 
   {{-- Gaji & Dokumen --}}
-  @php $gajiDokActive = Request::is('my-payslips*') || Request::is('simulator-gaji*') || Request::is('my-total-rewards*') || Request::is('appraisal/letter-requests*') || Request::is('appraisal/employee-data-changes*'); @endphp
+  @php $gajiDokActive = Request::is('my-payslips*') || Request::is('simulator-gaji*') || Request::is('my-total-rewards*') || Request::is('appraisal/letter-requests*') || Request::is('appraisal/employee-data-changes*') || Request::is('sertifikasi-saya*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $gajiDokActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subGajiDok">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-wallet"></i></span>
@@ -213,6 +229,11 @@
       <li class="side-nav-menu-item {{ Request::is('appraisal/employee-data-changes*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('appraisal.employee-data-changes.index') }}"><i class="gd-write mr-2"></i>{{ __('Perubahan Data') }}</a>
       </li>
+      @if($sidebarUser?->employee)
+      <li class="side-nav-menu-item {{ Request::is('sertifikasi-saya*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('certifications.mine') }}"><i class="gd-medall mr-2"></i>{{ __('Sertifikasi Saya') }}</a>
+      </li>
+      @endif
     </ul>
   </li>
   @endif
@@ -332,7 +353,7 @@
   @endif
 
   {{-- Komunitas & Engagement — Pengumuman/Survey/Kudos untuk semua user login; Referensikan Kandidat butuh data karyawan --}}
-  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('tim-saya*') || Request::is('bantuan*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
+  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('tim-saya*') || Request::is('bantuan*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*') || Request::is('tiket*') || Request::is('sertifikasi'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $komunitasActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subKomunitas">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-announcement"></i></span>
@@ -366,6 +387,21 @@
         <a class="side-nav-menu-link" href="{{ route('team.index') }}"><i class="gd-user mr-2"></i>{{ __('Tim Saya') }}</a>
       </li>
       @endif
+      @if($sidebarUser?->employee)
+      <li class="side-nav-menu-item {{ Request::is('tiket') || Request::is('tiket/baru') || (Request::is('tiket/*') && !Request::is('tiket/kelola')) ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('tickets.index') }}"><i class="gd-comment mr-2"></i>{{ __('Tiket HR') }}</a>
+      </li>
+      @endif
+      @can('employee-master.edit')
+      <li class="side-nav-menu-item {{ Request::is('tiket/kelola*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('tickets.manage') }}"><i class="gd-pulse mr-2"></i>{{ __('Kelola Tiket') }}@if($openTickets > 0)<span class="badge badge-danger badge-pill ml-1" style="font-size:.7rem">{{ $openTickets }}</span>@endif</a>
+      </li>
+      @endcan
+      @can('employee-master.view')
+      <li class="side-nav-menu-item {{ Request::is('sertifikasi') && !Request::is('sertifikasi-saya*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('certifications.overview') }}"><i class="gd-clipboard mr-2"></i>{{ __('Ikhtisar Sertifikasi') }}</a>
+      </li>
+      @endcan
       <li class="side-nav-menu-item {{ Request::is('bantuan*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('help.index') }}"><i class="gd-help-alt mr-2"></i>{{ __('Pusat Bantuan') }}</a>
       </li>

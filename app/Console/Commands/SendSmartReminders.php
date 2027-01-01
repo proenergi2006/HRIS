@@ -46,6 +46,20 @@ class SendSmartReminders extends Command
                 $this->notifyOnce("doc:{$d->id}:{$d->expires_at->toDateString()}:{$this->bucket($days)}", $to, __('Dokumen akan kedaluwarsa'), $msg, route('appraisal.employees.show', $d->employee), 'gd-files');
             });
 
+        // 2b) Sertifikasi kedaluwarsa ≤ 30 hari → pemilik + atasan + HR
+        if (\Illuminate\Support\Facades\Schema::hasTable('employee_certifications')) {
+            \App\Models\EmployeeCertification::with('employee.user', 'employee.manager.user')->whereNotNull('expires_at')
+                ->whereDate('expires_at', '>=', today())->whereDate('expires_at', '<=', today()->addDays(30))->get()->each(function ($c) use ($hr) {
+                    if (! $c->employee || ! $c->employee->is_active) {
+                        return;
+                    }
+                    $days = (int) today()->diffInDays($c->expires_at);
+                    $msg = __(':n: sertifikasi ":t" berakhir :d (:days hari lagi).', ['n' => $c->employee->name, 't' => $c->name, 'd' => $c->expires_at->format('d/m/Y'), 'days' => $days]);
+                    $to = collect([$c->employee->user, $c->employee->manager?->user])->merge($hr)->filter()->unique('id');
+                    $this->notifyOnce("cert:{$c->id}:{$c->expires_at->toDateString()}:{$this->bucket($days)}", $to, __('Sertifikasi akan berakhir'), $msg, route('certifications.mine'), 'gd-medall');
+                });
+        }
+
         // 3) Cuti bawaan hangus ≤ 14 hari → karyawan
         LeaveBalance::with('employee.user', 'leaveType')->where('carried_days', '>', 0)->whereNotNull('carried_expires_on')
             ->whereDate('carried_expires_on', '>=', today())->whereDate('carried_expires_on', '<=', today()->addDays(14))->get()->each(function ($b) {

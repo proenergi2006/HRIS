@@ -152,6 +152,8 @@
     if (R.kudos) add(T.actKudos, R.kudos);
     if (R.payslip) add(T.actPayslip, R.payslip);
     if (R.simulator) add(T.actSim, R.simulator);
+    if (R.ticketCreate) add(T.actTicket, R.ticketCreate);
+    if (R.certs) add(T.actCert, R.certs);
     if (R.help) add(T.actHelp, R.help);
     add(T.actTheme, null, function () { var d = document.documentElement.getAttribute('data-theme') === 'dark'; window.PPTheme && window.PPTheme.set('pp-theme', d ? 'light' : 'dark'); });
     if (M.toggleFocus) add(T.actFocus, null, function () { M.toggleFocus(); });

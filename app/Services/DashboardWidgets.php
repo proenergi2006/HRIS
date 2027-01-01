@@ -159,6 +159,28 @@ class DashboardWidgets
             }
         }
 
+        if ($user->can('employee-master.edit')) {
+            $tk = \App\Models\HrTicket::whereIn('status', ['open', 'in_progress'])->count();
+            if ($tk > 0) {
+                $out[] = ['n' => $tk, 'tone' => 'warn', 'label' => __('Tiket HR aktif'), 'cta' => __('Kelola tiket'), 'url' => route('tickets.manage')];
+            }
+            $lr = \App\Models\LetterRequest::where('status', 'pending')->count();
+            if ($lr > 0) {
+                $out[] = ['n' => $lr, 'tone' => 'warn', 'label' => __('Permintaan surat menunggu'), 'cta' => __('Proses'), 'url' => route('appraisal.letter-requests.index')];
+            }
+        }
+        if ($employee) {
+            $mine = \App\Models\HrTicket::where('employee_id', $employee->id)->where('status', 'resolved')->count();
+            if ($mine > 0) {
+                $out[] = ['n' => $mine, 'tone' => 'info', 'label' => __('Tiket Anda sudah dijawab'), 'cta' => __('Lihat'), 'url' => route('tickets.index')];
+            }
+            $cx = \Illuminate\Support\Facades\Schema::hasTable('employee_certifications')
+                ? \App\Models\EmployeeCertification::where('employee_id', $employee->id)->attention()->count() : 0;
+            if ($cx > 0) {
+                $out[] = ['n' => $cx, 'tone' => 'warn', 'label' => __('Sertifikasi segera habis / kedaluwarsa'), 'cta' => __('Periksa'), 'url' => route('certifications.mine')];
+            }
+        }
+
         $read = \App\Models\AnnouncementRead::where('user_id', $user->id)->pluck('announcement_id');
         $unread = Announcement::published()->visibleTo($user)->whereNotIn('id', $read)->count();
         if ($unread > 0) {

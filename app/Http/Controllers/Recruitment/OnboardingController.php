@@ -156,7 +156,28 @@ class OnboardingController extends Controller
             );
         }
 
+        if ($isDone) {
+            self::notifyIfComplete($employee);
+        }
+
         return back()->with('status', $isDone ? __('Task ditandai selesai.') : __('Task dibatalkan.'));
+    }
+
+    /** Semua langkah onboarding selesai → kabari atasan dan HR (sekali per karyawan). */
+    public static function notifyIfComplete(Employee $employee): void
+    {
+        $tasks = $employee->onboardingTasks();
+        if ((clone $tasks)->count() === 0 || (clone $tasks)->where('is_done', false)->exists()) {
+            return;
+        }
+        if (! \Illuminate\Support\Facades\Cache::add('onb-complete:' . $employee->id, 1, now()->addYear())) {
+            return;
+        }
+        $employee->loadMissing('manager.user');
+        $hr = \App\Models\User::whereHas('roles', fn ($q) => $q->whereIn('name', ['hr_manager', 'hr_admin']))->get();
+        collect([$employee->manager?->user])->merge($hr)->filter()->unique('id')->each(fn ($u) => $u->notify(new GenericNotification(
+            __('Onboarding selesai'), __(':n telah menyelesaikan seluruh langkah onboarding.', ['n' => $employee->name]), route('recruitment.onboarding.show', $employee), 'gd-check-box'
+        )));
     }
 
     // ── Sisi karyawan (ESS) — "Onboarding Saya" ─────────────────────────────
@@ -187,6 +208,8 @@ class OnboardingController extends Controller
             'acknowledged_at'      => now(),
             'acknowledgement_note' => $request->string('note')->toString() ?: null,
         ]);
+
+        self::notifyIfComplete($employee);
 
         return back()->with('success', __('Terima kasih — ":label" ditandai sudah Anda pahami.', ['label' => $task->item->label]));
     }

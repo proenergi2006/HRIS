@@ -31,7 +31,8 @@
               <td>
                 <span class="badge badge-{{ \App\Models\LetterRequest::$statusBadges[$r->status] ?? 'secondary' }}">{{ $r->statusLabel() }}</span>
                 @if($r->status === 'processed' && $r->issuedLetter)
-                  <a href="{{ route('appraisal.employee-letters.show', $r->issuedLetter) }}" class="small ml-1">{{ __('lihat surat') }}</a>
+                  <a href="{{ route('appraisal.letter-requests.download', $r) }}" class="small ml-1">{{ __('Unduh PDF') }}</a>
+                  @if($isHr)<a href="{{ route('appraisal.employee-letters.show', $r->issuedLetter) }}" class="small ml-1">{{ __('lihat surat') }}</a>@endif
                 @endif
                 @if($r->status === 'rejected' && $r->rejection_note)
                   <div class="small text-danger">{{ $r->rejection_note }}</div>
@@ -39,9 +40,13 @@
               </td>
               <td>
                 @if($isHr && $r->status === 'pending')
+                  <form method="POST" action="{{ route('appraisal.letter-requests.issue', $r) }}" class="d-inline" onsubmit="return confirm('{{ __('Terbitkan surat otomatis dari template?') }}')">
+                    @csrf
+                    <button class="btn btn-xs btn-primary">{{ __('Terbitkan otomatis') }}</button>
+                  </form>
                   <form method="POST" action="{{ route('appraisal.letter-requests.process', $r) }}" class="d-inline">
                     @csrf
-                    <button class="btn btn-xs btn-outline-primary">{{ __('Proses') }}</button>
+                    <button class="btn btn-xs btn-outline-primary">{{ __('Proses manual') }}</button>
                   </form>
                   <form method="POST" action="{{ route('appraisal.letter-requests.reject', $r) }}" class="d-inline" onsubmit="return confirm('{{ __('Tolak permintaan ini?') }}')">
                     @csrf

@@ -6,7 +6,9 @@
 @php
     $loc = app()->getLocale() === 'en' ? 'en' : 'id';
     $dow = collect(range(0, 6))->map(fn ($i) => \Carbon\Carbon::parse('2026-01-05')->addDays($i)->locale($loc)->isoFormat('ddd'));
-    $typeLabel = ['holiday' => __('Libur'), 'leave' => __('Cuti'), 'birthday' => __('Ulang tahun')];
+    $typeLabel = ['holiday' => __('Libur'), 'leave' => __('Cuti'), 'birthday' => __('Ulang tahun'), 'cert' => __('Sertifikasi habis')];
+    if ($isHr) { $typeLabel['contract'] = __('Kontrak berakhir'); }
+    $calUrl = session('cal_url') ?: (auth()->user()->calendar_token ? route('team-calendar.feed', auth()->user()->calendar_token) : null);
 @endphp
 
 <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
@@ -29,6 +31,21 @@
     <a class="btn btn-sm btn-outline-primary" href="{{ route('team-calendar.index', array_filter(['company' => $isHr ? $companyId : null])) }}">{{ __('Hari ini') }}</a>
   </div>
 </div>
+
+<details class="card mb-2 pp-cal-sub" @if(session('cal_url')) open @endif>
+  <summary class="card-body py-2 small font-weight-bold" style="cursor:pointer">📅 {{ __('Langganan ke Google / Outlook / Apple Calendar') }}</summary>
+  <div class="card-body pt-0 small">
+    <p class="text-muted mb-2">{{ __('Tambahkan kalender ini ke aplikasi kalender Anda lewat tautan rahasia berikut. Kalender akan ikut diperbarui otomatis.') }}</p>
+    @if($calUrl)
+      <div class="input-group input-group-sm mb-2"><input class="form-control" id="calUrl" readonly value="{{ $calUrl }}" onclick="this.select()"><div class="input-group-append"><button type="button" class="btn btn-outline-secondary" onclick="var i=document.getElementById('calUrl');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value)">{{ __('Salin') }}</button></div></div>
+      <div class="text-muted mb-2">{{ __('Google Calendar: Setelan → Tambahkan kalender → Dari URL. Jangan bagikan tautan ini; siapa pun yang memilikinya bisa melihat kalender Anda.') }}</div>
+      <form method="POST" action="{{ route('team-calendar.subscribe') }}" class="d-inline">@csrf<button class="btn btn-sm btn-outline-secondary">{{ __('Buat tautan baru') }}</button></form>
+      <form method="POST" action="{{ route('team-calendar.subscribe') }}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">{{ __('Cabut tautan') }}</button></form>
+    @else
+      <form method="POST" action="{{ route('team-calendar.subscribe') }}">@csrf<button class="btn btn-sm btn-primary">{{ __('Buat tautan langganan') }}</button></form>
+    @endif
+  </div>
+</details>
 
 <div class="pp-cal-legend mb-2">
   @foreach($typeLabel as $t => $lbl)

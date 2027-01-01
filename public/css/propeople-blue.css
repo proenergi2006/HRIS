@@ -587,7 +587,7 @@ html.pp-dense .pp-ann, html.pp-dense .pp-cel { padding-top: 7px; padding-bottom:
 .pp-cal-legend { display: flex; gap: 14px; flex-wrap: wrap; }
 .pp-cal-key { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .82rem; color: var(--pp-ink); cursor: pointer; }
 .pp-cal-key::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--k); }
-.pp-cal-holiday { --k: var(--pp-accent); } .pp-cal-leave { --k: var(--pp-blue); } .pp-cal-birthday { --k: #2F855A; }
+.pp-cal-holiday { --k: var(--pp-accent); } .pp-cal-leave { --k: var(--pp-blue); } .pp-cal-birthday { --k: #2F855A; } .pp-cal-cert { --k: #B7791F; } .pp-cal-contract { --k: #C05621; }
 .pp-cal { overflow: hidden; }
 .pp-cal-head, .pp-cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .pp-cal-head div { padding: 8px 10px; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pp-muted); background: var(--pp-blue-tint); border-bottom: 1px solid var(--pp-line); }

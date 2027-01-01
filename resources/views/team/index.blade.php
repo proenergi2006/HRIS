@@ -25,7 +25,11 @@
       @php $e = $r['e']; $cls = ['present' => 'success', 'late' => 'warning', 'leave' => 'info', 'absent' => 'danger', 'unknown' => 'light'][$r['state']]; @endphp
       <tr>
         <td class="align-middle"><span class="d-inline-flex align-items-center" style="gap:8px">@include('components.avatar', ['name' => $e->name, 'url' => $e->avatarUrl(), 'tone' => 'pp-av-navy'])<a href="{{ route('directory.show', $e) }}">{{ $e->name }}</a></span></td>
-        <td class="align-middle small">{{ $e->position?->name ?? '—' }}</td>
+        <td class="align-middle small">{{ $e->position?->name ?? '—' }}
+          @if($r['onb'])<div><span class="badge badge-info" title="{{ __('Onboarding belum selesai') }}">{{ __('Onboarding') }} {{ $r['onb'][0] }}/{{ $r['onb'][1] }}</span></div>@endif
+          @if($r['offb'])<div><span class="badge badge-warning" title="{{ __('Clearance belum selesai') }}">{{ __('Clearance') }} {{ $r['offb'][0] }}/{{ $r['offb'][1] }}</span></div>@endif
+          @if($r['cert'])<div><span class="badge badge-warning" title="{{ __('Sertifikasi segera habis / kedaluwarsa') }}">{{ __('Sertifikasi') }}: {{ $r['cert'] }}</span></div>@endif
+        </td>
         <td class="align-middle"><span class="badge badge-{{ $cls }}">{{ $r['label'] ?? __('Belum ada data') }}</span></td>
         <td class="align-middle text-right">{{ $r['late_month'] ?: '–' }}</td>
         <td class="align-middle text-right">{{ $r['balance'] !== null ? rtrim(rtrim(number_format($r['balance'], 1, '.', ''), '0'), '.') : '–' }}</td>
