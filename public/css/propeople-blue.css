@@ -856,3 +856,40 @@ html.pp-hc :focus-visible { outline: 3px solid #E8B04A; outline-offset: 2px; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 }
 html.pp-rm { view-transition-name: none; }
+
+/* ---- Pemanis tahap 9: Pusat Kerja HR, linimasa, intip, daftar penerima ---- */
+.pp-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; }
+.pp-ws-card { display: flex; flex-direction: column; gap: .15rem; padding: .85rem 1rem; border: 1px solid var(--pp-line); border-left: 4px solid var(--pp-line-strong); border-radius: 10px; background: var(--pp-surface); color: var(--pp-ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.pp-ws-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(16,24,40,.08); text-decoration: none; color: var(--pp-ink); }
+.pp-ws-card .pp-ws-n { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+.pp-ws-card .pp-ws-l { font-size: .82rem; color: var(--pp-muted); }
+.pp-ws-card .pp-ws-h { font-size: .72rem; color: #B42318; }
+.pp-ws-card.is-zero { opacity: .55; }
+.pp-ws-card.is-danger { border-left-color: #D92D20; } .pp-ws-card.is-danger .pp-ws-n { color: #B42318; }
+.pp-ws-card.is-warn { border-left-color: #F79009; } .pp-ws-card.is-warn .pp-ws-n { color: #B54708; }
+.pp-ws-card.is-info { border-left-color: var(--pp-blue); }
+.pp-ws-chip { display: inline-flex; gap: .35rem; align-items: center; padding: .25rem .65rem; border-radius: 999px; font-size: .8rem; background: var(--pp-blue-tint); color: var(--pp-ink); text-decoration: none; border: 1px solid var(--pp-line); }
+.pp-ws-chip:hover { text-decoration: none; border-color: var(--pp-blue); color: var(--pp-ink); }
+.pp-ws-chip.is-danger { background: #FEF3F2; border-color: #FDA29B; } .pp-ws-chip.is-warn { background: #FFFAEB; border-color: #FEC84B; }
+html[data-theme="dark"] .pp-ws-chip.is-danger { background: rgba(217,45,32,.18); } html[data-theme="dark"] .pp-ws-chip.is-warn { background: rgba(247,144,9,.16); }
+.pp-tl { position: relative; padding-left: 1.6rem; }
+.pp-tl::before { content: ""; position: absolute; left: .62rem; top: 0; bottom: 0; width: 2px; background: var(--pp-line); }
+.pp-tl-year { margin: 1rem 0 .4rem -1.6rem; font-weight: 700; color: var(--pp-muted); font-size: .85rem; letter-spacing: .04em; }
+.pp-tl-item { position: relative; display: flex; padding: .4rem 0 .9rem; }
+.pp-tl-dot { position: absolute; left: -1.62rem; top: .3rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--pp-surface); border: 2px solid var(--pp-line-strong); font-size: .68rem; display: flex; align-items: center; justify-content: center; }
+.pp-tl-body { min-width: 0; } .pp-tl-date { font-size: .74rem; color: var(--pp-muted); }
+.pp-peek-btn { border: 0; background: transparent; padding: 0 .25rem; margin-left: .2rem; cursor: pointer; opacity: .45; font-size: .8rem; line-height: 1; }
+.pp-peek-btn:hover, .pp-peek-btn:focus { opacity: 1; }
+.pp-peek-wrap { position: fixed; inset: 0; z-index: 1085; }
+.pp-peek-ov { position: absolute; inset: 0; background: rgba(16,24,40,.35); }
+.pp-peek { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: var(--pp-surface); color: var(--pp-ink); box-shadow: -10px 0 30px rgba(16,24,40,.18); padding: 1.25rem; overflow-y: auto; animation: ppPeekIn .2s ease; }
+@keyframes ppPeekIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pp-peek-x { position: absolute; top: .5rem; right: .75rem; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; color: var(--pp-muted); cursor: pointer; }
+.pp-peek-name { font-size: 1.15rem; font-weight: 700; margin: .25rem 1.5rem .75rem 0; }
+.pp-peek-dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: .35rem .75rem; font-size: .86rem; margin: 0 0 1rem; }
+.pp-peek-dl dt { color: var(--pp-muted); font-weight: 500; } .pp-peek-dl dd { margin: 0; word-break: break-word; }
+.pp-peek-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pp-nud-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .25rem .75rem; max-height: 320px; overflow-y: auto; border: 1px solid var(--pp-line); border-radius: 8px; padding: .6rem .75rem; }
+.pp-nud-item { display: flex; gap: .5rem; align-items: baseline; margin: 0; font-size: .86rem; }
+@media (prefers-reduced-motion: reduce) { .pp-peek { animation: none; } .pp-ws-card { transition: none; } }
+html.pp-rm .pp-peek { animation: none; } html.pp-rm .pp-ws-card { transition: none; }

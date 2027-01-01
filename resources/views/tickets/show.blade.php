@@ -29,7 +29,10 @@
 <div class="card mt-3"><div class="card-body">
   <form method="POST" action="{{ route('tickets.reply', $ticket) }}">
     @csrf
-    <div class="form-group mb-2"><textarea name="body" rows="3" class="form-control" maxlength="4000" required placeholder="{{ __('Tulis balasan…') }}"></textarea></div>
+    @if($macros->isNotEmpty() && $isHr && ! $isOwner)
+    <div class="form-group mb-2"><select class="form-control form-control-sm" style="max-width:320px" id="macroPick"><option value="">{{ __('Sisipkan balasan cepat…') }}</option>@foreach($macros as $m)<option value="{{ $m->id }}" data-body="{{ str_replace('{nama}', explode(' ', trim($ticket->employee?->name ?? ''))[0] ?? '', $m->body) }}">{{ $m->title }}</option>@endforeach</select></div>
+    @endif
+    <div class="form-group mb-2"><textarea name="body" id="replyBody" rows="3" class="form-control" maxlength="4000" required placeholder="{{ __('Tulis balasan…') }}"></textarea></div>
     <div class="d-flex align-items-center flex-wrap" style="gap:.75rem">
       <button class="btn btn-primary btn-sm">{{ __('Kirim balasan') }}</button>
       @if($isHr && ! $isOwner)
@@ -49,4 +52,14 @@
   </div>
 </div></div>
 @endif
+@endsection
+
+@section('scripts')
+<script>
+var mp = document.getElementById('macroPick');
+if (mp) mp.addEventListener('change', function () {
+  var o = mp.options[mp.selectedIndex]; if (!o.value) return;
+  var t = document.getElementById('replyBody'); t.value = (t.value ? t.value + '\n' : '') + o.getAttribute('data-body'); t.focus(); mp.selectedIndex = 0;
+});
+</script>
 @endsection

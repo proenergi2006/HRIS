@@ -54,14 +54,16 @@ class HrTicketController extends Controller
             'body'     => 'required|string|max:4000',
         ]);
 
+        $rule = \App\Models\HrTicketRule::with('assignee')->where('category', $data['category'])->first();
         $ticket = HrTicket::create($data + [
             'employee_id' => $me->id,
             'user_id'     => $request->user()->id,
             'status'      => 'open',
             'due_at'      => now()->addWeekdays(3)->endOfDay(),
+            'assigned_to_user_id' => $rule?->assigned_to_user_id,
         ]);
 
-        foreach ($this->hrUsers() as $u) {
+        foreach ($rule?->assignee ? collect([$rule->assignee]) : $this->hrUsers() as $u) {
             $u->notify(new GenericNotification(__('Tiket HR baru'), $me->name . ': ' . $ticket->subject, route('tickets.show', $ticket), 'gd-comment'));
         }
 
@@ -95,7 +97,9 @@ class HrTicketController extends Controller
         $ticket->load(['employee:id,name', 'assignee:id,name', 'replies.user:id,name']);
         $replies = $ticket->replies->filter(fn ($r) => $isHr || ! $r->is_internal);
 
-        return view('tickets.show', ['ticket' => $ticket, 'replies' => $replies, 'isHr' => $isHr, 'isOwner' => $ticket->employee_id === $request->user()->employee?->id]);
+        $macros = $isHr ? \App\Models\HrTicketMacro::where(fn ($q) => $q->whereNull('category')->orWhere('category', $ticket->category))->orderBy('sort_order')->orderBy('title')->get() : collect();
+
+        return view('tickets.show', ['macros' => $macros, 'ticket' => $ticket, 'replies' => $replies, 'isHr' => $isHr, 'isOwner' => $ticket->employee_id === $request->user()->employee?->id]);
     }
 
     public function reply(Request $request, HrTicket $ticket)

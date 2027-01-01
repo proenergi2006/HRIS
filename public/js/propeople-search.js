@@ -152,6 +152,7 @@
     if (R.kudos) add(T.actKudos, R.kudos);
     if (R.payslip) add(T.actPayslip, R.payslip);
     if (R.simulator) add(T.actSim, R.simulator);
+    if (R.hrWorkspace) add(T.actWorkspace, R.hrWorkspace);
     if (R.ticketCreate) add(T.actTicket, R.ticketCreate);
     if (R.certs) add(T.actCert, R.certs);
     if (R.help) add(T.actHelp, R.help);

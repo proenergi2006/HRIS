@@ -17,6 +17,7 @@ class UserNotificationPref extends Model
         'kudos'     => ['Apresiasi dari rekan', 'Saat seseorang mengirim kudos untuk Anda'],
         'wishes'    => ['Ucapan ulang tahun', 'Ucapan dari rekan kerja di hari ulang tahun Anda'],
         'digest'    => ['Email ringkasan mingguan HR', 'Hanya untuk penerima ringkasan mingguan'],
+        'announce'  => ['Pengumuman baru', 'Saat pengumuman perusahaan terbit'],
     ];
 
     private static ?array $cache = null;

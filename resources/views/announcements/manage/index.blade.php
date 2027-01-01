@@ -20,7 +20,7 @@
             <td>{{ $a->title }}</td>
             <td><span class="badge badge-{{ $a->categoryBadge() }}">{{ $a->categoryLabel() }}</span></td>
             <td class="small">{{ $a->company?->short_name ?? 'Semua PT' }}</td>
-            <td class="small">{{ $a->published_at?->format('d/m/Y H:i') }}</td>
+            <td class="small">{{ $a->published_at?->format('d/m/Y H:i') }}@if($a->is_active && $a->published_at && $a->published_at->isFuture())<div><span class="badge badge-info">{{ __('Terjadwal') }}</span></div>@elseif($a->expires_at && $a->expires_at->lt(today()))<div><span class="badge badge-secondary">{{ __('Kedaluwarsa') }}</span></div>@endif</td>
             <td class="text-center">{{ $a->is_pinned ? '📌' : '' }}</td>
             <td>
               <form method="POST" action="{{ route('announcements.toggle-publish', $a) }}" class="d-inline">

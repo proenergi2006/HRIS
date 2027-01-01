@@ -309,6 +309,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/tiket/baru', [\App\Http\Controllers\HrTicketController::class, 'create'])->name('tickets.create');
     Route::post('/tiket', [\App\Http\Controllers\HrTicketController::class, 'store'])->middleware('throttle:10,1')->name('tickets.store');
     Route::get('/tiket/kelola', [\App\Http\Controllers\HrTicketController::class, 'manage'])->name('tickets.manage');
+    Route::middleware('permission:employee-master.edit')->group(function () {
+        Route::get('/tiket/pengaturan', [\App\Http\Controllers\TicketSettingsController::class, 'index'])->name('tickets.settings');
+        Route::post('/tiket/pengaturan/balasan', [\App\Http\Controllers\TicketSettingsController::class, 'storeMacro'])->name('tickets.macros.store');
+        Route::delete('/tiket/pengaturan/balasan/{macro}', [\App\Http\Controllers\TicketSettingsController::class, 'destroyMacro'])->name('tickets.macros.destroy');
+        Route::post('/tiket/pengaturan/aturan', [\App\Http\Controllers\TicketSettingsController::class, 'saveRules'])->name('tickets.rules.save');
+    });
     Route::get('/tiket/{ticket}', [\App\Http\Controllers\HrTicketController::class, 'show'])->name('tickets.show');
     Route::post('/tiket/{ticket}/balas', [\App\Http\Controllers\HrTicketController::class, 'reply'])->middleware('throttle:30,1')->name('tickets.reply');
     Route::post('/tiket/{ticket}/status', [\App\Http\Controllers\HrTicketController::class, 'status'])->name('tickets.status');
@@ -582,6 +588,7 @@ Route::middleware('auth')->prefix('hr')->name('hr.')->group(function () {
         Route::get('/bukti-potong/{company}/{employee}/{year}/pdf', [BuktiPotongController::class, 'pdf'])->name('bukti-potong.pdf');
 
         Route::get('/{period}',             [PayrollController::class, 'show'])->name('show');
+        Route::get('/{period}/kesiapan',    [\App\Http\Controllers\HR\PayrollReadinessController::class, 'show'])->name('readiness');
         Route::post('/{period}/generate',   [PayrollController::class, 'generate'])->name('generate');
         Route::post('/{period}/close',      [PayrollController::class, 'close'])->name('close');
         Route::get('/{period}/slip/{slip}/pdf', [PayrollController::class, 'slipPdf'])->name('slip.pdf');
@@ -1069,6 +1076,26 @@ Route::middleware('auth')->prefix('appraisal/checkins')->name('appraisal.checkin
     Route::post('/{employee}',     [PerformanceCheckinController::class, 'store'])->name('store');
     Route::delete('/entry/{checkin}', [PerformanceCheckinController::class, 'destroy'])->name('destroy');
     Route::post('/entry/{checkin}/comment', [PerformanceCheckinController::class, 'comment'])->name('comment');
+});
+
+// ── Produktivitas tim HR: pusat kerja, kualitas data, pengingat massal, laporan terjadwal, keputusan kontrak ──
+Route::middleware(['auth', 'permission:employee-master.edit'])->group(function () {
+    Route::get('/pusat-kerja-hr', [\App\Http\Controllers\HrWorkspaceController::class, 'index'])->name('hr.workspace');
+    Route::get('/kualitas-data', [\App\Http\Controllers\HrWorkspaceController::class, 'quality'])->name('hr.data-quality');
+    Route::get('/pengingat-massal', [\App\Http\Controllers\BulkNudgeController::class, 'index'])->name('hr.nudges.index');
+    Route::post('/pengingat-massal', [\App\Http\Controllers\BulkNudgeController::class, 'send'])->middleware('throttle:10,1')->name('hr.nudges.send');
+    Route::get('/laporan-terjadwal', [\App\Http\Controllers\ScheduledReportController::class, 'index'])->name('hr.reports.index');
+    Route::post('/laporan-terjadwal', [\App\Http\Controllers\ScheduledReportController::class, 'store'])->name('hr.reports.store');
+    Route::post('/laporan-terjadwal/{report}/toggle', [\App\Http\Controllers\ScheduledReportController::class, 'toggle'])->name('hr.reports.toggle');
+    Route::delete('/laporan-terjadwal/{report}', [\App\Http\Controllers\ScheduledReportController::class, 'destroy'])->name('hr.reports.destroy');
+    Route::post('/laporan-terjadwal/{report}/kirim', [\App\Http\Controllers\ScheduledReportController::class, 'run'])->middleware('throttle:10,1')->name('hr.reports.run');
+    Route::get('/laporan-terjadwal/{report}/unduh', [\App\Http\Controllers\ScheduledReportController::class, 'download'])->middleware('throttle:20,1')->name('hr.reports.download');
+    Route::get('/hr/kontrak/{employee}/putuskan', [\App\Http\Controllers\ContractRenewalController::class, 'form'])->name('hr.contract-renewal.form');
+    Route::post('/hr/kontrak/{employee}/putuskan', [\App\Http\Controllers\ContractRenewalController::class, 'store'])->middleware('throttle:20,1')->name('hr.contract-renewal.store');
+});
+Route::middleware(['auth', 'permission:employee-master.view'])->group(function () {
+    Route::get('/karyawan/{employee}/linimasa', [\App\Http\Controllers\EmployeeTimelineController::class, 'timeline'])->name('hr.timeline');
+    Route::get('/karyawan/{employee}/ringkas', [\App\Http\Controllers\EmployeeTimelineController::class, 'peek'])->name('hr.peek');
 });
 
 // Feed iCal Kalender Tim — publik, dilindungi token rahasia per pengguna.

@@ -28,6 +28,8 @@
                 <div class="text-muted small">{{ $employee->nip ?: '—' }} · {{ $employee->position?->name ?: '—' }}</div>
             </div>
             <div>
+                @can('employee-master.view')<a href="{{ route('hr.timeline', $employee) }}" class="btn btn-sm btn-outline-secondary mr-1">{{ __('Linimasa 360') }}</a>@endcan
+                @if(in_array($employee->employment_status, ['probation', 'contract'], true))@can('employee-master.edit')<a href="{{ route('hr.contract-renewal.form', $employee) }}" class="btn btn-sm btn-outline-secondary mr-1">{{ __('Keputusan kontrak') }}</a>@endcan @endif
                 <a href="{{ route('appraisal.employees.edit', $employee) }}" class="btn btn-sm btn-outline-primary mr-1">{{ __('Edit') }}</a>
                 <a href="{{ route('appraisal.employees.pdf', $employee) }}" class="btn btn-sm btn-primary">{{ __('Unduh PDF') }}</a>
             </div>

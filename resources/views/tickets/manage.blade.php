@@ -8,6 +8,7 @@
     <a class="small" href="{{ route('tickets.index') }}">&lsaquo; {{ __('Tiket HR') }}</a>
     <div class="h3 mb-0">{{ __('Kelola tiket (HR)') }}</div>
   </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ route('tickets.settings') }}">{{ __('Pengaturan (balasan cepat & penetapan otomatis)') }}</a>
 </div>
 
 <div class="pp-kpis mb-3">

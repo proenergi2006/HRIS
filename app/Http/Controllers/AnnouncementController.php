@@ -54,9 +54,13 @@ class AnnouncementController extends Controller
         $data['created_by_user_id'] = auth()->id();
         $this->handleAttachment($request, $data);
 
-        Announcement::create($data);
+        $announcement = Announcement::create($data);
+        // Terbit sekarang → kabari langsung; terjadwal → command announcements:publish-due yang mengabari saat waktunya.
+        if ($announcement->published_at <= now()) {
+            \App\Console\Commands\PublishDueAnnouncements::notify($announcement);
+        }
 
-        return redirect()->route('announcements.manage')->with('status', __('Pengumuman berhasil dibuat.'));
+        return redirect()->route('announcements.manage')->with('status', $announcement->published_at > now() ? __('Pengumuman dijadwalkan terbit pada :t.', ['t' => $announcement->published_at->format('d/m/Y H:i')]) : __('Pengumuman berhasil dibuat.'));
     }
 
     public function edit(Announcement $announcement)
@@ -92,6 +96,10 @@ class AnnouncementController extends Controller
             'is_active'    => ! $announcement->is_active,
             'published_at' => $announcement->published_at ?? now(),
         ]);
+
+        if ($announcement->is_active && $announcement->published_at <= now()) {
+            \App\Console\Commands\PublishDueAnnouncements::notify($announcement->fresh());
+        }
 
         return back()->with('status', $announcement->is_active ? __('Pengumuman dipublikasikan.') : __('Pengumuman disembunyikan.'));
     }

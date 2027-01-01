@@ -5,12 +5,12 @@
  * Naikkan 'version' + tulis 'items' baru setiap rilis fitur yang terlihat karyawan.
  */
 return [
-    'version' => '2027.05',
+    'version' => '2027.06',
     'items' => [
-        'Halaman Tiket HR, Sertifikasi, dan langganan Kalender Tim (Google/Outlook).',
-        'Surat keterangan kini bisa diterbitkan otomatis dan diunduh PDF-nya langsung oleh pemohon.',
-        'Clearance Saya untuk karyawan resign, dan notifikasi saat onboarding/clearance selesai.',
-        'Pengingat sertifikasi kedaluwarsa dan kartu baru di dashboard (tiket, surat, sertifikasi).',
-        'Tim Saya kini menampilkan progres onboarding, clearance, dan sertifikasi anggota tim.',
+        'Pusat Kerja HR, Kualitas Data, cek kesiapan payroll, dan linimasa 360 karyawan untuk tim HR.',
+        'Alur keputusan kontrak sekali jalan, pengingat massal, dan balasan cepat + penetapan otomatis tiket.',
+        'Laporan terjadwal lewat email dan ringkasan harian HR.',
+        'Klik ikon mata di samping nama karyawan untuk melihat ringkasan tanpa pindah halaman (HR).',
+        'Pengumuman terjadwal kini memberi notifikasi saat terbit, dengan penanda Terjadwal di daftar.',
     ],
 ];

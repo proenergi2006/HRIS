@@ -156,6 +156,15 @@
       <span class="side-nav-fadeout-on-closed media-body">{{ __('nav.dashboard') }}</span>
     </a>
   </li>
+  @can('employee-master.edit')
+  @php $hrUrgent = Cache::remember('sb_hrws_'.$uid, 120, function () use ($sidebarUser) { try { return app(\App\Services\HrWorkspace::class)->urgentCount($sidebarUser); } catch (\Throwable $e) { return 0; } }); @endphp
+  <li class="side-nav-menu-item {{ Request::is('pusat-kerja-hr*') || Request::is('kualitas-data*') || Request::is('pengingat-massal*') || Request::is('laporan-terjadwal*') || Request::is('hr/kontrak*') ? 'active' : '' }}">
+    <a class="side-nav-menu-link media align-items-center" href="{{ route('hr.workspace') }}">
+      <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-check-box"></i></span>
+      <span class="side-nav-fadeout-on-closed media-body">{{ __('Pusat Kerja HR') }}@if($hrUrgent > 0)<span class="badge badge-danger badge-pill ml-1" style="font-size:.7rem">{{ $hrUrgent }}</span>@endif</span>
+    </a>
+  </li>
+  @endcan
 
   {{-- ══════════ LAYANAN MANDIRI ══════════ --}}
   <li class="sidebar-heading h6 mt-3">{{ __('Layanan Mandiri') }}</li>

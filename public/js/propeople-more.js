@@ -653,6 +653,54 @@
 
   window.PPMore = { toggleFocus: toggleFocus, openFeedback: openFeedback, whatsNew: whatsNew };
 
+
+  /* ---------- Intip cepat karyawan (HR): tombol mata di samping nama pada tabel ---------- */
+  function initPeek() {
+    if (!window.PP_PEEK) return;
+    var T = window.PP_I18N || {};
+    var re = /\/appraisal\/employees\/([A-Za-z0-9]{4,})\/?$/;
+    var skip = { create: 1, import: 1, export: 1 };
+    var drawer = null;
+
+    function close() { if (drawer) { drawer.remove(); drawer = null; } }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+    function open(hash) {
+      close();
+      drawer = el('div', 'pp-peek-wrap');
+      var ov = el('div', 'pp-peek-ov'); ov.addEventListener('click', close);
+      var box = el('aside', 'pp-peek'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T.peekBtn || 'Peek');
+      var x = el('button', 'pp-peek-x', '×'); x.type = 'button'; x.setAttribute('aria-label', T.peekClose || 'Close'); x.addEventListener('click', close);
+      var body = el('div', 'pp-peek-body', T.peekLoading || '…');
+      box.appendChild(x); box.appendChild(body); drawer.appendChild(ov); drawer.appendChild(box); document.body.appendChild(drawer);
+      fetch(window.PP_PEEK.replace('__H__', hash), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
+        .then(function (d) {
+          body.textContent = '';
+          body.appendChild(el('div', 'pp-peek-name', d.name));
+          var dl = el('dl', 'pp-peek-dl');
+          (d.rows || []).forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, String(r[1]))); });
+          body.appendChild(dl);
+          var ac = el('div', 'pp-peek-links');
+          (d.links || []).forEach(function (l) { var a = el('a', 'btn btn-sm btn-outline-primary', l.label); a.href = l.url; ac.appendChild(a); });
+          body.appendChild(ac);
+        })
+        .catch(function () { body.textContent = T.peekErr || 'Error'; });
+    }
+
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    document.querySelectorAll('td a[href]').forEach(function (a) {
+      if (a.getAttribute('data-pp-peek')) return;
+      var m = re.exec(a.pathname || '');
+      if (!m || skip[m[1]]) return;
+      a.setAttribute('data-pp-peek', '1');
+      var b = el('button', 'pp-peek-btn', '👁'); b.type = 'button'; b.title = T.peekBtn || 'Peek'; b.setAttribute('aria-label', T.peekBtn || 'Peek');
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); open(m[1]); });
+      a.insertAdjacentElement('afterend', b);
+    });
+  }
+
   function init() {
     recordPage(); renderRecentBar();
     try { initSavedFilters(); } catch (e) {}
@@ -666,6 +714,7 @@
     try { initSticky(); } catch (e) {}
     try { if (window.PP_FEEDBACK_URL) { initFab(); if (sessionStorage.getItem('pp-focus')) toggleFocus(true); } } catch (e) {}
     try { initHints(); } catch (e) {}
+    try { initPeek(); } catch (e) {}
     if (document.querySelector('.pp-hero')) autoWhatsNew();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

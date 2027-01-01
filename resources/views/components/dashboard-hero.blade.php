@@ -205,6 +205,23 @@
 </div>
 @endif
 
+@php
+    $ppHrU = auth()->user();
+    $ppHrItems = ($ppHrU && $ppHrU->can('employee-master.edit'))
+        ? \Illuminate\Support\Facades\Cache::remember('hrws:' . $ppHrU->id, 120, fn () => collect(app(\App\Services\HrWorkspace::class)->actionable($ppHrU))->all())
+        : [];
+@endphp
+@if(count($ppHrItems))
+<div class="card mb-3 mb-md-4" data-pp-card="hrws" data-pp-title="{{ __('Pusat Kerja HR') }}">
+    <div class="card-header d-flex justify-content-between align-items-center"><span class="font-weight-bold">{{ __('Pusat Kerja HR') }}</span><a href="{{ route('hr.workspace') }}" class="small">{{ __('Buka semua') }} &rsaquo;</a></div>
+    <div class="card-body py-2 d-flex flex-wrap" style="gap:.5rem">
+        @foreach($ppHrItems as $it)
+        <a href="{{ $it['url'] }}" class="pp-ws-chip is-{{ $it['tone'] }}"><b>{{ $it['count'] }}</b> {{ $it['label'] }}</a>
+        @endforeach
+    </div>
+</div>
+@endif
+
 @if(count($w['actions']))
 <div class="card mb-3 mb-md-4 pp-actions" data-pp-card="actions" data-pp-title="{{ __('Perlu tindakan saya') }}">
     <div class="card-header font-weight-bold">{{ __('Perlu tindakan saya') }}</div>

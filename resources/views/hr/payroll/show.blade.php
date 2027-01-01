@@ -17,6 +17,7 @@
     <div class="h3 mb-0">{{ $period->company?->name }} — {{ $period->period_label }}</div>
   </div>
   <div class="d-flex" style="gap:.5rem">
+    <a href="{{ route('hr.payroll.readiness', $period) }}" class="btn btn-outline-primary btn-sm">{{ __('Cek Kesiapan') }}</a>
     @if($period->status === 'open')
       <form method="POST" action="{{ route('hr.payroll.generate', $period) }}">
         @csrf

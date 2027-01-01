@@ -199,7 +199,7 @@
                  'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
                  'searchContent' => __('Konten'), 'fbBtn' => __('Kirim masukan'), 'fbTitle' => __('Kirim masukan'), 'fbType' => __('Jenis'), 'fbBug' => __('Ada yang error'), 'fbIdea' => __('Saran'), 'fbOther' => __('Lainnya'),
                  'fbMsg' => __('Ceritakan singkat apa yang terjadi atau yang Anda inginkan…'), 'fbSend' => __('Kirim'), 'fbCancel' => __('Batal'), 'fbThanks' => __('Terima kasih, masukan Anda terkirim.'), 'fbFail' => __('Gagal mengirim masukan.'), 'fbShort' => __('Tulis minimal 5 karakter.'),
-                 'actionLabel' => __('Aksi'), 'actionsTitle' => __('Aksi cepat'), 'actLeave' => __('Ajukan cuti'), 'actTicket' => __('Buat tiket HR'), 'actCert' => __('Sertifikasi saya'), 'actKudos' => __('Kirim apresiasi'), 'actPayslip' => __('Lihat slip gaji saya'), 'actSim' => __('Buka simulator take-home'), 'actHelp' => __('Buka Pusat Bantuan'),
+                 'actionLabel' => __('Aksi'), 'actionsTitle' => __('Aksi cepat'), 'actLeave' => __('Ajukan cuti'), 'peekBtn' => __('Intip ringkasan'), 'peekLoading' => __('Memuat…'), 'peekErr' => __('Gagal memuat ringkasan.'), 'peekClose' => __('Tutup'), 'actWorkspace' => __('Buka Pusat Kerja HR'), 'actTicket' => __('Buat tiket HR'), 'actCert' => __('Sertifikasi saya'), 'actKudos' => __('Kirim apresiasi'), 'actPayslip' => __('Lihat slip gaji saya'), 'actSim' => __('Buka simulator take-home'), 'actHelp' => __('Buka Pusat Bantuan'),
                  'actTheme' => __('Ganti tema terang/gelap'), 'actFocus' => __('Mode fokus (sembunyikan menu)'), 'actFeedback' => __('Kirim masukan'), 'actTour' => __('Ulangi tur singkat'), 'actWn' => __('Apa yang baru'),
                  'a11y' => __('Aksesibilitas'), 'fsText' => __('Ukuran teks'), 'fsSm' => __('Kecil'), 'fsMd' => __('Normal'), 'fsLg' => __('Besar'), 'fsXl' => __('Sangat besar'), 'rm' => __('Kurangi animasi'), 'hc' => __('Kontras tinggi'),
                  'dashCfg' => __('Atur tampilan'), 'dashCfgTitle' => __('Kartu dashboard'), 'dashUp' => __('Naik'), 'dashDown' => __('Turun'), 'dashReset' => __('Kembalikan urutan'), 'hintOk' => __('Mengerti'),
@@ -227,13 +227,14 @@
           'kudos' => route('kudos.index'),
           'simulator' => \Illuminate\Support\Facades\Route::has('simulator.index') ? route('simulator.index') : null,
           'ticketCreate' => route('tickets.create'),
+          'hrWorkspace' => auth()->user()?->can('employee-master.edit') ? route('hr.workspace') : null,
           'certs' => route('certifications.mine'),
           'help' => \Illuminate\Support\Facades\Route::has('help.index') ? route('help.index') : null,
       ]);
     @endphp
     <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
     <script>window.PP_CONTENT_URL = @json(route('search.content')); window.PP_FEEDBACK_URL = @json(route('feedback.store'));</script>
-    @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees'));</script>@endcan
+    @can('employee-master.view')<script>window.PP_SEARCH_URL = @json(route('search.employees')); window.PP_PEEK = @json(url('/karyawan/__H__/ringkas'));</script>@endcan
     <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); }); }</script>
     <script>window.PP_ROUTES = {!! json_encode($ppRoutes, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
     @php $ppWn = config('whatsnew'); @endphp
