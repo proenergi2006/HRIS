@@ -76,11 +76,15 @@
     if (!tokens.length) {
       var r = recent();
       if (r.length) { html += '<div class="pp-sr-group">' + esc(T.searchRecent || 'Terakhir dibuka') + '</div>'; r.forEach(function (it) { html += row(it); }); }
+      var acts = actions().slice(0, 5);
+      if (acts.length) { html += '<div class="pp-sr-group">' + esc(T.actionsTitle || 'Aksi cepat') + '</div>'; acts.forEach(function (it) { html += row(it); }); }
       html += '<div class="pp-sr-group">' + esc(T.searchPages || 'Halaman') + '</div>';
       pages.slice(0, 8).forEach(function (it) { html += row(it); });
     } else {
       var hits = pages.map(function (p) { return { p: p, s: score(p, tokens) }; }).filter(function (x) { return x.s >= 0; })
         .sort(function (a, b) { return b.s - a.s; }).slice(0, 8).map(function (x) { return x.p; });
+      var ah = actions().map(function (p) { return { p: p, s: score(p, tokens) }; }).filter(function (x) { return x.s >= 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 4).map(function (x) { return x.p; });
+      if (ah.length) { html += '<div class="pp-sr-group">' + esc(T.actionsTitle || 'Aksi cepat') + '</div>'; ah.forEach(function (it) { html += row(it); }); }
       if (hits.length) { html += '<div class="pp-sr-group">' + esc(T.searchPages || 'Halaman') + '</div>'; hits.forEach(function (it) { html += row(it); }); }
       if (remoteState === 'loading') {
         html += '<div class="pp-sr-group">' + esc(T.searchEmployees || 'Karyawan') + '</div>' +
@@ -93,7 +97,7 @@
         html += '<div class="pp-sr-group">' + esc(T.searchContent || 'Konten') + '</div>';
         content.forEach(function (it) { html += row(it); });
       }
-      if (!hits.length && !remote.length && !content.length && remoteState !== 'loading') {
+      if (!hits.length && !ah.length && !remote.length && !content.length && remoteState !== 'loading') {
         html += '<div class="pp-sr-empty">' + esc(T.searchEmpty || 'Tidak ada hasil untuk') + ' &ldquo;' + esc(input.value.trim()) + '&rdquo;</div>';
       }
     }
@@ -141,7 +145,27 @@
     document.documentElement.classList.remove('pp-sr-lock');
   }
 
-  function go(it) { if (!it) return; remember(it); window.location.href = it.url; }
+  function actions() {
+    var R = window.PP_ROUTES || {}, M = window.PPMore || {}, a = [];
+    function add(title, url, fn) { if (!title) return; a.push({ title: title, sub: T.actionLabel || 'Aksi', url: url || '#', kind: 'action', key: norm(title), run: fn }); }
+    if (R.leaveCreate) add(T.actLeave, R.leaveCreate);
+    if (R.kudos) add(T.actKudos, R.kudos);
+    if (R.payslip) add(T.actPayslip, R.payslip);
+    if (R.simulator) add(T.actSim, R.simulator);
+    if (R.help) add(T.actHelp, R.help);
+    add(T.actTheme, null, function () { var d = document.documentElement.getAttribute('data-theme') === 'dark'; window.PPTheme && window.PPTheme.set('pp-theme', d ? 'light' : 'dark'); });
+    if (M.toggleFocus) add(T.actFocus, null, function () { M.toggleFocus(); });
+    if (M.openFeedback) add(T.actFeedback, null, function () { M.openFeedback(); });
+    if (window.PPTour) add(T.actTour, null, function () { window.PPTour.start(true); });
+    if (M.whatsNew) add(T.actWn, null, function () { M.whatsNew(true); });
+    return a;
+  }
+
+  function go(it) {
+    if (!it) return;
+    if (it.run) { close(); setTimeout(it.run, 60); return; }
+    remember(it); window.location.href = it.url;
+  }
 
   function build() {
     overlay = document.createElement('div');

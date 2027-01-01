@@ -818,3 +818,41 @@ th.pp-sel-c, td.pp-sel-c { width: 34px; }
 tr.pp-row-sel > td { background: var(--pp-blue-soft) !important; }
 #ppSelBar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10040; display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 12px; background: #0F2A4A; color: #fff; box-shadow: 0 12px 30px rgba(8, 20, 40, .35); font-size: .88rem; }
 #ppSelBar[hidden] { display: none; } #ppSelBar button { background: none; border: 0; color: #9CC4FF; font-weight: 600; cursor: pointer; padding: 0; }
+
+
+/* ===== Pemanis tahap 7 ===== */
+.pp-dash.is-flex { display: flex; flex-direction: column; }
+.pp-dash.is-flex > * { min-width: 0; }
+.pp-dash [hidden] { display: none !important; }
+.pp-dcfg { position: absolute; z-index: 10030; width: 290px; padding: 10px; background: var(--pp-surface); border: 1px solid var(--pp-line); border-radius: 12px; box-shadow: 0 16px 40px rgba(16, 28, 52, .2); }
+.pp-dcfg[hidden] { display: none; }
+.pp-dcfg-h { font-weight: 600; color: var(--pp-head); padding: 2px 4px 8px; }
+.pp-dcfg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; border-radius: 6px; font-size: .86rem; } .pp-dcfg-row:hover { background: var(--pp-blue-tint); }
+.pp-dcfg-row label { margin: 0; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.pp-dcfg-row button { border: 1px solid var(--pp-line); background: var(--pp-surface); color: var(--pp-ink); border-radius: 6px; width: 24px; height: 24px; line-height: 1; cursor: pointer; } .pp-dcfg-row button:disabled { opacity: .3; cursor: default; }
+.pp-dcfg-reset { margin-top: 6px; border: 0; background: none; color: var(--pp-blue); font-size: .8rem; padding: 2px 4px; cursor: pointer; }
+
+.pp-hint { position: absolute; z-index: 10020; max-width: 280px; padding: 12px 14px; border-radius: 12px; background: #0F2A4A; color: #fff; font-size: .85rem; box-shadow: 0 14px 34px rgba(8, 20, 40, .4); animation: pp-fade .2s ease both; }
+.pp-hint button { margin-top: 8px; border: 0; background: rgba(255, 255, 255, .15); color: #fff; border-radius: 8px; padding: 3px 12px; font-size: .8rem; cursor: pointer; }
+.pp-hint-target { outline: 2px solid var(--pp-accent); outline-offset: 3px; border-radius: 8px; }
+
+.pp-badge-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px 8px 0; padding: 4px 12px; border-radius: 999px; background: var(--pp-blue-tint); border: 1px solid var(--pp-line); font-size: .82rem; color: var(--pp-ink); }
+.pp-badge-chip i { font-style: normal; }
+.pp-pref { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--pp-line); cursor: pointer; margin: 0; } .pp-pref:last-of-type { border-bottom: 0; }
+.pp-sec-big { font-size: 1.15rem; font-weight: 600; color: var(--pp-head); }
+
+/* aksesibilitas */
+html.pp-fs-sm { font-size: 90%; } html.pp-fs-lg { font-size: 112.5%; } html.pp-fs-xl { font-size: 125%; }
+html.pp-rm *, html.pp-rm *::before, html.pp-rm *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+html.pp-hc { --pp-ink: #000; --pp-muted: #2B3340; --pp-line: #8A94A6; --pp-line-strong: #4B5563; --pp-head: #000; }
+html.pp-hc[data-theme="dark"] { --pp-ink: #fff; --pp-muted: #D5DAE3; --pp-line: #6B7280; --pp-line-strong: #9CA3AF; --pp-head: #fff; }
+html.pp-hc a:not(.btn):not(.pp-sr-item) { text-decoration: underline; }
+html.pp-hc :focus-visible { outline: 3px solid #E8B04A; outline-offset: 2px; }
+.pp-seg-4 { display: grid; grid-template-columns: repeat(4, 1fr); }
+
+/* transisi halaman halus (Chrome/Edge/Safari baru; lainnya abaikan) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+}
+html.pp-rm { view-transition-name: none; }

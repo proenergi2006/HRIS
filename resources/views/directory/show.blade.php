@@ -34,6 +34,10 @@
     @endif
   </div>
 
+  @php $dirBadges = app(\App\Services\Badges::class)->for($e); @endphp
+  @if(count($dirBadges))
+  <div class="pp-idc-sec"><div class="pp-idc-h">{{ __('Lencana') }}</div><div>@foreach($dirBadges as $b)<span class="pp-badge-chip" title="{{ __($b['desc']) }}"><i>{{ $b['icon'] }}</i>{{ __($b['label']) }}</span>@endforeach</div></div>
+  @endif
   @php $dirSkills = $e->skills()->orderBy('name')->get(); @endphp
   @if($dirSkills->isNotEmpty())
   <div class="pp-idc-sec"><div class="pp-idc-h">{{ __('Tanya saya tentang') }}</div>

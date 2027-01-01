@@ -503,6 +503,12 @@ $notifCount = $notifItems->count();
                 </a>
               </li>
               <li class="unfold-item">
+                <a class="unfold-link d-flex align-items-center text-nowrap" href="{{ route('account.security') }}">
+                  <span class="unfold-item-icon mr-3"><i class="gd-lock"></i></span>
+                  {{ __('Keamanan akun') }}
+                </a>
+              </li>
+              <li class="unfold-item">
                 <a class="unfold-link d-flex align-items-center text-nowrap" href="#" data-pp-tour>
                   <span class="unfold-item-icon mr-3"><i class="gd-light-bulb"></i></span>
                   {{ __('Tur singkat') }}

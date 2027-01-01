@@ -25,6 +25,22 @@
 @endif
 
 @if($ppEmp)
+@php $ppBadges = app(\App\Services\Badges::class)->for($ppEmp); @endphp
+<div class="card mb-3 mb-md-4"><div class="card-body">
+    <strong>{{ __('Lencana saya') }}</strong>
+    <div class="mt-2">
+    @forelse($ppBadges as $b)<span class="pp-badge-chip" title="{{ __($b['desc']) }}"><i>{{ $b['icon'] }}</i>{{ __($b['label']) }}</span>@empty<span class="small text-muted">{{ __('Belum ada lencana. Beri atau terima apresiasi untuk memulai!') }}</span>@endforelse
+    </div>
+</div></div>
+@endif
+
+<div class="card mb-3 mb-md-4"><div class="card-body d-flex flex-wrap" style="gap:.5rem">
+    <a href="{{ route('account.security') }}" class="btn btn-sm btn-outline-secondary">{{ __('Keamanan akun') }}</a>
+    <a href="{{ route('account.notifications') }}" class="btn btn-sm btn-outline-secondary">{{ __('Preferensi notifikasi') }}</a>
+    @if($ppEmp)<a href="{{ route('account.data') }}" class="btn btn-sm btn-outline-secondary">{{ __('Unduh data saya') }}</a>@endif
+</div></div>
+
+@if($ppEmp)
 @php $ppSkills = $ppEmp->skills()->orderBy('name')->get(); @endphp
 <div class="card mb-3 mb-md-4">
     <div class="card-body">

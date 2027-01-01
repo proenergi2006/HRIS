@@ -17,11 +17,17 @@ class GenericNotification extends Notification
         private string $message,
         private ?string $url = null,
         private string $icon = 'gd-bell',
+        private ?string $category = null,
     ) {
     }
 
     public function via(object $notifiable): array
     {
+        // Kategori opsional bisa dimatikan pengguna lewat Preferensi Notifikasi.
+        if ($this->category && ! \App\Models\UserNotificationPref::allows((int) $notifiable->id, $this->category)) {
+            return [];
+        }
+
         return ['database'];
     }
 

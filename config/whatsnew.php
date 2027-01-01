@@ -5,12 +5,12 @@
  * Naikkan 'version' + tulis 'items' baru setiap rilis fitur yang terlihat karyawan.
  */
 return [
-    'version' => '2027.03',
+    'version' => '2027.04',
     'items' => [
-        'Halaman Status Sistem untuk admin: cek cron, email, migrasi, dan storage dalam satu layar.',
-        'Pusat Bantuan (FAQ) yang bisa dicari, dan pratinjau live saat mengajukan cuti (hari kerja, sisa saldo, bentrok tim).',
-        'Hitung mundur gajian, simulator take-home, ringkasan tahunan, dan perjalanan karier di profil.',
-        'Persetujuan massal untuk manajer, kode QR kontak di direktori, dan pilih baris di tabel.',
-        'Draf formulir panjang tersimpan otomatis di browser dan bisa dipulihkan.',
+        'Halaman Tim Saya untuk manajer, pusat notifikasi dengan filter, dan preferensi notifikasi.',
+        'Ctrl+K kini menjalankan aksi cepat (ajukan cuti, ganti tema, mode fokus), dan dashboard bisa diatur urutannya.',
+        'Keamanan akun: login terakhir dan sesi aktif. Unduh data pribadi Anda kapan saja.',
+        'Aksesibilitas: ukuran teks, kurangi animasi, dan kontras tinggi di panel pengaturan.',
+        'Lencana pencapaian di profil dan petunjuk singkat untuk fitur baru.',
     ],
 ];

@@ -332,7 +332,7 @@
   @endif
 
   {{-- Komunitas & Engagement — Pengumuman/Survey/Kudos untuk semua user login; Referensikan Kandidat butuh data karyawan --}}
-  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('bantuan*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
+  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('tim-saya*') || Request::is('bantuan*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $komunitasActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subKomunitas">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-announcement"></i></span>
@@ -360,6 +360,12 @@
       <li class="side-nav-menu-item {{ Request::is('direktori*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('directory.index') }}"><i class="gd-id-badge mr-2"></i>{{ __('Direktori Karyawan') }}</a>
       </li>
+      @php $hasTeam = $sidebarUser?->employee ? \Illuminate\Support\Facades\Cache::remember('hasTeam:' . $sidebarUser->employee->id, 300, fn () => \App\Models\Employee::where('manager_id', $sidebarUser->employee->id)->where('is_active', true)->exists()) : false; @endphp
+      @if($hasTeam)
+      <li class="side-nav-menu-item {{ Request::is('tim-saya*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('team.index') }}"><i class="gd-user mr-2"></i>{{ __('Tim Saya') }}</a>
+      </li>
+      @endif
       <li class="side-nav-menu-item {{ Request::is('bantuan*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('help.index') }}"><i class="gd-help-alt mr-2"></i>{{ __('Pusat Bantuan') }}</a>
       </li>

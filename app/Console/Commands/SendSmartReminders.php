@@ -81,7 +81,7 @@ class SendSmartReminders extends Command
             return;
         }
         foreach ($users as $u) {
-            $u->notify(new GenericNotification($title, $msg, $url, $icon));
+            $u->notify(new GenericNotification($title, $msg, $url, $icon, 'reminders'));
             $this->sent++;
         }
     }

@@ -50,7 +50,7 @@ class SendMyWeek extends Command
                 if ($this->option('dry')) {
                     $this->line(" - {$e->name}: {$msg}");
                 } else {
-                    $e->user->notify(new GenericNotification(__('Minggu saya'), $msg, route('dashboard'), 'gd-calendar'));
+                    $e->user->notify(new GenericNotification(__('Minggu saya'), $msg, route('dashboard'), 'gd-calendar', 'myweek'));
                 }
                 $n++;
             }

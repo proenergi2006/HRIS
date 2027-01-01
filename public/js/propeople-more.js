@@ -555,6 +555,104 @@
     if (c && jget('pp-yir-' + c.getAttribute('data-pp-yir'), 0)) c.remove();
   }
 
+
+  /* ── 14. Personalisasi dashboard: sembunyi + urutan kartu (per browser) ── */
+  function initDash() {
+    var dash = document.getElementById('ppDash'); if (!dash) return;
+    var cards = Array.prototype.slice.call(dash.querySelectorAll(':scope > [data-pp-card]'));
+    if (!cards.length) return;
+    var KEY = 'pp-dash';
+    var st = jget(KEY, { hidden: [], order: [] });
+    dash.classList.add('is-flex');
+    function ids() { return cards.map(function (c) { return c.getAttribute('data-pp-card'); }); }
+    function orderList() {
+      var base = ids(), o = (st.order || []).filter(function (k) { return base.indexOf(k) >= 0; });
+      base.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
+      return o;
+    }
+    function apply() {
+      var o = orderList();
+      cards.forEach(function (c) {
+        var k = c.getAttribute('data-pp-card');
+        c.style.order = String(o.indexOf(k) + 1);
+        c.hidden = (st.hidden || []).indexOf(k) >= 0;
+      });
+      var hero = dash.querySelector(':scope > .pp-hero'); if (hero) hero.style.order = '0';
+    }
+    apply();
+    var panel;
+    function render() {
+      var o = orderList();
+      panel.innerHTML = '<div class="pp-dcfg-h">' + esc(T.dashCfgTitle || '') + '</div>' + o.map(function (k, i) {
+        var c = dash.querySelector('[data-pp-card="' + k + '"]');
+        return '<div class="pp-dcfg-row"><label><input type="checkbox" data-k="' + esc(k) + '"' + ((st.hidden || []).indexOf(k) < 0 ? ' checked' : '') + '> ' + esc(c.getAttribute('data-pp-title') || k) + '</label>' +
+          '<span><button type="button" data-up="' + i + '" aria-label="' + esc(T.dashUp || '') + '"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button><button type="button" data-down="' + i + '" aria-label="' + esc(T.dashDown || '') + '"' + (i === o.length - 1 ? ' disabled' : '') + '>&darr;</button></span></div>';
+      }).join('') + '<button type="button" class="pp-dcfg-reset" data-reset>' + esc(T.dashReset || '') + '</button>';
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-pp-dash-cfg]');
+      if (b) {
+        if (!panel) { panel = document.createElement('div'); panel.className = 'pp-dcfg'; panel.hidden = true; document.body.appendChild(panel);
+          panel.addEventListener('change', function (ev) {
+            var k = ev.target.getAttribute('data-k'); if (!k) return;
+            st.hidden = (st.hidden || []).filter(function (x) { return x !== k; }); if (!ev.target.checked) st.hidden.push(k);
+            jset(KEY, st); apply();
+          });
+          panel.addEventListener('click', function (ev) {
+            var t = ev.target, o = orderList(), i;
+            if (t.hasAttribute('data-up')) { i = +t.getAttribute('data-up'); var x = o[i]; o[i] = o[i - 1]; o[i - 1] = x; }
+            else if (t.hasAttribute('data-down')) { i = +t.getAttribute('data-down'); var y = o[i]; o[i] = o[i + 1]; o[i + 1] = y; }
+            else if (t.hasAttribute('data-reset')) { o = ids(); st = { hidden: [], order: [] }; }
+            else return;
+            st.order = o; jset(KEY, st); apply(); render();
+          });
+        }
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) { render(); var r = b.getBoundingClientRect(); panel.style.top = (r.bottom + window.scrollY + 6) + 'px'; panel.style.left = Math.max(8, Math.min(window.innerWidth - 300, r.right + window.scrollX - 290)) + 'px'; }
+        return;
+      }
+      if (panel && !panel.hidden && !e.target.closest('.pp-dcfg')) panel.hidden = true;
+    });
+  }
+
+  /* ── 15. Petunjuk kontekstual sekali-tampil ───────────────────────── */
+  var HINTS = [
+    { id: 'dash', sel: '[data-pp-dash-cfg]', key: 'hintDash' },
+    { id: 'tools', sel: '.pp-cols', key: 'hintTools' },
+    { id: 'filter', sel: '.pp-sf', key: 'hintFilter' },
+    { id: 'qr', sel: '[data-pp-qr]', key: 'hintQr' },
+    { id: 'fab', sel: '#ppFab [data-fab="fb"]', key: 'hintFab' }
+  ];
+  function initHints() {
+    if (!localStorage.getItem('pp-tour-v1')) return; // pengguna baru dapat tur dulu
+    var seen = jget('pp-hints', {});
+    for (var i = 0; i < HINTS.length; i++) {
+      var h = HINTS[i]; if (seen[h.id]) continue;
+      var el = document.querySelector(h.sel);
+      if (!el || !el.offsetParent) continue;
+      showHint(h, el, seen); return; // satu petunjuk per halaman
+    }
+  }
+  function showHint(h, el, seen) {
+    setTimeout(function () {
+      if (document.querySelector('.pp-sr-overlay.is-open')) return;
+      var r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var tip = document.createElement('div'); tip.className = 'pp-hint'; tip.setAttribute('role', 'status');
+      tip.innerHTML = '<div>' + esc(T[h.key] || '') + '</div><button type="button">' + esc(T.hintOk || 'OK') + '</button>';
+      document.body.appendChild(tip);
+      var w = tip.offsetWidth, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX));
+      var below = r.bottom + 10 + tip.offsetHeight < window.innerHeight;
+      tip.style.left = left + 'px'; tip.style.top = (below ? r.bottom + window.scrollY + 10 : r.top + window.scrollY - tip.offsetHeight - 10) + 'px';
+      el.classList.add('pp-hint-target');
+      function done() { seen[h.id] = 1; jset('pp-hints', seen); tip.remove(); el.classList.remove('pp-hint-target'); }
+      tip.querySelector('button').addEventListener('click', done);
+      setTimeout(function () { if (tip.parentNode) done(); }, 15000);
+    }, 1400);
+  }
+
+  window.PPMore = { toggleFocus: toggleFocus, openFeedback: openFeedback, whatsNew: whatsNew };
+
   function init() {
     recordPage(); renderRecentBar();
     try { initSavedFilters(); } catch (e) {}
@@ -564,8 +662,10 @@
     try { initSelect(); } catch (e) {}
     try { initDrafts(); } catch (e) {}
     try { initYir(); } catch (e) {}
+    try { initDash(); } catch (e) {}
     try { initSticky(); } catch (e) {}
     try { if (window.PP_FEEDBACK_URL) { initFab(); if (sessionStorage.getItem('pp-focus')) toggleFocus(true); } } catch (e) {}
+    try { initHints(); } catch (e) {}
     if (document.querySelector('.pp-hero')) autoWhatsNew();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

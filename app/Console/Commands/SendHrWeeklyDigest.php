@@ -19,7 +19,8 @@ class SendHrWeeklyDigest extends Command
 
         $users = $this->option('to')
             ? User::where('email', $this->option('to'))->get()
-            : User::role(config('sipro.digest.roles', []))->whereNotNull('email')->get();
+            : User::role(config('sipro.digest.roles', []))->whereNotNull('email')->get()
+                ->filter(fn ($u) => \App\Models\UserNotificationPref::allows((int) $u->id, 'digest'))->values();
         $users = $users->unique('email')->values();
 
         $this->info('Periode: ' . $digest['period'] . ' | aktif ' . $digest['headcount'] . ' | masuk ' . $digest['joined']->count() . ' | keluar ' . $digest['left']->count());

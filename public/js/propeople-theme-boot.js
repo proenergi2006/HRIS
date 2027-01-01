@@ -52,3 +52,10 @@
 
 /* Kepadatan tabel (lega/rapat) — diterapkan lebih awal agar tidak berkedip */
 (function () { try { if (localStorage.getItem('pp-density') === 'compact') document.documentElement.classList.add('pp-dense'); } catch (e) {} })();
+(function () { try {
+  var r = document.documentElement, fs = localStorage.getItem('pp-fs');
+  if (fs === 'sm' || fs === 'lg' || fs === 'xl') r.classList.add('pp-fs-' + fs);
+  var rm = localStorage.getItem('pp-rm');
+  if (rm === '1' || (rm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) r.classList.add('pp-rm');
+  if (localStorage.getItem('pp-hc') === '1') r.classList.add('pp-hc');
+} catch (e) {} })();

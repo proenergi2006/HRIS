@@ -6,11 +6,24 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.5rem">
   <div class="h3 mb-0">{{ __('Notifikasi Saya') }}</div>
-  <form method="POST" action="{{ route('notifications.read-all') }}">
-    @csrf
-    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Tandai Semua Dibaca') }}</button>
-  </form>
+  <div class="d-flex flex-wrap" style="gap:.5rem">
+    <a href="{{ route('account.notifications') }}" class="btn btn-sm btn-outline-secondary">{{ __('Preferensi') }}</a>
+    <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Tandai Semua Dibaca') }}</button></form>
+    <form method="POST" action="{{ route('notifications.clear-read') }}" onsubmit="return confirm('{{ __('Hapus semua notifikasi yang sudah dibaca?') }}')">@csrf<button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Hapus yang sudah dibaca') }}</button></form>
+  </div>
 </div>
+
+<div class="card mb-3"><div class="card-body py-2 d-flex flex-wrap align-items-center" style="gap:.5rem">
+  <div class="btn-group btn-group-sm" role="group">
+    <a href="{{ route('notifications.index', array_filter(['q' => $q])) }}" class="btn {{ $filter === 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('Semua') }}</a>
+    <a href="{{ route('notifications.index', array_filter(['filter' => 'unread', 'q' => $q])) }}" class="btn {{ $filter === 'unread' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('Belum dibaca') }} @if($unread)<span class="badge badge-light">{{ $unread }}</span>@endif</a>
+  </div>
+  <form method="GET" class="d-flex" style="gap:.5rem" data-pp-nofilter>
+    @if($filter === 'unread')<input type="hidden" name="filter" value="unread">@endif
+    <input type="search" name="q" value="{{ $q }}" class="form-control form-control-sm" placeholder="{{ __('Cari notifikasi…') }}" style="min-width:220px">
+    <button class="btn btn-sm btn-outline-secondary">{{ __('Cari') }}</button>
+  </form>
+</div></div>
 
 <div class="card">
   <div class="card-body p-0">
@@ -29,7 +42,7 @@
         </div>
       </a>
     @empty
-      <div class="text-muted small p-4 text-center">{{ __('Belum ada notifikasi.') }}</div>
+      <div class="text-muted small p-4 text-center">{{ $filter === 'unread' || $q !== '' ? __('Tidak ada notifikasi yang cocok.') : __('Belum ada notifikasi.') }}</div>
     @endforelse
   </div>
 </div>

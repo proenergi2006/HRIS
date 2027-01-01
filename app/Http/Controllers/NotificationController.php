@@ -9,9 +9,21 @@ class NotificationController extends Controller
 {
     public function index(Request $request)
     {
-        $notifications = $request->user()->notifications()->paginate(20);
+        $filter = $request->query('filter') === 'unread' ? 'unread' : 'all';
+        $q = trim((string) $request->query('q', ''));
+        $like = '%' . addcslashes($q, '%_\\') . '%';
 
-        return view('notifications.index', compact('notifications'));
+        $query = $request->user()->notifications();
+        if ($filter === 'unread') {
+            $query = $request->user()->unreadNotifications();
+        }
+        if ($q !== '') {
+            $query->where('data', 'like', $like);
+        }
+        $notifications = $query->paginate(20)->withQueryString();
+        $unread = $request->user()->unreadNotifications()->count();
+
+        return view('notifications.index', compact('notifications', 'filter', 'q', 'unread'));
     }
 
     /** Klik notifikasi dari dropdown bel — tandai dibaca lalu lempar ke URL tujuannya. */
@@ -30,5 +42,13 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications->markAsRead();
 
         return back()->with('success', __('Semua notifikasi ditandai sudah dibaca.'));
+    }
+
+    /** Hapus notifikasi yang sudah dibaca (merapikan daftar). */
+    public function clearRead(Request $request)
+    {
+        $n = $request->user()->notifications()->whereNotNull('read_at')->delete();
+
+        return back()->with('success', __(':n notifikasi yang sudah dibaca dihapus.', ['n' => $n]));
     }
 }

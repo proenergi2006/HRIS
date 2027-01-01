@@ -59,7 +59,8 @@ class KudosController extends Controller
                 'Anda Mendapat Apresiasi!',
                 $employee->name . ' — ' . Kudos::$categoryLabels[$data['category']] . ': "' . \Illuminate\Support\Str::limit($data['message'], 80) . '"',
                 route('kudos.index'),
-                Kudos::$categoryIcons[$data['category']]
+                Kudos::$categoryIcons[$data['category']],
+                'kudos'
             ));
         }
 
@@ -92,7 +93,7 @@ class KudosController extends Controller
 
         if ($toUser = $to->user) {
             $toUser->notify(new GenericNotification(
-                __('Ucapan ulang tahun untuk Anda'), $me->name . ': "' . \Illuminate\Support\Str::limit($msg, 80) . '"', route('dashboard'), Kudos::$categoryIcons['birthday']
+                __('Ucapan ulang tahun untuk Anda'), $me->name . ': "' . \Illuminate\Support\Str::limit($msg, 80) . '"', route('dashboard'), Kudos::$categoryIcons['birthday'], 'wishes'
             ));
         }
 

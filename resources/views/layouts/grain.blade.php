@@ -199,6 +199,12 @@
                  'tourBellTitle' => __('Notifikasi'), 'tourBell' => __('Persetujuan, slip gaji terbit, hasil cuti, dan pengumuman muncul di sini.'),
                  'searchContent' => __('Konten'), 'fbBtn' => __('Kirim masukan'), 'fbTitle' => __('Kirim masukan'), 'fbType' => __('Jenis'), 'fbBug' => __('Ada yang error'), 'fbIdea' => __('Saran'), 'fbOther' => __('Lainnya'),
                  'fbMsg' => __('Ceritakan singkat apa yang terjadi atau yang Anda inginkan…'), 'fbSend' => __('Kirim'), 'fbCancel' => __('Batal'), 'fbThanks' => __('Terima kasih, masukan Anda terkirim.'), 'fbFail' => __('Gagal mengirim masukan.'), 'fbShort' => __('Tulis minimal 5 karakter.'),
+                 'actionLabel' => __('Aksi'), 'actionsTitle' => __('Aksi cepat'), 'actLeave' => __('Ajukan cuti'), 'actKudos' => __('Kirim apresiasi'), 'actPayslip' => __('Lihat slip gaji saya'), 'actSim' => __('Buka simulator take-home'), 'actHelp' => __('Buka Pusat Bantuan'),
+                 'actTheme' => __('Ganti tema terang/gelap'), 'actFocus' => __('Mode fokus (sembunyikan menu)'), 'actFeedback' => __('Kirim masukan'), 'actTour' => __('Ulangi tur singkat'), 'actWn' => __('Apa yang baru'),
+                 'a11y' => __('Aksesibilitas'), 'fsText' => __('Ukuran teks'), 'fsSm' => __('Kecil'), 'fsMd' => __('Normal'), 'fsLg' => __('Besar'), 'fsXl' => __('Sangat besar'), 'rm' => __('Kurangi animasi'), 'hc' => __('Kontras tinggi'),
+                 'dashCfg' => __('Atur tampilan'), 'dashCfgTitle' => __('Kartu dashboard'), 'dashUp' => __('Naik'), 'dashDown' => __('Turun'), 'dashReset' => __('Kembalikan urutan'), 'hintOk' => __('Mengerti'),
+                 'hintTools' => __('Alat tabel: pilih baris, unduh CSV, dan sembunyikan kolom. Pilihan kolom diingat untuk halaman ini.'), 'hintFilter' => __('Simpan kombinasi filter yang sering dipakai, lalu buka lagi dengan satu klik.'),
+                 'hintQr' => __('Tampilkan kode QR agar kontak ini bisa dipindai dari HP.'), 'hintFab' => __('Ada masalah atau saran? Kirim masukan dari sini. Tombol satunya menyembunyikan menu untuk mode fokus.'), 'hintDash' => __('Sembunyikan atau urutkan kartu dashboard sesuai kebutuhan Anda.'),
                  'selPick' => __('Pilih'), 'selSelected' => __('dipilih'), 'selCopy' => __('Salin'), 'selCsv' => __('CSV terpilih'), 'selCancel' => __('Batal'), 'selAll' => __('Pilih semua'), 'selCopied' => __('Baris terpilih tersalin'), 'selCopyFail' => __('Gagal menyalin'),
                  'draftFound' => __('Draf tersimpan :t'), 'draftRestore' => __('Pulihkan'), 'draftDiscard' => __('Buang'), 'draftRestored' => __('Draf dipulihkan'),
                  'qrHint' => __('Arahkan kamera HP ke kode ini untuk menyimpan kontak.'),
@@ -217,6 +223,10 @@
           'calendar' => \Illuminate\Support\Facades\Route::has('team-calendar.index') ? route('team-calendar.index') : null,
           'directory' => \Illuminate\Support\Facades\Route::has('directory.index') ? route('directory.index') : null,
           'profile' => route('profile.edit'),
+          'leaveCreate' => \Illuminate\Support\Facades\Route::has('leave.mine.create') ? route('leave.mine.create') : null,
+          'kudos' => route('kudos.index'),
+          'simulator' => \Illuminate\Support\Facades\Route::has('simulator.index') ? route('simulator.index') : null,
+          'help' => \Illuminate\Support\Facades\Route::has('help.index') ? route('help.index') : null,
       ]);
     @endphp
     <script>window.PP_I18N = {!! json_encode($ppI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>

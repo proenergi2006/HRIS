@@ -6,6 +6,7 @@
     $attStatus = \App\Models\HR\AttendanceRecord::$statusLabels;
 @endphp
 
+<div class="pp-dash" id="ppDash">
 <div class="pp-hero card mb-3 mb-md-4"@if(!empty($w['moment']['keys'])) data-confetti='@json($w['moment']['keys'])'@endif>
     @if(!empty($w['moment']['season']))
         <div class="pp-moment pp-moment-season">{{ $w['moment']['season']['text'] }}</div>
@@ -37,6 +38,7 @@
         </div>
         <div class="pp-hero-actions">
             <a href="{{ route('kudos.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Kirim apresiasi') }}</a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pp-dash-cfg>{{ __('Atur tampilan') }}</button>
         </div>
     </div>
 
@@ -120,7 +122,7 @@
     $ring = fn ($rem, $tot) => $tot > 0 ? max(0, min(100, (int) round($rem / $tot * 100))) : 0;
     $fmt = fn ($n) => rtrim(rtrim(number_format((float) $n, 1, '.', ''), '0'), '.') ?: '0';
 @endphp
-<div class="row mb-3 mb-md-4">
+<div class="row mb-3 mb-md-4" data-pp-card="balances" data-pp-title="{{ __('Saldo & kelengkapan profil') }}">
   @if($mine['leave'] || $mine['medical'])
   <div class="{{ $mine['complete'] ? 'col-lg-8' : 'col-12' }} mb-3 mb-lg-0">
     <div class="card h-100 pp-rings">
@@ -161,7 +163,7 @@
 @endif
 
 @if($mine && now()->month === 1)
-<div class="card mb-3 mb-md-4 pp-yir-prompt" data-pp-yir="{{ now()->year - 1 }}">
+<div class="card mb-3 mb-md-4 pp-yir-prompt" data-pp-card="yir" data-pp-title="{{ __('Ringkasan tahunan') }}" data-pp-yir="{{ now()->year - 1 }}">
     <div class="card-body d-flex align-items-center flex-wrap" style="gap:.75rem">
         <div class="flex-grow-1"><strong>{{ __('Ringkasan tahun :y Anda sudah siap', ['y' => now()->year - 1]) }}</strong><div class="small text-muted">{{ __('Kehadiran, cuti, apresiasi, dan masa kerja Anda dalam satu halaman.') }}</div></div>
         <a href="{{ route('year-review.show') }}" class="btn btn-sm btn-primary">{{ __('Lihat ringkasan') }}</a>
@@ -172,7 +174,7 @@
 
 @php $out = $w['outToday'] ?? null; $pulse = $w['pulse'] ?? null; @endphp
 @if(($out && ($out['today']->count())) || $pulse)
-<div class="row mb-3 mb-md-4">
+<div class="row mb-3 mb-md-4" data-pp-card="outpulse" data-pp-title="{{ __('Tim tidak masuk & denyut') }}">
   @if($out && $out['today']->count())
   <div class="{{ $pulse ? 'col-lg-7' : 'col-12' }} mb-3 mb-lg-0">
     <div class="card h-100 pp-out">
@@ -204,7 +206,7 @@
 @endif
 
 @if(count($w['actions']))
-<div class="card mb-3 mb-md-4 pp-actions">
+<div class="card mb-3 mb-md-4 pp-actions" data-pp-card="actions" data-pp-title="{{ __('Perlu tindakan saya') }}">
     <div class="card-header font-weight-bold">{{ __('Perlu tindakan saya') }}</div>
     <div class="card-body p-0">
         @foreach($w['actions'] as $act)
@@ -218,7 +220,7 @@
 </div>
 @endif
 
-<div class="row mb-3 mb-md-4">
+<div class="row mb-3 mb-md-4" data-pp-card="feed" data-pp-title="{{ __('Pengumuman & perayaan') }}">
     <div class="col-lg-7 mb-3 mb-lg-0">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -293,4 +295,5 @@
             </div>
         </div>
     </div>
+</div>
 </div>

@@ -171,6 +171,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications',            [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/{id}/read',  [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/read-all',  [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/clear-read', [NotificationController::class, 'clearRead'])->name('notifications.clear-read');
 
     // Cuti & Izin — self-service ESS. Absensi TIDAK termasuk (tetap dikelola admin/impor,
     // tidak ada check-in mandiri karyawan).
@@ -351,6 +352,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/simulator-gaji', [\App\Http\Controllers\SimulatorController::class, 'index'])->name('simulator.index');
     Route::post('/approval/bulk-approve', [\App\Http\Controllers\Approval\ApprovalInboxController::class, 'bulkApprove'])->name('approval.inbox.bulk-approve');
     Route::get('/direktori/{employee}/qr', [\App\Http\Controllers\DirectoryController::class, 'qr'])->name('directory.qr');
+    Route::get('/tim-saya', [\App\Http\Controllers\TeamController::class, 'index'])->name('team.index');
+    Route::get('/keamanan-akun', [\App\Http\Controllers\AccountController::class, 'security'])->name('account.security');
+    Route::post('/keamanan-akun/keluar-lain', [\App\Http\Controllers\AccountController::class, 'logoutOthers'])->middleware('throttle:5,1')->name('account.logout-others');
+    Route::get('/pengaturan-notifikasi', [\App\Http\Controllers\AccountController::class, 'prefs'])->name('account.notifications');
+    Route::post('/pengaturan-notifikasi', [\App\Http\Controllers\AccountController::class, 'savePrefs'])->name('account.notifications.save');
+    Route::get('/data-saya', [\App\Http\Controllers\AccountController::class, 'dataPage'])->name('account.data');
+    Route::get('/data-saya/unduh', [\App\Http\Controllers\AccountController::class, 'dataDownload'])->middleware('throttle:5,1')->name('account.data.download');
     Route::get('/search/content', [\App\Http\Controllers\GlobalSearchController::class, 'content'])->name('search.content');
 });
 

@@ -137,6 +137,18 @@
     if (!panelEl) return;
     var st = window.PPTheme ? window.PPTheme.get() : { theme: 'light', primary: 'navy' };
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppLayout]'), function (r) { r.checked = r.value === mode(); });
+    function a11ySync() {
+      var fs = root.classList.contains('pp-fs-sm') ? 'sm' : root.classList.contains('pp-fs-lg') ? 'lg' : root.classList.contains('pp-fs-xl') ? 'xl' : 'md';
+      Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppFs]'), function (r) { r.checked = r.value === fs; });
+      panelEl.querySelector('input[name=ppRm]').checked = root.classList.contains('pp-rm');
+      panelEl.querySelector('input[name=ppHc]').checked = root.classList.contains('pp-hc');
+    }
+    Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppFs]'), function (r) { r.addEventListener('change', function () {
+      ['sm', 'lg', 'xl'].forEach(function (k) { root.classList.remove('pp-fs-' + k); });
+      if (r.value !== 'md') root.classList.add('pp-fs-' + r.value);
+      try { r.value === 'md' ? localStorage.removeItem('pp-fs') : localStorage.setItem('pp-fs', r.value); } catch (e) {} }); });
+    panelEl.querySelector('input[name=ppRm]').addEventListener('change', function (e) { root.classList.toggle('pp-rm', e.target.checked); try { localStorage.setItem('pp-rm', e.target.checked ? '1' : '0'); } catch (er) {} });
+    panelEl.querySelector('input[name=ppHc]').addEventListener('change', function (e) { root.classList.toggle('pp-hc', e.target.checked); try { e.target.checked ? localStorage.setItem('pp-hc', '1') : localStorage.removeItem('pp-hc'); } catch (er) {} });
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppTheme]'), function (r) { r.checked = r.value === st.theme; });
     Array.prototype.forEach.call(panelEl.querySelectorAll('input[name=ppDensity]'), function (r) { r.checked = r.value === (root.classList.contains('pp-dense') ? 'compact' : 'comfortable'); });
     Array.prototype.forEach.call(panelEl.querySelectorAll('.pp-sw'), function (b) {
@@ -178,6 +190,15 @@
           '<label><input type="radio" name="ppDensity" value="comfortable"><span>' + (T.comfortable || 'Lega') + '</span></label>' +
           '<label><input type="radio" name="ppDensity" value="compact"><span>' + (T.compact || 'Rapat') + '</span></label>' +
         '</div>' +
+        '<div class="pp-cfg-title pp-mt">' + (T.fsText || 'Ukuran teks') + '</div>' +
+        '<div class="pp-seg pp-seg-4">' +
+          '<label><input type="radio" name="ppFs" value="sm"><span>A&minus;</span></label>' +
+          '<label><input type="radio" name="ppFs" value="md"><span>A</span></label>' +
+          '<label><input type="radio" name="ppFs" value="lg"><span>A+</span></label>' +
+          '<label><input type="radio" name="ppFs" value="xl"><span>A++</span></label>' +
+        '</div>' +
+        '<label class="pp-cfg-opt"><input type="checkbox" name="ppRm"> <span>' + (T.rm || 'Kurangi animasi') + '</span></label>' +
+        '<label class="pp-cfg-opt"><input type="checkbox" name="ppHc"> <span>' + (T.hc || 'Kontras tinggi') + '</span></label>' +
         '<button type="button" class="pp-cfg-reset">' + (T.reset || 'Kembalikan ke bawaan') + '</button>' +
         '<div class="pp-cfg-note">' + (T.note || 'Pilihan tersimpan di browser ini.') + '</div>' +
       '</div>';
@@ -193,10 +214,12 @@
     panelEl.querySelector('.pp-cfg-reset').addEventListener('click', function () {
       if (window.PPTheme) { window.PPTheme.set('pp-theme', 'light'); window.PPTheme.set('pp-primary', 'navy'); }
       root.classList.remove('pp-dense'); try { localStorage.removeItem('pp-density'); } catch (e) {}
+      ['sm', 'lg', 'xl'].forEach(function (k) { root.classList.remove('pp-fs-' + k); }); root.classList.remove('pp-rm', 'pp-hc');
+      try { localStorage.removeItem('pp-fs'); localStorage.removeItem('pp-rm'); localStorage.removeItem('pp-hc'); } catch (e) {} a11ySync();
       setMode('vertical'); syncUI();
     });
     btn.addEventListener('click', function () {
-      var o = panelEl.hidden; panelEl.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) syncUI();
+      var o = panelEl.hidden; panelEl.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) { syncUI(); a11ySync(); }
     });
     document.addEventListener('click', function (e) { if (!wrap.contains(e.target) && !panelEl.hidden) { panelEl.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
     syncUI();
