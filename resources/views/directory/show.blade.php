@@ -15,6 +15,7 @@
     </div>
     <div class="pp-idc-actions">
       <a class="btn btn-sm btn-outline-primary" href="{{ route('directory.vcard', $e) }}">{{ __('Simpan kontak (.vcf)') }}</a>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-pp-qr="{{ route('directory.qr', $e) }}">{{ __('Kode QR') }}</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" id="ppCopyLink" data-url="{{ route('directory.show', $e) }}">{{ __('Salin tautan') }}</button>
       @if(auth()->user()->employee && auth()->user()->employee->id !== $e->id)
         <a class="btn btn-sm btn-outline-secondary" href="{{ route('kudos.index') }}">{{ __('Beri apresiasi') }}</a>

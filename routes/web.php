@@ -177,6 +177,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('my-leave')->name('leave.mine.')->group(function () {
         Route::get('/',            [LeaveController::class, 'myIndex'])->name('index');
         Route::get('/create',      [LeaveController::class, 'myCreate'])->name('create');
+        Route::get('/preview',     [LeaveController::class, 'myPreview'])->name('preview');
         Route::post('/',           [LeaveController::class, 'myStore'])->name('store');
         Route::get('/{leave}',     [LeaveController::class, 'myShow'])->name('show');
         Route::post('/{leave}/cancel', [LeaveController::class, 'myCancel'])->name('cancel');
@@ -338,6 +339,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/dokumen/{document}/unduh', [\App\Http\Controllers\PolicyController::class, 'download'])->name('policies.download');
     Route::post('/dokumen/{document}/baca', [\App\Http\Controllers\PolicyController::class, 'ack'])->name('policies.ack');
     Route::post('/masukan', [\App\Http\Controllers\FeedbackController::class, 'store'])->middleware('throttle:10,1')->name('feedback.store');
+    Route::get('/bantuan', [\App\Http\Controllers\HelpController::class, 'index'])->name('help.index');
+    Route::middleware('permission:announcement.edit')->group(function () {
+        Route::get('/bantuan/kelola', [\App\Http\Controllers\HelpController::class, 'manage'])->name('help.manage');
+        Route::post('/bantuan', [\App\Http\Controllers\HelpController::class, 'store'])->name('help.store');
+        Route::put('/bantuan/{article}', [\App\Http\Controllers\HelpController::class, 'update'])->name('help.update');
+        Route::delete('/bantuan/{article}', [\App\Http\Controllers\HelpController::class, 'destroy'])->name('help.destroy');
+    });
+    Route::get('/admin/status-sistem', [\App\Http\Controllers\SystemStatusController::class, 'index'])->name('system.status');
+    Route::get('/ringkasan-tahun/{year?}', [\App\Http\Controllers\YearReviewController::class, 'show'])->whereNumber('year')->name('year-review.show');
+    Route::get('/simulator-gaji', [\App\Http\Controllers\SimulatorController::class, 'index'])->name('simulator.index');
+    Route::post('/approval/bulk-approve', [\App\Http\Controllers\Approval\ApprovalInboxController::class, 'bulkApprove'])->name('approval.inbox.bulk-approve');
+    Route::get('/direktori/{employee}/qr', [\App\Http\Controllers\DirectoryController::class, 'qr'])->name('directory.qr');
     Route::get('/search/content', [\App\Http\Controllers\GlobalSearchController::class, 'content'])->name('search.content');
 });
 

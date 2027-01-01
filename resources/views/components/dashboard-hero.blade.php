@@ -95,6 +95,22 @@
                 <span class="pp-tile-sub">{{ __('Belum ada slip terbit') }}</span>
             @endif
         </a>
+        @if(!empty($mine['payday']))
+        @php $pdv = $mine['payday']; @endphp
+        <a class="pp-tile" href="{{ route('payroll.my.index') }}">
+            <span class="pp-tile-label">{{ __('Gajian') }}</span>
+            @if($pdv['slip_ready'])
+                <span class="pp-tile-value">{{ __('Slip terbit') }}</span>
+                <span class="pp-tile-sub">{{ __('Klik untuk melihat') }}</span>
+            @elseif($pdv['days'] === 0)
+                <span class="pp-tile-value">{{ __('Hari ini!') }}</span>
+                <span class="pp-tile-sub">{{ $pdv['date']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j F Y') }}</span>
+            @else
+                <span class="pp-tile-value"><span data-countup="{{ $pdv['days'] }}">{{ $pdv['days'] }}</span> <small>{{ __('hari lagi') }}</small></span>
+                <span class="pp-tile-sub">{{ $pdv['date']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j F Y') }}</span>
+            @endif
+        </a>
+        @endif
     </div>
     @endif
 </div>
@@ -141,6 +157,16 @@
     </div>
   </div>
   @endif
+</div>
+@endif
+
+@if($mine && now()->month === 1)
+<div class="card mb-3 mb-md-4 pp-yir-prompt" data-pp-yir="{{ now()->year - 1 }}">
+    <div class="card-body d-flex align-items-center flex-wrap" style="gap:.75rem">
+        <div class="flex-grow-1"><strong>{{ __('Ringkasan tahun :y Anda sudah siap', ['y' => now()->year - 1]) }}</strong><div class="small text-muted">{{ __('Kehadiran, cuti, apresiasi, dan masa kerja Anda dalam satu halaman.') }}</div></div>
+        <a href="{{ route('year-review.show') }}" class="btn btn-sm btn-primary">{{ __('Lihat ringkasan') }}</a>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-pp-yir-close>{{ __('Nanti') }}</button>
+    </div>
 </div>
 @endif
 

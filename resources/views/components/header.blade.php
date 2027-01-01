@@ -508,6 +508,14 @@ $notifCount = $notifItems->count();
                   {{ __('Tur singkat') }}
                 </a>
               </li>
+              @if(auth()->user()->employee)
+              <li class="unfold-item">
+                <a class="unfold-link d-flex align-items-center text-nowrap" href="{{ route('year-review.show') }}">
+                  <span class="unfold-item-icon mr-3"><i class="gd-bar-chart"></i></span>
+                  {{ __('Ringkasan tahunan') }}
+                </a>
+              </li>
+              @endif
               <li class="unfold-item">
                 <a class="unfold-link d-flex align-items-center text-nowrap" href="#" data-pp-wn>
                   <span class="unfold-item-icon mr-3"><i class="gd-gift"></i></span>

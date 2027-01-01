@@ -252,6 +252,48 @@ class LeaveController extends Controller
         return view('leave-ess.create', compact('leaveTypes', 'balances'));
     }
 
+    /** Pratinjau live di form pengajuan: hari kerja, sisa saldo sesudahnya, libur, dan bentrok dengan rekan. */
+    public function myPreview(Request $request)
+    {
+        $employee = $request->user()->employee;
+        abort_unless($employee, 403);
+        $d = $request->validate(['leave_type_id' => 'required|exists:leave_types,id', 'start_date' => 'required|date', 'end_date' => 'required|date|after_or_equal:start_date']);
+        $start = \Carbon\Carbon::parse($d['start_date']);
+        $end = \Carbon\Carbon::parse($d['end_date']);
+        if ($start->diffInDays($end) > 120) {
+            return response()->json(['error' => __('Rentang terlalu panjang.')], 422);
+        }
+
+        $holidays = \App\Models\HR\PublicHoliday::between($start, $end);
+        $days = 0;
+        $skipped = [];
+        for ($c = $start->copy(); $c->lte($end); $c->addDay()) {
+            if ($c->isWeekend()) {
+                continue;
+            }
+            if (isset($holidays[$c->toDateString()])) {
+                $skipped[] = $holidays[$c->toDateString()] . ' (' . $c->format('d/m') . ')';
+                continue;
+            }
+            $days++;
+        }
+
+        $bal = LeaveBalance::forEmployee($employee->id, (int) $d['leave_type_id'], $start->year);
+        $remaining = $bal->getRemaining();
+
+        $mates = \App\Models\Employee::where('is_active', true)->where('id', '!=', $employee->id)
+            ->where(fn ($q) => $q->when($employee->department_id, fn ($x, $dep) => $x->where('department_id', $dep))
+                ->when($employee->manager_id, fn ($x, $m) => $x->orWhere('manager_id', $m)))->pluck('id');
+        $clash = LeaveRequest::with('employee:id,name')->whereIn('employee_id', $mates)->whereIn('status', ['pending', 'approved', 'approved_hr'])
+            ->whereDate('start_date', '<=', $end)->whereDate('end_date', '>=', $start)->limit(20)->get()
+            ->map(fn ($l) => $l->employee?->name)->filter()->unique()->values();
+
+        return response()->json([
+            'days' => $days, 'holidays' => $skipped, 'remaining' => $remaining, 'after' => $remaining - $days,
+            'clash' => $clash->take(5), 'clash_more' => max(0, $clash->count() - 5),
+        ]);
+    }
+
     public function myStore(Request $request)
     {
         $employee = $request->user()->employee;

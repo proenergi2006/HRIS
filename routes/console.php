@@ -21,3 +21,6 @@ Schedule::command('hr:weekly-digest')->weeklyOn(1, '07:30')->when(fn () => (bool
 
 Schedule::command('hr:smart-reminders')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('hr:my-week')->weeklyOn(5, '16:00')->when(fn () => (bool) config('sipro.my_week.enabled', true));
+
+// Denyut scheduler: dibaca halaman Status Sistem untuk mendeteksi cron yang mati.
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('sys:heartbeat', now()->toIso8601String()))->everyMinute()->name('sys-heartbeat');

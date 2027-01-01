@@ -47,6 +47,31 @@
 </div>
 @endif
 
+@if($ppEmp)
+@php
+    $ppTl = collect();
+    if ($ppEmp->start_date) { $ppTl->push(['d' => $ppEmp->start_date, 't' => __('Bergabung di perusahaan'), 's' => $ppEmp->position?->name]); }
+    try {
+        foreach (\App\Models\EmployeeHistory::where('employee_id', $ppEmp->id)->where('category', '!=', 'basic_salary')->get() as $h) {
+            $ppTl->push(['d' => $h->effective_date, 't' => __($h->category_label), 's' => trim(($h->old_value ? $h->old_value . ' → ' : '') . $h->new_value)]);
+        }
+    } catch (\Throwable $e) {}
+    $ppTl = $ppTl->filter(fn ($x) => $x['d'])->sortByDesc(fn ($x) => $x['d']->timestamp)->values();
+@endphp
+@if($ppTl->count() > 0)
+<div class="card mb-3 mb-md-4">
+    <div class="card-body">
+        <strong>{{ __('Perjalanan karier') }}</strong>
+        <div class="pp-tl mt-3">
+            @foreach($ppTl as $it)
+            <div class="pp-tl-item"><span class="pp-tl-dot"></span><div class="pp-tl-date">{{ $it['d']->locale(app()->getLocale() === 'en' ? 'en' : 'id')->translatedFormat('j M Y') }}</div><div class="pp-tl-t">{{ $it['t'] }}</div>@if(!empty($it['s']))<div class="pp-tl-s">{{ $it['s'] }}</div>@endif</div>
+            @endforeach
+        </div>
+    </div>
+</div>
+@endif
+@endif
+
 <div class="card mb-3 mb-md-4">
     <div class="card-body">
         <nav class="d-none d-md-block" aria-label="breadcrumb">

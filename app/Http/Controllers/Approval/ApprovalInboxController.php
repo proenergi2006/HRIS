@@ -46,6 +46,32 @@ class ApprovalInboxController extends Controller
         return redirect()->route('approval.inbox.index')->with('success', __('Persetujuan berhasil dicatat.'));
     }
 
+    /** Setujui banyak langkah sekaligus. Hanya yang memang berhak dieksekusi user; sisanya dilewati. */
+    public function bulkApprove(Request $request)
+    {
+        $data = $request->validate(['steps' => 'required|array|min:1|max:50', 'steps.*' => 'integer']);
+        $user = $request->user();
+        $ok = 0;
+        $skipped = 0;
+
+        foreach (ApprovalRequestStep::whereIn('id', $data['steps'])->get() as $step) {
+            try {
+                if (! $this->engine->canActOn($step, $user)) {
+                    $skipped++;
+                    continue;
+                }
+                $this->engine->approve($step, $user, null);
+                $ok++;
+            } catch (\Throwable) {
+                $skipped++;
+            }
+        }
+
+        $msg = __(':n pengajuan disetujui.', ['n' => $ok]) . ($skipped ? ' ' . __(':n dilewati (sudah diproses atau bukan wewenang Anda).', ['n' => $skipped]) : '');
+
+        return redirect()->route('approval.inbox.index')->with('success', $msg);
+    }
+
     public function reject(Request $request, ApprovalRequestStep $step)
     {
         $request->validate(['notes' => 'required|string|max:500']);

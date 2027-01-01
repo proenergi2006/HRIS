@@ -56,6 +56,11 @@ class GlobalSearchController extends Controller
                     $out[] = ['title' => $d->title, 'sub' => __('Dokumen') . ' · ' . __(\App\Models\PolicyDocument::$categories[$d->category] ?? $d->category), 'url' => route('policies.index', ['q' => $d->title]), 'kind' => 'content'];
                 }
             }
+            if (\App\Models\HelpArticle::ready()) {
+                foreach (\App\Models\HelpArticle::where('is_published', true)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('body', 'like', $like))->limit(3)->get() as $h) {
+                    $out[] = ['title' => $h->title, 'sub' => __('Pusat Bantuan'), 'url' => route('help.index', ['q' => $q]), 'kind' => 'content'];
+                }
+            }
             foreach (\App\Models\HR\Kudos::with('toEmployee:id,name', 'fromEmployee:id,name')->where('message', 'like', $like)->latest('id')->limit(3)->get() as $k) {
                 $out[] = ['title' => \Illuminate\Support\Str::limit($k->message, 60), 'sub' => __('Apresiasi') . ' · ' . ($k->fromEmployee?->name ?? '') . ' → ' . ($k->toEmployee?->name ?? ''), 'url' => route('kudos.index'), 'kind' => 'content'];
             }

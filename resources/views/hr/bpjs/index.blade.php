@@ -82,6 +82,9 @@
               <option value="legal" @selected($settings['overtime_mode'] == 'legal')>{{ __('Sesuai Kepmenakertrans 102/2004 (pengali bertingkat, upah sejam 1/173)') }}</option>
               <option value="flat" @selected($settings['overtime_mode'] == 'flat')>{{ __('Tarif per jam dari master Jabatan (cara lama)') }}</option>
             </select></div>
+          <div class="form-group"><label class="small">{{ __('Tanggal gajian (tiap bulan)') }}</label>
+            <input type="number" name="pay_day" min="1" max="31" class="form-control form-control-sm" value="{{ $settings['pay_day'] ?? '' }}" placeholder="{{ __('Mis. 25 — kosongkan untuk menyembunyikan hitung mundur') }}">
+            <small class="text-muted">{{ __('Dipakai untuk hitung mundur gajian di dashboard karyawan. Bila lebih dari jumlah hari di bulan itu, dipakai hari terakhir bulan.') }}</small></div>
           <button class="btn btn-sm btn-primary">{{ __('Simpan') }}</button>
         </form>
       </div>

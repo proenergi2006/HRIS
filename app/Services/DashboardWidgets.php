@@ -312,6 +312,19 @@ class DashboardWidgets
 
         $tasks = $employee->onboardingTasks()->get(['id', 'is_done']);
 
+        $payday = null;
+        $pd = (int) \App\Models\HR\PayrollSetting::get('pay_day', '0');
+        if ($pd >= 1 && $pd <= 31) {
+            $today = today();
+            $next = $today->copy()->day(min($pd, $today->daysInMonth));
+            if ($next->lt($today)) {
+                $m = $today->copy()->addMonthNoOverflow()->startOfMonth();
+                $next = $m->copy()->day(min($pd, $m->daysInMonth));
+            }
+            $ready = $slip && $slip->period && (int) $slip->period->year === $today->year && (int) $slip->period->month === $today->month;
+            $payday = ['days' => (int) $today->diffInDays($next), 'date' => $next, 'slip_ready' => $ready];
+        }
+
         $med = $employee->user_id ? \App\Models\Reimbursement\ReimbursementBalance::forUser((int) $employee->user_id) : null;
         $complete = app(ProfileCompleteness::class)->for($employee);
 
@@ -321,6 +334,7 @@ class DashboardWidgets
             'leave'      => $annual ? ['name' => $annual->leaveType->name, 'remaining' => $annual->getRemaining(), 'allocated' => (float) $annual->allocated] : null,
             'attendance' => $att ? ['status' => $att->status, 'check_in' => $att->check_in, 'check_out' => $att->check_out] : null,
             'slip'       => $slip,
+            'payday'     => $payday,
             'medical'    => $med ? ['remaining' => (int) $med->remaining_balance, 'initial' => (int) $med->initial_balance] : null,
             'complete'   => $complete['pct'] < 100 ? $complete : null,
         ];

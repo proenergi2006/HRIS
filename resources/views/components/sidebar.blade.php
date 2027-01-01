@@ -187,7 +187,7 @@
   </li>
 
   {{-- Gaji & Dokumen --}}
-  @php $gajiDokActive = Request::is('my-payslips*') || Request::is('my-total-rewards*') || Request::is('appraisal/letter-requests*') || Request::is('appraisal/employee-data-changes*'); @endphp
+  @php $gajiDokActive = Request::is('my-payslips*') || Request::is('simulator-gaji*') || Request::is('my-total-rewards*') || Request::is('appraisal/letter-requests*') || Request::is('appraisal/employee-data-changes*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $gajiDokActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subGajiDok">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-wallet"></i></span>
@@ -199,6 +199,11 @@
       <li class="side-nav-menu-item {{ Request::is('my-payslips*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('payroll.my.index') }}"><i class="gd-wallet mr-2"></i>{{ __('Slip Gaji Saya') }}</a>
       </li>
+      @if($sidebarUser?->employee)
+      <li class="side-nav-menu-item {{ Request::is('simulator-gaji*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('simulator.index') }}"><i class="gd-wallet mr-2"></i>{{ __('Simulator Take-Home') }}</a>
+      </li>
+      @endif
       <li class="side-nav-menu-item {{ Request::is('my-total-rewards*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('payroll.my.rewards.index') }}"><i class="gd-bar-chart mr-2"></i>{{ __('Total Rewards Saya') }}</a>
       </li>
@@ -327,7 +332,7 @@
   @endif
 
   {{-- Komunitas & Engagement — Pengumuman/Survey/Kudos untuk semua user login; Referensikan Kandidat butuh data karyawan --}}
-  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
+  @php $komunitasActive = Request::is('pengumuman*') || (Request::is('survey*') && !Request::is('admin/surveys*')) || Request::is('kudos*') || Request::is('referrals*') || Request::is('bantuan*') || Request::is('dokumen*') || Request::is('denyut*') || Request::is('masukan*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $komunitasActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subKomunitas">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-announcement"></i></span>
@@ -354,6 +359,9 @@
       </li>
       <li class="side-nav-menu-item {{ Request::is('direktori*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('directory.index') }}"><i class="gd-id-badge mr-2"></i>{{ __('Direktori Karyawan') }}</a>
+      </li>
+      <li class="side-nav-menu-item {{ Request::is('bantuan*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('help.index') }}"><i class="gd-help-alt mr-2"></i>{{ __('Pusat Bantuan') }}</a>
       </li>
       <li class="side-nav-menu-item {{ Request::is('dokumen*') ? 'active' : '' }}">
         <a class="side-nav-menu-link" href="{{ route('policies.index') }}"><i class="gd-files mr-2"></i>{{ __('Dokumen & Kebijakan') }}</a>
@@ -807,7 +815,7 @@
 
   {{-- Sistem (Users, Role & Hak Akses, Whistleblower, Activity Log, Kelola Pengumuman/Survey) --}}
   @if($sidebarUser?->can('user-management.view') || $sidebarUser?->can('roles-manage.view') || $sidebarUser?->can('whistleblower-admin.view') || $sidebarUser?->can('activity-log.view') || $sidebarUser?->can('announcement.edit') || $sidebarUser?->can('survey.edit'))
-  @php $systemActive = Request::is('users*') || Request::is('admin/roles*') || Request::is('admin/whistleblower*') || Request::is('admin/activity-log*') || Request::is('pengumuman/kelola*') || Request::is('admin/surveys*'); @endphp
+  @php $systemActive = Request::is('users*') || Request::is('admin/roles*') || Request::is('admin/whistleblower*') || Request::is('admin/activity-log*') || Request::is('admin/status-sistem*') || Request::is('pengumuman/kelola*') || Request::is('admin/surveys*'); @endphp
   <li class="side-nav-menu-item side-nav-has-menu {{ $systemActive ? 'active' : '' }}">
     <a class="side-nav-menu-link media align-items-center" href="#" data-target="#subSystem">
       <span class="side-nav-menu-icon d-flex mr-3"><i class="gd-settings"></i></span>
@@ -833,6 +841,11 @@
             <span class="badge badge-danger badge-pill ml-1" style="font-size:.7rem">{{ $newWb }}</span>
           @endif
         </a>
+      </li>
+      @endif
+      @if($sidebarUser?->hasRole('admin'))
+      <li class="side-nav-menu-item {{ Request::is('admin/status-sistem*') ? 'active' : '' }}">
+        <a class="side-nav-menu-link" href="{{ route('system.status') }}"><i class="gd-pulse mr-2"></i>{{ __('Status Sistem') }}</a>
       </li>
       @endif
       @if($sidebarUser?->can('activity-log.view'))

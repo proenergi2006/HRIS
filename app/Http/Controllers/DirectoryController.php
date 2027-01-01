@@ -49,6 +49,27 @@ class DirectoryController extends Controller
     public function vcard(Request $request, Employee $employee)
     {
         abort_unless($employee->is_active, 404);
+        $text = $this->buildVcard($request, $employee);
+        $file = preg_replace('/[^A-Za-z0-9_-]+/', '_', $employee->name) ?: 'kontak';
+
+        return response($text, 200, [
+            'Content-Type' => 'text/vcard; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . $file . '.vcf"',
+        ]);
+    }
+
+    /** Kode QR berisi vCard (terbaca offline oleh kamera HP). SVG — tidak butuh ekstensi gambar. */
+    public function qr(Request $request, Employee $employee)
+    {
+        abort_unless($employee->is_active, 404);
+        $svg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(240)->margin(1)->errorCorrection('M')
+            ->generate($this->buildVcard($request, $employee));
+
+        return response($svg, 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'private, max-age=300']);
+    }
+
+    private function buildVcard(Request $request, Employee $employee): string
+    {
         $employee->load(['position:id,name', 'company:id,name']);
         $esc = fn ($v) => str_replace([',', ';', "\n"], ['\,', '\;', ' '], (string) $v);
 
@@ -72,12 +93,7 @@ class DirectoryController extends Controller
         }
         $lines[] = 'END:VCARD';
 
-        $file = preg_replace('/[^A-Za-z0-9_-]+/', '_', $employee->name) ?: 'kontak';
-
-        return response(implode("\r\n", $lines) . "\r\n", 200, [
-            'Content-Type' => 'text/vcard; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="' . $file . '.vcf"',
-        ]);
+        return implode("\r\n", $lines) . "\r\n";
     }
 
     private function canSeeContacts(Request $request, Employee $employee): bool

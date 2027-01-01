@@ -152,10 +152,11 @@
       var key = 'pp-cols:' + path + ':' + ti;
       var hidden = jget(key, []);
       function apply() {
+        var o = tb.__ppOff || 0;
         for (var c = 0; c < n; c++) {
           var off = hidden.indexOf(c) >= 0;
-          hr.cells[c].style.display = off ? 'none' : '';
-          rows.forEach(function (r) { r.cells[c].style.display = off ? 'none' : ''; });
+          hr.cells[c + o].style.display = off ? 'none' : '';
+          rows.forEach(function (r) { r.cells[c + o].style.display = off ? 'none' : ''; });
         }
         btn.classList.toggle('is-active', hidden.length > 0);
       }
@@ -168,7 +169,7 @@
       pop.innerHTML = labels.map(function (l, c) {
         return l ? '<label><input type="checkbox" data-c="' + c + '"' + (hidden.indexOf(c) < 0 ? ' checked' : '') + '> ' + esc(l) + '</label>' : '';
       }).join('') + '<button type="button" class="pp-cols-all">' + esc(T.colsAll || 'Tampilkan semua') + '</button>';
-      holder.appendChild(btn); holder.appendChild(pop); tb.__ppHolder = holder;
+      holder.appendChild(btn); holder.appendChild(pop); tb.__ppHolder = holder; tb.__ppApplyCols = apply;
       var anchor = tb.closest('.table-responsive') || tb;
       anchor.parentNode.insertBefore(holder, anchor);
       btn.addEventListener('click', function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
@@ -277,7 +278,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn btn-xs btn-outline-secondary ml-1'; b.textContent = T.csv || 'CSV';
       holder.insertBefore(b, holder.firstChild);
-      b.addEventListener('click', function () {
+      function lines(sel) {
         var n = hr.cells.length, keep = [];
         for (var c = 0; c < n; c++) {
           var hidden = hr.cells[c].style.display === 'none';
@@ -285,18 +286,25 @@
           if (!hidden && label) keep.push(c);
         }
         function cell(t) { t = String(t).replace(/\s+/g, ' ').trim(); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }
-        var lines = [keep.map(function (c) { return cell(hr.cells[c].textContent); }).join(',')];
+        var out = [keep.map(function (c) { return cell(hr.cells[c].textContent); }).join(',')];
         Array.prototype.forEach.call(body.rows, function (r) {
           if (r.style.display === 'none' || r.cells.length !== n) return;
-          lines.push(keep.map(function (c) { return cell(r.cells[c].textContent); }).join(','));
+          if (sel && !r.__ppSel) return;
+          out.push(keep.map(function (c) { return cell(r.cells[c].textContent); }).join(','));
         });
-        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        return out;
+      }
+      function download(sel) {
+        var blob = new Blob(['\ufeff' + lines(sel).join('\r\n')], { type: 'text/csv;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = ((document.title || 'tabel').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'tabel') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-      });
+      }
+      tb.__ppCsv = download;
+      tb.__ppLines = lines;
+      b.addEventListener('click', function () { download(false); });
     });
   }
   document.addEventListener('click', function (e) {
@@ -398,12 +406,164 @@
     });
   }
 
+
+  /* ── 11. Pilih baris massal (opt-in lewat tombol "Pilih") ────────── */
+  var selBar;
+  function selBarEl() {
+    if (selBar) return selBar;
+    selBar = document.createElement('div'); selBar.id = 'ppSelBar'; selBar.hidden = true;
+    selBar.innerHTML = '<span><b data-n>0</b> ' + esc(T.selSelected || 'dipilih') + '</span><button type="button" data-a="copy">' + esc(T.selCopy || 'Salin') + '</button><button type="button" data-a="csv">' + esc(T.selCsv || 'CSV terpilih') + '</button><button type="button" data-a="off">' + esc(T.selCancel || 'Batal') + '</button>';
+    document.body.appendChild(selBar);
+    return selBar;
+  }
+  function initSelect() {
+    document.querySelectorAll('table.table').forEach(function (tb) {
+      if (tb.hasAttribute('data-pp-nosel') || !tb.__ppHolder || !tb.__ppCsv) return;
+      var hr = tb.tHead.rows[0], body = tb.tBodies[0];
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn btn-xs btn-outline-secondary ml-1'; btn.textContent = T.selPick || 'Pilih';
+      tb.__ppHolder.insertBefore(btn, tb.__ppHolder.firstChild);
+      function count() { return Array.prototype.filter.call(body.rows, function (r) { return r.__ppSel; }).length; }
+      function refresh() {
+        var c = count(), bar = selBarEl();
+        bar.hidden = !tb.__ppSelOn; bar.querySelector('[data-n]').textContent = c;
+        bar.__tb = tb;
+      }
+      function on() {
+        if (tb.__ppSelOn) return;
+        tb.__ppSelOn = true; tb.__ppOff = 1;
+        var th = document.createElement('th'); th.className = 'pp-sel-c'; th.innerHTML = '<input type="checkbox" aria-label="' + esc(T.selAll || 'Pilih semua') + '">';
+        hr.insertBefore(th, hr.firstChild);
+        Array.prototype.forEach.call(body.rows, function (r) {
+          var td = document.createElement('td'); td.className = 'pp-sel-c'; td.innerHTML = '<input type="checkbox">';
+          r.insertBefore(td, r.firstChild);
+        });
+        btn.classList.add('is-active'); refresh();
+      }
+      function off() {
+        if (!tb.__ppSelOn) return;
+        tb.__ppSelOn = false; tb.__ppOff = 0;
+        hr.removeChild(hr.firstChild);
+        Array.prototype.forEach.call(body.rows, function (r) { r.removeChild(r.firstChild); r.__ppSel = false; r.classList.remove('pp-row-sel'); });
+        btn.classList.remove('is-active'); refresh();
+      }
+      tb.__ppSelOff = off;
+      btn.addEventListener('click', function () { tb.__ppSelOn ? off() : on(); });
+      tb.addEventListener('change', function (e) {
+        if (!e.target.closest || !e.target.closest('.pp-sel-c')) return;
+        if (e.target.closest('th')) {
+          Array.prototype.forEach.call(body.rows, function (r) { if (r.style.display === 'none') return; r.__ppSel = e.target.checked; r.classList.toggle('pp-row-sel', e.target.checked); r.firstChild.firstChild.checked = e.target.checked; });
+        } else {
+          var tr = e.target.closest('tr'); tr.__ppSel = e.target.checked; tr.classList.toggle('pp-row-sel', e.target.checked);
+        }
+        refresh();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#ppSelBar [data-a]'); if (!b) return;
+      var tb = selBar.__tb; if (!tb) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'off') tb.__ppSelOff();
+      else if (a === 'csv') tb.__ppCsv(true);
+      else if (a === 'copy') {
+        var rows = tb.__ppLines(true).map(function (l) { return l.replace(/^"|"$/g, '').split('","').join('\t').replace(/""/g, '"'); }).join('\n');
+        (navigator.clipboard ? navigator.clipboard.writeText(rows) : Promise.reject()).then(function () { toast(T.selCopied || 'Tersalin', 'success'); }).catch(function () { toast(T.selCopyFail || 'Gagal menyalin', 'error'); });
+      }
+    });
+  }
+
+  /* ── 12. Simpan draf otomatis ───────────────────────────────────── */
+  var SENSITIVE = /pass|token|pin$|otp|ktp|npwp|nik|rekening|account|card|cvv|secret/i;
+  function fieldList(form) {
+    var seen = {}, out = [];
+    Array.prototype.forEach.call(form.elements, function (el) {
+      var t = (el.type || '').toLowerCase();
+      if (!el.name || el.disabled || ['hidden', 'password', 'file', 'submit', 'button', 'reset', 'image'].indexOf(t) >= 0 || SENSITIVE.test(el.name)) return;
+      if (el.name === '_token' || el.name === '_method') return;
+      var k = el.name + '#' + (seen[el.name] = (seen[el.name] || 0) + 1);
+      out.push({ k: k, el: el, t: t });
+    });
+    return out;
+  }
+  function initDrafts() {
+    document.querySelectorAll('form').forEach(function (form) {
+      if ((form.method || '').toLowerCase() !== 'post' || form.hasAttribute('data-pp-nodraft') || form.closest('header, .modal, #ppCfg, .pp-sr-overlay')) return;
+      if (/login|logout|password|reaksi|denyut|masukan|search|bulk|status/i.test(form.getAttribute('action') || '')) return;
+      var fields = fieldList(form);
+      if (fields.filter(function (f) { return f.t !== 'checkbox' && f.t !== 'radio'; }).length < 4) return;
+      var key = 'pp-draft:' + path + '|' + (form.getAttribute('action') || '').replace(/^https?:\/\/[^/]+/, '');
+      var draft = jget(key, null);
+      if (draft && (!draft.t || Date.now() - draft.t > 7 * 864e5)) { try { localStorage.removeItem(key); } catch (e) {} draft = null; }
+
+      var dirty = false, timer;
+      function snapshot() {
+        var v = {};
+        fieldList(form).forEach(function (f) { v[f.k] = (f.t === 'checkbox' || f.t === 'radio') ? f.el.checked : f.el.value; });
+        return v;
+      }
+      var initial = JSON.stringify(snapshot());
+      function save() {
+        var v = snapshot();
+        if (JSON.stringify(v) === initial) { try { localStorage.removeItem(key); } catch (e) {} return; }
+        jset(key, { t: Date.now(), v: v });
+      }
+      form.addEventListener('input', function () { dirty = true; clearTimeout(timer); timer = setTimeout(save, 700); });
+      form.addEventListener('change', function () { dirty = true; clearTimeout(timer); timer = setTimeout(save, 700); });
+      form.addEventListener('submit', function () { try { localStorage.removeItem(key); } catch (e) {} });
+
+      if (draft && draft.v && JSON.stringify(draft.v) !== initial) {
+        var bar = document.createElement('div');
+        bar.className = 'pp-draft';
+        var when = new Date(draft.t).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        bar.innerHTML = '<span>' + esc((T.draftFound || 'Draf tersimpan :t').replace(':t', when)) + '</span><button type="button" data-r>' + esc(T.draftRestore || 'Pulihkan') + '</button><button type="button" data-d>' + esc(T.draftDiscard || 'Buang') + '</button>';
+        form.parentNode.insertBefore(bar, form);
+        bar.addEventListener('click', function (e) {
+          if (e.target.closest('[data-d]')) { try { localStorage.removeItem(key); } catch (er) {} bar.remove(); }
+          else if (e.target.closest('[data-r]')) {
+            fieldList(form).forEach(function (f) {
+              if (!(f.k in draft.v)) return;
+              if (f.t === 'checkbox' || f.t === 'radio') f.el.checked = !!draft.v[f.k]; else f.el.value = draft.v[f.k];
+              f.el.dispatchEvent(new Event('input', { bubbles: true })); f.el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            bar.remove(); toast(T.draftRestored || 'Draf dipulihkan', 'success');
+          }
+        });
+      }
+    });
+  }
+
+  /* ── 13. Kode QR profil + ringkasan tahunan ───────────────────────── */
+  document.addEventListener('click', function (e) {
+    var q = e.target.closest && e.target.closest('[data-pp-qr]');
+    if (q) {
+      e.preventDefault();
+      var ov = document.createElement('div');
+      ov.className = 'pp-sr-overlay is-open'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="pp-sr-box pp-qr"><img alt="QR" src="' + esc(q.getAttribute('data-pp-qr')) + '"><div class="small text-muted mt-2">' + esc(T.qrHint || '') + '</div><button type="button" class="btn btn-sm btn-primary mt-3" data-x>' + esc(T.wnClose || 'OK') + '</button></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function (ev) { if (ev.target === ov || ev.target.closest('[data-x]')) ov.remove(); });
+      return;
+    }
+    var y = e.target.closest && e.target.closest('[data-pp-yir-close]');
+    if (y) {
+      var card = y.closest('[data-pp-yir]');
+      jset('pp-yir-' + card.getAttribute('data-pp-yir'), 1); card.remove();
+    }
+  });
+  function initYir() {
+    var c = document.querySelector('[data-pp-yir]');
+    if (c && jget('pp-yir-' + c.getAttribute('data-pp-yir'), 0)) c.remove();
+  }
+
   function init() {
     recordPage(); renderRecentBar();
     try { initSavedFilters(); } catch (e) {}
     try { initColumnToggle(); } catch (e) {}
     try { initDrop(); } catch (e) {}
     try { initCsv(); } catch (e) {}
+    try { initSelect(); } catch (e) {}
+    try { initDrafts(); } catch (e) {}
+    try { initYir(); } catch (e) {}
     try { initSticky(); } catch (e) {}
     try { if (window.PP_FEEDBACK_URL) { initFab(); if (sessionStorage.getItem('pp-focus')) toggleFocus(true); } } catch (e) {}
     if (document.querySelector('.pp-hero')) autoWhatsNew();

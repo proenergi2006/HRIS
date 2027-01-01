@@ -25,7 +25,7 @@ class BpjsController extends Controller
         $year      = (int) $request->get('year', now()->year);
         $rate      = BpjsRate::forCompany($companyId, $year);
         $periods   = PayrollPeriod::with('company')->where('year', $year)->orderByDesc('month')->get();
-        $settings  = ['workweek_days' => PayrollSetting::get('workweek_days', '5'), 'overtime_mode' => PayrollSetting::get('overtime_mode', 'legal')];
+        $settings  = ['workweek_days' => PayrollSetting::get('workweek_days', '5'), 'pay_day' => PayrollSetting::get('pay_day', ''), 'overtime_mode' => PayrollSetting::get('overtime_mode', 'legal')];
 
         return view('hr.bpjs.index', compact('companies', 'companyId', 'year', 'rate', 'periods', 'settings'));
     }
@@ -51,9 +51,10 @@ class BpjsController extends Controller
 
     public function saveSettings(Request $request)
     {
-        $d = $request->validate(['workweek_days' => 'required|in:5,6', 'overtime_mode' => 'required|in:legal,flat']);
+        $d = $request->validate(['workweek_days' => 'required|in:5,6', 'overtime_mode' => 'required|in:legal,flat', 'pay_day' => 'nullable|integer|between:1,31']);
         PayrollSetting::put('workweek_days', $d['workweek_days']);
         PayrollSetting::put('overtime_mode', $d['overtime_mode']);
+        PayrollSetting::put('pay_day', isset($d['pay_day']) ? (string) $d['pay_day'] : null);
 
         return back()->with('success', __('Pengaturan payroll disimpan.'));
     }
